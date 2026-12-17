@@ -1,10 +1,8 @@
-import chalk from "chalk";
 import ora from "ora";
 import { publishPage, publishPages } from "../lib/admin-api.js";
 import { loadConfig } from "../lib/config.js";
-import { logger } from "../lib/logger.js";
 import { findProjectRoot } from "../lib/project.js";
-import { resolveAdminConfig } from "./preview.js";
+import { report, resolveAdminConfig } from "./preview.js";
 
 interface PublishOptions {
 	org?: string;
@@ -27,16 +25,5 @@ export async function publish(paths: string[], options: PublishOptions): Promise
 			: await publishPages(adminConfig, paths);
 
 	spinner.stop();
-
-	let hasErrors = false;
-	for (const r of results) {
-		if (r.ok) {
-			logger.success(`${r.path} → ${chalk.cyan(r.liveUrl || "published")}`);
-		} else {
-			logger.error(`${r.path}: ${r.message}`);
-			hasErrors = true;
-		}
-	}
-
-	if (hasErrors) process.exitCode = 1;
+	report("live", results);
 }

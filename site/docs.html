@@ -841,6 +841,7 @@
       <section class="cmd" id="admin">
         <h2>eds preview / publish <span class="accent">[paths...]</span></h2>
         <p>Preview (staging) or publish (go live) pages through the AEM Admin API. Run with no paths for an interactive wizard (operation, org/site/ref, paths, confirmation). <code>org</code>, <code>site</code> and <code>ref</code> default from <code>.edsrc.json</code>.</p>
+        <p><strong>Who may publish.</strong> A site can limit who previews and who publishes with roles in its <code>access/admin</code> config (<code>author</code> previews, <code>publish</code> puts pages live), for example so everyone edits content but only developers publish. Set <code>EDS_ADMIN_TOKEN</code> to your own token (the <code>x-auth-token</code> the Sidekick sends) or an admin API key, and your role decides. Without a token such a site answers 401, and a role that doesn't allow it answers 403, each with a message saying what to do. <code>--json</code> emits an <code>admin</code> event per page (<code>action</code>, <code>path</code>, <code>ok</code>, <code>status</code>, <code>url</code>). <code>eds content put</code> previews with the same token.</p>
         <pre><span class="c">$</span> eds preview               <span class="d"># wizard</span>
 <span class="c">$</span> eds preview /index /about
 <span class="c">$</span> eds publish /index --org my-org --site my-repo --ref main</pre>

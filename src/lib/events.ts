@@ -221,6 +221,17 @@ type EdsEvent =
 			markdown: string;
 	  }
 	| {
+			/** One page previewed or published through the AEM Admin API (eds preview, eds publish). */
+			type: "admin";
+			action: "preview" | "live";
+			path: string;
+			ok: boolean;
+			/** The Admin API's HTTP status: 401 without a token, 403 when the person's role doesn't allow it. */
+			status: number;
+			url: string | null;
+			message?: string;
+	  }
+	| {
 			/** Who can merge into the default branch (eds repo check). */
 			type: "repo-check";
 			/** owner/repo on GitHub. */

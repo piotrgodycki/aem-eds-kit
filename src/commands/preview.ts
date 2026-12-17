@@ -1,7 +1,8 @@
 import chalk from "chalk";
 import ora from "ora";
-import { previewPage, previewPages } from "../lib/admin-api.js";
+import { type AdminApiResult, previewPage, previewPages } from "../lib/admin-api.js";
 import { loadConfig } from "../lib/config.js";
+import { events } from "../lib/events.js";
 import { logger } from "../lib/logger.js";
 import { findProjectRoot } from "../lib/project.js";
 
@@ -26,18 +27,29 @@ export async function preview(paths: string[], options: PreviewOptions): Promise
 			: await previewPages(adminConfig, paths);
 
 	spinner.stop();
+	report("preview", results);
+}
 
-	let hasErrors = false;
+/** Print each page's result, emit it as an `admin` event, and fail when any page failed. */
+export function report(action: "preview" | "live", results: AdminApiResult[]): void {
 	for (const r of results) {
-		if (r.ok) {
-			logger.success(`${r.path} → ${chalk.cyan(r.previewUrl || "preview updated")}`);
-		} else {
-			logger.error(`${r.path}: ${r.message}`);
-			hasErrors = true;
-		}
+		const url = (action === "live" ? r.liveUrl : r.previewUrl) ?? null;
+		events.emit({
+			type: "admin",
+			action,
+			path: r.path,
+			ok: r.ok,
+			status: r.status,
+			url,
+			message: r.message,
+		});
+		if (r.ok)
+			logger.success(
+				`${r.path} → ${chalk.cyan(url || (action === "live" ? "published" : "preview updated"))}`,
+			);
+		else logger.error(`${r.path}: ${r.message}`);
 	}
-
-	if (hasErrors) process.exitCode = 1;
+	if (results.some((r) => !r.ok)) process.exitCode = 1;
 }
 
 function resolveAdminConfig(

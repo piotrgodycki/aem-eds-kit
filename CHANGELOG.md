@@ -6,6 +6,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- `eds preview`, `eds publish` and `eds content put` send `EDS_ADMIN_TOKEN` to the AEM Admin API, so the person's own role on the site decides whether they may preview or publish (an admin API key works too). A refusal says what to do (401: set a token, 403: a developer with the publish role can publish it), and `--json` emits an `admin` event per page with its status (EDS-288)
+
 ## [0.4.133] - 2026-12-17
 
 ### Added
