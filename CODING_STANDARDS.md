@@ -13,6 +13,12 @@ rules for things the agent already did right.
 
 ---
 
+## 2026-12-17
+
+### Checks run before the push, CI only confirms them
+
+The user asked to run less in GitHub Actions and more locally. `.githooks/pre-push` runs the docs gate, lint, knip, typecheck and the tests. CI on a pull request runs one job, `ubuntu-latest · Node 22` (the check main requires, so keep that name). Node 24, Windows and macOS run weekly. Don't add a job to every pull request when a weekly run or the hook can catch the same thing.
+
 ## 2026-11-14
 
 ### No em dashes

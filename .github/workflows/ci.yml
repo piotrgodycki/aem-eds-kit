@@ -1,28 +1,26 @@
 name: CI
-run-name: "CI: ${{ github.event.head_commit.message || github.event.pull_request.title || github.ref_name }}"
+run-name: "CI: ${{ github.event.pull_request.title || github.event_name }}"
 
+# Pull requests run one job: the same checks run before every push
+# (.githooks/pre-push), so CI only confirms them. The wider matrix (Node 24,
+# Windows, macOS for the agent sandbox) runs weekly and by hand.
 on:
-  push:
-    branches: [main]
   pull_request:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   test:
+    # The ruleset on main requires the check "ubuntu-latest · Node 22", so that job keeps its name.
     name: ${{ matrix.os }} · Node ${{ matrix.node }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest]
-        node: [22, 24]
-        include:
-          - os: windows-latest
-            node: 22
-          # Runs the agent sandbox for real (sandbox-exec), see tests/lib/agent-sandbox.test.ts.
-          - os: macos-latest
-            node: 22
+        include: ${{ fromJSON(github.event_name == 'pull_request' && '[{"os":"ubuntu-latest","node":22}]' || '[{"os":"ubuntu-latest","node":22},{"os":"ubuntu-latest","node":24},{"os":"windows-latest","node":22},{"os":"macos-latest","node":22}]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -38,7 +36,7 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get install -y -qq bubblewrap
       - name: Docs gate (CHANGELOG / README / site updated with the change)
-        if: github.event_name == 'pull_request' && matrix.os == 'ubuntu-latest' && matrix.node == 22
+        if: github.event_name == 'pull_request'
         run: node scripts/check-docs.mjs origin/${{ github.base_ref }}
       - run: pnpm run lint
       - name: Dead code (knip)

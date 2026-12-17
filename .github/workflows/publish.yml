@@ -61,8 +61,7 @@ jobs:
           package-manager-cache: false # no shared cache in a publishing job
       - run: npm install -g npm@latest # recent npm for OIDC support
       - run: pnpm install --frozen-lockfile
-      - run: pnpm run lint
-      - run: pnpm run typecheck
+      # Lint and typecheck already passed on the pull request; tests and build guard what ships.
       - run: pnpm test
       - run: pnpm run build
       - name: Publish to npmjs

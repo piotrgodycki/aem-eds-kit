@@ -58,6 +58,14 @@
 
     <section class="cl-version" id="unreleased">
       <h2><a href="https://github.com/piotrgodycki/aem-eds-kit/commits/main">Unreleased</a> <span class="cl-date">on main, not yet on npm</span></h2>
+      <h3>Changed</h3>
+      <ul>
+        <li>Contributing: a <code>pre-push</code> hook runs the docs gate, lint, knip, typecheck and tests before every push. CI on a pull request runs one job (Ubuntu, Node 22), and the wider matrix (Node 24, Windows, macOS) runs weekly (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/293">EDS-293</a>)</li>
+      </ul>
+      <h3>Removed</h3>
+      <ul>
+        <li><code>@modelcontextprotocol/sdk</code> from the optional dependencies, since nothing imports it, so installs are smaller. Also the npm-only <code>overrides</code> field that pnpm ignored, an unused root <code>og-image.png</code>, the unpublished launch drafts and <code>docs/local-development.md</code>, which the site's Local development page replaces (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/290">EDS-290</a>)</li>
+      </ul>
     </section>
     <section class="cl-version" id="v0-4-134">
       <h2><a href="https://www.npmjs.com/package/aem-eds-kit/v/0.4.134">v0.4.134</a> <span class="cl-date">2026-12-17</span></h2>

@@ -1,8 +1,7 @@
 name: CodeQL
 
+# Pull requests and a weekly run cover main; a second run on the merge push adds nothing.
 on:
-  push:
-    branches: [main]
   pull_request:
   schedule:
     - cron: "17 4 * * 1"

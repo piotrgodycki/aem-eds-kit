@@ -102,6 +102,8 @@ pnpm run lint && pnpm run typecheck && pnpm test && pnpm run build
 pnpm run build && pnpm link --global   # `eds` from this checkout
 ```
 
+`pnpm install` turns on the git hooks in `.githooks`. Before every push, `pre-push` runs the docs gate, lint, knip, typecheck and the tests, so a pull request rarely comes back red (`git push --no-verify` skips it). CI on a pull request runs one job, Ubuntu on Node 22. Node 24, Windows and macOS run weekly and by hand (Actions, CI, Run workflow).
+
 Merging a new version to `main` releases it (npm, GitHub Packages, tag, release notes). See [CONTRIBUTING rules](https://github.com/piotrgodycki/aem-eds-kit/blob/main/CLAUDE.md).
 
 ## Trademarks
