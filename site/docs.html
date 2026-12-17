@@ -150,6 +150,7 @@
       <a href="#scaffold-ue">scaffold ue</a>
       <a href="#scaffold-blocks">scaffold blocks</a>
       <a href="#scaffold-ci">scaffold ci</a>
+      <a href="#scaffold-codeowners">scaffold codeowners</a>
       <a href="#scaffold-helpers">scaffold helpers</a>
       <a href="#scaffold-env">scaffold env</a>
       <a href="#scaffold-xwalk">scaffold xwalk</a>
@@ -161,6 +162,7 @@
       <a href="#cdn">cdn</a>
       <a href="#rum">rum</a>
       <a href="#doctor">doctor</a>
+      <a href="#repo-check">repo check</a>
       <a href="#audit-loading">audit loading</a>
       <a href="#audit-security">audit security</a>
       <span class="toc-group">Admin API</span>
@@ -723,6 +725,12 @@
         <pre><span class="c">$</span> eds scaffold ci</pre>
       </section>
 
+      <section class="cmd" id="scaffold-codeowners">
+        <h2>eds scaffold codeowners <span class="accent">&lt;owners...&gt;</span></h2>
+        <p>Write <code>.github/CODEOWNERS</code> making the developers who approve changes owners of the whole repository. Name a GitHub team (<code>@org/team</code>) or people (<code>@login</code>). With <em>Require review from Code Owners</em> on the default branch, everyone can still open a pull request, but only one of them can approve it. Won't overwrite a CODEOWNERS file in <code>.github/</code>, the root or <code>docs/</code>. Check the result with <a href="#repo-check">eds repo check</a>.</p>
+        <pre><span class="c">$</span> eds scaffold codeowners @acme/eds-devs</pre>
+      </section>
+
       <section class="cmd" id="scaffold-helpers">
         <h2>eds scaffold helpers</h2>
         <p>Write <code>scripts/utils.js</code> - tick the helpers you want in an interactive checkbox (dependencies pulled in automatically), or pass names. Available: <code>toCamelCase</code>, <code>getPagePath</code> / <code>getLanguageRootPath</code>, <code>getSiteArea</code> (top-level area like <code>blog</code>), <code>getEnvironment</code>, <code>getContentTopic</code>, <code>isUEEdit</code> / <code>isUEPreview</code> / <code>isUE</code>, and <code>getMetadata</code>. Self-contained; won't overwrite an existing file.</p>
@@ -808,6 +816,13 @@
         <h2>eds doctor</h2>
         <p>Audit the project for common issues: <code>fstab.yaml</code> valid, <code>head.html</code> present, every block has a <code>.js</code> and a UE model, no <code>console.log</code>, Figma-sync freshness, config present. <code>--json</code> supported.</p>
         <pre><span class="c">$</span> eds doctor</pre>
+      </section>
+
+      <section class="cmd" id="repo-check">
+        <h2>eds repo check</h2>
+        <p>Who can merge into the default branch of the project's GitHub repository (its <code>origin</code>). It reads the branch's rulesets and classic branch protection and the <code>CODEOWNERS</code> file, and checks that a pull request is required, that at least one approval is required, that the approval comes from a code owner, that status checks are required, and that force pushes and deletion are blocked. A branch without a pull request rule, or code owner review with nobody named, fails with exit code 1. The rest are warnings. A private repository needs <code>GITHUB_TOKEN</code> or <a href="#sandbox">eds sandbox login</a>, and classic branch protection is readable only with a repository admin's token. <code>--json</code> emits a <code>repo-check</code> event, which aem-eds-studio shows in a project's settings.</p>
+        <pre><span class="c">$</span> eds repo check
+<span class="c">$</span> eds --json repo check</pre>
       </section>
 
       <section class="cmd" id="audit-loading">

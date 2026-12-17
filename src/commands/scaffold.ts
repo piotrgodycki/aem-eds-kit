@@ -5,6 +5,7 @@ import { logger } from "../lib/logger.js";
 import { findProjectRoot } from "../lib/project.js";
 import { type BlockTemplate, blockById, STANDARD_BLOCKS } from "../lib/scaffold/blocks.js";
 import { writeCiWorkflow } from "../lib/scaffold/ci.js";
+import { invalidOwners, writeCodeOwners } from "../lib/scaffold/codeowners.js";
 import { writeEnv } from "../lib/scaffold/env.js";
 import { ALL_HELPER_IDS, HELPERS, writeHelpers } from "../lib/scaffold/helpers.js";
 import { writeImageFallback } from "../lib/scaffold/image-fallback.js";
@@ -203,6 +204,46 @@ export async function scaffoldCi(): Promise<void> {
 			res.created
 				? "CI workflow scaffolded - commit it and it runs on every PR"
 				: "CI workflow left untouched",
+		]),
+	);
+}
+
+/**
+ * `eds scaffold codeowners` - make the given developers owners of the whole
+ * repository, so "Require review from Code Owners" means a developer approves.
+ */
+export async function scaffoldCodeowners(owners: string[]): Promise<void> {
+	const projectRoot = findProjectRoot();
+	if (!projectRoot) {
+		logger.error("Not inside an EDS project (no EDS project markers found).");
+		process.exitCode = 1;
+		return;
+	}
+	const invalid = invalidOwners(owners);
+	if (!owners.length || invalid.length) {
+		logger.error(
+			invalid.length
+				? `Not a GitHub user or team: ${invalid.join(", ")}. Use @login or @org/team`
+				: "Name the developers who approve, e.g. eds scaffold codeowners @acme/eds-devs",
+		);
+		process.exitCode = 1;
+		return;
+	}
+
+	logger.logoOnce(ui.logo("Scaffold - CODEOWNERS"));
+	const res = await writeCodeOwners(projectRoot, owners);
+	logger.info(ui.heading("Code owners"));
+	logger.info(
+		res.created
+			? ui.accentLine(res.path, owners.join(" "))
+			: ui.statusLine("warn", res.path, "already exists - skipped"),
+	);
+	logger.info("");
+	logger.info(
+		ui.box([
+			res.created
+				? "Commit it, then turn on Require review from Code Owners for the default branch"
+				: "CODEOWNERS left untouched",
 		]),
 	);
 }

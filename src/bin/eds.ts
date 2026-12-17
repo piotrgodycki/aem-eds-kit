@@ -735,6 +735,16 @@ scaffold
 	});
 
 scaffold
+	.command("codeowners <owners...>")
+	.description(
+		"Write .github/CODEOWNERS making the developers who approve (@login or @org/team) owners of everything",
+	)
+	.action(async (owners: string[]) => {
+		const { scaffoldCodeowners } = await import("../commands/scaffold.js");
+		await scaffoldCodeowners(owners);
+	});
+
+scaffold
 	.command("helpers [names...]")
 	.description("Scaffold scripts/utils.js with chosen EDS helpers (interactive picker)")
 	.action(async (names: string[]) => {
@@ -800,6 +810,21 @@ program
 	.action(async () => {
 		const { doctor } = await import("../commands/doctor.js");
 		await doctor({ json: program.opts().json });
+	});
+
+// eds repo check
+program
+	.command("repo")
+	.description("The project's GitHub repository")
+	.command("check")
+	.description(
+		"Who can merge into the default branch: pull request, approvals, code owners, required checks (GITHUB_TOKEN for a private repository)",
+	)
+	.action(async () => {
+		await withEvents("repo check", async () => {
+			const { repoCheck } = await import("../commands/repo.js");
+			await repoCheck();
+		});
 	});
 
 // eds inspect
