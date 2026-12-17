@@ -6,6 +6,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Removed
+- `@modelcontextprotocol/sdk` from the optional dependencies, since nothing imports it, so installs are smaller. Also the npm-only `overrides` field that pnpm ignored, an unused root `og-image.png`, the unpublished launch drafts and `docs/local-development.md`, which the site's Local development page replaces (EDS-290)
+
 ## [0.4.134] - 2026-12-17
 
 ### Added
