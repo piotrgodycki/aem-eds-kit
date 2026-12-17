@@ -74,13 +74,9 @@
     "vitest": "^5.1.0"
   },
   "optionalDependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.2",
     "pixelmatch": "^8.0.0",
     "playwright": "^1.64.0",
     "pngjs": "^7.0.0"
-  },
-  "overrides": {
-    "esbuild": "^0.28.2"
   },
   "packageManager": "pnpm@10.28.0",
   "pnpm": {
