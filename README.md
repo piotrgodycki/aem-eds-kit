@@ -58,6 +58,7 @@ Every command has `--help`; the full reference is on the **[docs page](https://p
 | [`eds block usage`](https://piotrgodycki.github.io/aem-eds-kit/docs.html#block-usage) | Per block: the pages that use it, how often people see and click it (RUM), and its last change, for estimating QA and development work |
 | [`eds rum`](https://piotrgodycki.github.io/aem-eds-kit/docs.html#rum) | Core Web Vitals from the site's RUM data: LCP, INP and CLS at the 75th percentile, good / needs work / poor, and the pages to look at, with the site's domain key |
 | [`eds doctor` · `audit` · `agents`](https://piotrgodycki.github.io/aem-eds-kit/docs.html#doctor) | Project checks, loading and security audits, agent status |
+| [`eds repo check`](https://piotrgodycki.github.io/aem-eds-kit/docs.html#repo-check) | Who can merge into `main`: a pull request, approvals, code owners and required checks. `eds scaffold codeowners` names the developers who approve |
 | [`eds figma setup`](https://piotrgodycki.github.io/aem-eds-kit/docs.html#figma-setup) | Connect your agent to Figma MCP |
 
 `--json` on `block from-design`, `draft`, `ask` and `agents` prints one event per line, for tools.

@@ -6,6 +6,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- `eds repo check`: who can merge into the default branch of the project's GitHub repository. It reads the branch's rulesets, classic branch protection and `CODEOWNERS`, and checks for a required pull request, approvals, code owner review, required status checks and blocked force pushes and deletion (`--json`: a `repo-check` event). `eds scaffold codeowners <owners...>` writes `.github/CODEOWNERS` so only the named developers approve (EDS-286)
+
 ## [0.4.132] - 2026-12-17
 
 ### Added

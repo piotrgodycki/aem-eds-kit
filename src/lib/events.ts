@@ -8,6 +8,7 @@
  */
 
 import { stripVTControlCharacters } from "node:util";
+import type { DoctorCheckResult } from "../types/index.js";
 import type { AskAction } from "./agents/ask.js";
 
 const EVENTS_VERSION = 1;
@@ -218,6 +219,14 @@ type EdsEvent =
 			preview: string | null;
 			/** The "What to test" section, ready for a pull request's description. */
 			markdown: string;
+	  }
+	| {
+			/** Who can merge into the default branch (eds repo check). */
+			type: "repo-check";
+			/** owner/repo on GitHub. */
+			repo: string;
+			branch: string;
+			checks: DoctorCheckResult[];
 	  }
 	| {
 			/** Pages, views and clicks per block (eds block usage). */

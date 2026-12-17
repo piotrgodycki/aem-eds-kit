@@ -58,6 +58,10 @@
 
     <section class="cl-version" id="unreleased">
       <h2><a href="https://github.com/piotrgodycki/aem-eds-kit/commits/main">Unreleased</a> <span class="cl-date">on main, not yet on npm</span></h2>
+      <h3>Added</h3>
+      <ul>
+        <li><code>eds repo check</code>: who can merge into the default branch of the project's GitHub repository. It reads the branch's rulesets, classic branch protection and <code>CODEOWNERS</code>, and checks for a required pull request, approvals, code owner review, required status checks and blocked force pushes and deletion (<code>--json</code>: a <code>repo-check</code> event). <code>eds scaffold codeowners &lt;owners...&gt;</code> writes <code>.github/CODEOWNERS</code> so only the named developers approve (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/286">EDS-286</a>)</li>
+      </ul>
     </section>
     <section class="cl-version" id="v0-4-132">
       <h2><a href="https://www.npmjs.com/package/aem-eds-kit/v/0.4.132">v0.4.132</a> <span class="cl-date">2026-12-17</span></h2>
