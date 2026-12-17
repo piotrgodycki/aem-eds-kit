@@ -1,0 +1,16 @@
+#!/bin/sh
+# The checks CI runs on a pull request, run here first so a push rarely comes
+# back red. Bypass with `git push --no-verify`.
+set -e
+
+# Only a branch push needs the docs gate, and it compares against main.
+branch=$(git rev-parse --abbrev-ref HEAD)
+if [ "$branch" != "main" ] && [ "$branch" != "HEAD" ]; then
+	git fetch -q origin main 2>/dev/null || true
+	node scripts/check-docs.mjs origin/main
+fi
+
+pnpm run lint
+pnpm run knip
+pnpm run typecheck
+pnpm test
