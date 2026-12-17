@@ -2,9 +2,10 @@ import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { PARTIALS } from "../model/partials.js";
+import { IMAGE_FALLBACK_JS_PATH } from "../scaffold/image-fallback.js";
 import type { FigmaUrlParts } from "../schemas.js";
 
-const PROMPT_VERSION = "0.7.7";
+const PROMPT_VERSION = "0.7.8";
 
 export { PROMPT_VERSION };
 
@@ -100,8 +101,32 @@ This block mixes **two sources in one model and one \`decorate(block)\`**:
 `;
 }
 
+/**
+ * Image placeholder advice. A project scaffolded with the image blocks has a shared
+ * fallback helper, and using it keeps every block's placeholder the same. The import
+ * is only safe because the file was checked to exist.
+ */
+function imagePlaceholderGuidance(projectRoot: string): {
+	placeholder: string;
+	importException: string;
+} {
+	if (!existsSync(path.join(projectRoot, IMAGE_FALLBACK_JS_PATH))) {
+		return {
+			placeholder:
+				"an inline SVG data-URI grey box (or a CSS placeholder) at the correct `aspect-ratio`",
+			importException: "",
+		};
+	}
+	return {
+		placeholder:
+			"for an image, the project's shared one: `import { placeholderPicture, withImageFallback } from '../../scripts/image-fallback.js'`, put `placeholderPicture()` where no image is authored, and call `withImageFallback(block)` at the end of `decorate()` so a broken image shows it too. Give it the correct `aspect-ratio` in CSS",
+		importException: ` The one exception is \`${IMAGE_FALLBACK_JS_PATH}\`, which this project has: import it for image placeholders.`,
+	};
+}
+
 export async function buildPrompt(ctx: PromptContext): Promise<string> {
 	const tokensHint = await getTokensHint(ctx.projectRoot);
+	const imagePlaceholder = imagePlaceholderGuidance(ctx.projectRoot);
 	const contentSourceSection = contentSourceGuidance(ctx.contentSource, ctx.cfHint, ctx.blockName);
 	const withScreenshot = ctx.screenshot === true; // opt-in: MCP calls are scarce
 	const provider = ctx.provider ?? "figma";
@@ -320,7 +345,7 @@ export default function decorate(block) {
 ${ueModelSection}${contentSourceSection}
 ## Placeholders & assets: be visible before Universal Editor takes over
 Content images and copy come from **authoring** (the document / DAM via UE), not the repo. Do **not** ship design-tool / scraped CDN URLs (Figma, Framer and Stitch asset links are short-lived) and do **not** bundle content photos into the repo.
-- In \`decorate()\`, read the image/text from the authored DOM. When none is present yet, render a lightweight **placeholder** so the block is visible *before* an author sets the real content: an inline SVG data-URI grey box (or a CSS placeholder) at the correct \`aspect-ratio\`, and sensible placeholder copy.
+- In \`decorate()\`, read the image/text from the authored DOM. When none is present yet, render a lightweight **placeholder** so the block is visible *before* an author sets the real content: ${imagePlaceholder.placeholder}, and sensible placeholder copy.
 - Provide the mock for the preview in \`blocks/${ctx.blockName}/_${ctx.blockName}.preview.html\` (used by \`eds block preview\`). Keep placeholder copy there, not hardcoded in the block. **This file must be a bare block fragment only**: just the authored \`<div class="${ctx.blockName} block">…</div>\` markup that \`decorate()\` consumes. Do **not** wrap it in \`<!DOCTYPE>\`, \`<html>\`, \`<head>\`, \`<body>\`, \`<link>\`, \`<style>\` or \`<script>\`; the preview harness supplies the page, the block CSS and the \`decorate()\` call itself. A full HTML document here renders as a blank preview.
 - Only bundle genuinely **static, decorative** assets (e.g. a small icon) as an optimized inline/\`icons/\` **SVG**, referenced by project-relative path. Never bundle authorable content images.
 - Always set \`width\`/\`height\` or \`aspect-ratio\` to avoid CLS.
@@ -332,7 +357,7 @@ ${verifyStep}
 - **Backgrounds go on the section, not the block**: the boilerplate caps \`main > .section > div\` (the \`.${ctx.blockName}-wrapper\`) at \`max-width: 1200px\` with side padding, and gives \`main > .section\` a \`40px\` vertical margin. A background on \`.${ctx.blockName}\` therefore stops at 1200px and leaves the page colour (often white) at the sides and above/below. Paint any background that spans the frame on \`main > .section.${ctx.blockName}-container\` with \`margin: 0\` and \`padding-block\` for the spacing, and keep the wrapper as the content cap.
 - **Mobile-first & fluid**: base styles target the smallest screen; layer breakpoints upward. The section must look right at any width, not only the design frame's.
 - **No frameworks**: vanilla JS and CSS only
-- **Self-contained JS**: the block's \`.js\` must run on its own. Do **not** \`import\` from \`scripts/\` or other blocks (no analytics/tracking/aem helpers): a missing module makes the whole block fail to load and renders blank. No analytics/tracking code unless explicitly requested.
+- **Self-contained JS**: the block's \`.js\` must run on its own. Do **not** \`import\` from \`scripts/\` or other blocks (no analytics/tracking/aem helpers): a missing module makes the whole block fail to load and renders blank.${imagePlaceholder.importException} No analytics/tracking code unless explicitly requested.
 - **\`decorate(block)\`**: enhance the authored DOM; never inject hardcoded copy that should be authored
 - **Semantic HTML**: correct elements and heading hierarchy
 - **Class naming**: prefix all classes with the block name: \`.${ctx.blockName}-item\`, \`.${ctx.blockName}-title\`

@@ -4,6 +4,8 @@
  * (definitions / models / filters) so it's authorable in the Universal Editor.
  * Container blocks (cards, columns, accordion) use the child-item multifield
  * pattern. Scaffolding registers each block id in the central `section` filter.
+ * Blocks that show images import `scripts/image-fallback.js`, which scaffolding
+ * writes next to them.
  */
 
 export interface BlockTemplate {
@@ -13,6 +15,8 @@ export interface BlockTemplate {
 	css: string;
 	/** Contents of `_<name>.json`. */
 	model: string;
+	/** The block imports `scripts/image-fallback.js`, so scaffolding must write it. */
+	showsImages?: boolean;
 }
 
 function json(value: unknown): string {
@@ -62,12 +66,23 @@ export const STANDARD_BLOCKS: BlockTemplate[] = [
 	// Hero
 	{
 		id: "hero",
+		showsImages: true,
 		title: "Hero",
 		js: `// Block: hero
+import { placeholderPicture, withImageFallback } from '../../scripts/image-fallback.js';
+
 export default function decorate(block) {
   block.classList.add('hero');
   const picture = block.querySelector('picture');
-  if (picture) picture.closest('div')?.classList.add('hero-image');
+  if (picture) {
+    picture.closest('div')?.classList.add('hero-image');
+  } else {
+    const image = document.createElement('div');
+    image.className = 'hero-image';
+    image.append(placeholderPicture());
+    block.prepend(image);
+  }
+  withImageFallback(block);
 }
 `,
 		css: `/* Block: hero */
@@ -114,8 +129,11 @@ export default function decorate(block) {
 	// Cards (container / multifield)
 	{
 		id: "cards",
+		showsImages: true,
 		title: "Cards",
 		js: `// Block: cards
+import { placeholderPicture, withImageFallback } from '../../scripts/image-fallback.js';
+
 export default function decorate(block) {
   const ul = document.createElement('ul');
   [...block.children].forEach((row) => {
@@ -124,10 +142,17 @@ export default function decorate(block) {
     [...li.children].forEach((cell) => {
       cell.className = cell.querySelector('picture') ? 'cards-card-image' : 'cards-card-body';
     });
+    if (!li.querySelector('.cards-card-image')) {
+      const image = document.createElement('div');
+      image.className = 'cards-card-image';
+      image.append(placeholderPicture());
+      li.prepend(image);
+    }
     ul.append(li);
   });
   block.textContent = '';
   block.append(ul);
+  withImageFallback(block);
 }
 `,
 		css: `/* Block: cards */
@@ -177,8 +202,11 @@ export default function decorate(block) {
 	// Columns
 	{
 		id: "columns",
+		showsImages: true,
 		title: "Columns",
 		js: `// Block: columns
+import { withImageFallback } from '../../scripts/image-fallback.js';
+
 export default function decorate(block) {
   const cols = [...block.firstElementChild.children];
   block.classList.add(\`columns-\${cols.length}-cols\`);
@@ -188,6 +216,8 @@ export default function decorate(block) {
       if (pic && pic.closest('div') === col) col.classList.add('columns-img-col');
     });
   });
+  // A column without an image is normal here, so only a broken image is replaced.
+  withImageFallback(block);
 }
 `,
 		css: `/* Block: columns */

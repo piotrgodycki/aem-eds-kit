@@ -58,6 +58,10 @@
 
     <section class="cl-version" id="unreleased">
       <h2><a href="https://github.com/piotrgodycki/aem-eds-kit/commits/main">Unreleased</a> <span class="cl-date">on main, not yet on npm</span></h2>
+      <h3>Added</h3>
+      <ul>
+        <li>A default fallback image for image blocks. <code>eds scaffold blocks</code> writes a shared helper, <code>scripts/image-fallback.js</code>, and <code>images/placeholder.svg</code> when the project has neither (never overwriting them). <code>hero</code> and <code>cards</code> show the placeholder when the author left the image out, and <code>hero</code>, <code>cards</code> and <code>columns</code> show it when an image fails to load. A block your agent writes with <code>from-design</code> uses the same helper when the project has it (prompt 0.7.8) (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/284">EDS-284</a>)</li>
+      </ul>
     </section>
     <section class="cl-version" id="v0-4-131">
       <h2><a href="https://www.npmjs.com/package/aem-eds-kit/v/0.4.131">v0.4.131</a> <span class="cl-date">2026-11-19</span></h2>

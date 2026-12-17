@@ -7,6 +7,7 @@ import { type BlockTemplate, blockById, STANDARD_BLOCKS } from "../lib/scaffold/
 import { writeCiWorkflow } from "../lib/scaffold/ci.js";
 import { writeEnv } from "../lib/scaffold/env.js";
 import { ALL_HELPER_IDS, HELPERS, writeHelpers } from "../lib/scaffold/helpers.js";
+import { writeImageFallback } from "../lib/scaffold/image-fallback.js";
 import {
 	DEFAULT_CONTENT_DEFINITIONS,
 	DEFAULT_CONTENT_MODELS,
@@ -115,6 +116,7 @@ export async function scaffoldUe(): Promise<void> {
  * `eds scaffold blocks [names...]` - scaffold standard Block Collection blocks
  * (hero, cards, columns, accordion, embed), each with JS/CSS + a distributed
  * `_<name>.json` UE model, and register them in the central `section` filter.
+ * Image blocks also get the shared image fallback when the project lacks it.
  */
 export async function scaffoldBlocks(names?: string[]): Promise<void> {
 	const projectRoot = findProjectRoot();
@@ -153,6 +155,9 @@ export async function scaffoldBlocks(names?: string[]): Promise<void> {
 		await writeFile(path.join(dir, `_${b.id}.json`), b.model);
 		createdIds.push(b.id);
 	}
+	const fallbackFiles = selected.some((b) => b.showsImages)
+		? await writeImageFallback(projectRoot)
+		: [];
 
 	const filtersFile = path.join(projectRoot, "component-filters.json");
 	const filters = mergeSectionFilter(
@@ -162,8 +167,9 @@ export async function scaffoldBlocks(names?: string[]): Promise<void> {
 	await writeJson(filtersFile, filters);
 
 	logger.info(ui.heading("Blocks"));
-	const w = ui.columnWidth([...createdIds, ...skipped, "component-filters"]);
+	const w = ui.columnWidth([...createdIds, ...skipped, ...fallbackFiles, "component-filters"]);
 	for (const id of createdIds) logger.info(ui.accentLine(id, "created", w));
+	for (const file of fallbackFiles) logger.info(ui.accentLine(file, "image fallback, created", w));
 	for (const id of skipped) logger.info(ui.statusLine("warn", id, "already exists: skipped", w));
 	logger.info("");
 	logger.info(ui.box([`${createdIds.length} block(s) scaffolded + registered`]));

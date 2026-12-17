@@ -6,6 +6,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- A default fallback image for image blocks. `eds scaffold blocks` writes a shared helper, `scripts/image-fallback.js`, and `images/placeholder.svg` when the project has neither (never overwriting them). `hero` and `cards` show the placeholder when the author left the image out, and `hero`, `cards` and `columns` show it when an image fails to load. A block your agent writes with `from-design` uses the same helper when the project has it (prompt 0.7.8) (EDS-284)
+
 ## [0.4.131] - 2026-11-19
 
 ### Added
