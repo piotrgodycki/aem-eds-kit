@@ -712,6 +712,7 @@
       <section class="cmd" id="scaffold-blocks">
         <h2>eds scaffold blocks <span class="accent">[names...]</span></h2>
         <p>Scaffold standard Block Collection blocks - <code>hero</code>, <code>cards</code>, <code>columns</code>, <code>accordion</code>, <code>embed</code> - each with JS/CSS and a distributed <code>_&lt;name&gt;.json</code> UE model (cards & accordion use the container/child-item multifield pattern), registered in the section filter. No names = all. Existing blocks are skipped.</p>
+        <p>Image blocks get a default fallback image. The command writes <code>scripts/image-fallback.js</code> and <code>images/placeholder.svg</code> when they are missing (yours are never overwritten). <code>hero</code> and <code>cards</code> show the placeholder when no image is authored, and <code>hero</code>, <code>cards</code> and <code>columns</code> show it when an image fails to load. Replace <code>images/placeholder.svg</code> to change how it looks. Blocks from <code>eds block from-design</code> use the same helper when the project has it.</p>
         <pre><span class="c">$</span> eds scaffold blocks
 <span class="c">$</span> eds scaffold blocks hero cards</pre>
       </section>
