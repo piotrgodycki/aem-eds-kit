@@ -1017,8 +1017,10 @@ program
 			await adminWizard("preview");
 			return;
 		}
-		const { preview } = await import("../commands/preview.js");
-		await preview(paths, options);
+		await withEvents("preview", async () => {
+			const { preview } = await import("../commands/preview.js");
+			await preview(paths, options);
+		});
 	});
 
 // eds publish [path...]  (interactive Admin API wizard when no paths)
@@ -1034,8 +1036,10 @@ program
 			await adminWizard("publish");
 			return;
 		}
-		const { publish } = await import("../commands/publish.js");
-		await publish(paths, options);
+		await withEvents("publish", async () => {
+			const { publish } = await import("../commands/publish.js");
+			await publish(paths, options);
+		});
 	});
 
 // No command → open the interactive menu in a terminal; fall back to help when

@@ -8,13 +8,33 @@ interface AdminApiConfig {
 	ref?: string;
 }
 
-interface AdminApiResult {
+export interface AdminApiResult {
 	ok: boolean;
 	status: number;
 	path: string;
 	previewUrl?: string;
 	liveUrl?: string;
 	message?: string;
+}
+
+/**
+ * The person's own token, so their role on the site (author previews, publish
+ * puts pages live) decides what they may do. An admin API key works too.
+ */
+function adminHeaders(): Record<string, string> {
+	const token = process.env.EDS_ADMIN_TOKEN?.trim();
+	return { "Content-Type": "application/json", ...(token ? { "X-Auth-Token": token } : {}) };
+}
+
+/** Why AEM said no, in words a content author can act on; null for any other failure. */
+export function refusal(action: "preview" | "live", status: number): string | null {
+	if (status === 401)
+		return "AEM needs a token for this site: set EDS_ADMIN_TOKEN to your token or an admin API key";
+	if (status === 403)
+		return action === "live"
+			? "Your role on this site doesn't allow publishing. A developer with the publish role can publish it"
+			: "Your role on this site doesn't allow previewing. Ask for the author role";
+	return null;
 }
 
 async function adminRequest(
@@ -28,10 +48,7 @@ async function adminRequest(
 
 	logger.debug(`POST ${url}`);
 
-	const response = await fetch(url, {
-		method: "POST",
-		headers: { "Content-Type": "application/json" },
-	});
+	const response = await fetch(url, { method: "POST", headers: adminHeaders() });
 
 	const body = await response.json().catch(() => ({}));
 	const data = body as Record<string, Record<string, string>>;
@@ -41,7 +58,9 @@ async function adminRequest(
 			ok: false,
 			status: response.status,
 			path: normalizedPath,
-			message: (body as Record<string, string>).message || `HTTP ${response.status}`,
+			message:
+				refusal(action, response.status) ??
+				((body as Record<string, string>).message || `HTTP ${response.status}`),
 		};
 	}
 
