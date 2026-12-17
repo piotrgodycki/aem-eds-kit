@@ -58,6 +58,10 @@
 
     <section class="cl-version" id="unreleased">
       <h2><a href="https://github.com/piotrgodycki/aem-eds-kit/commits/main">Unreleased</a> <span class="cl-date">on main, not yet on npm</span></h2>
+      <h3>Added</h3>
+      <ul>
+        <li><code>eds preview</code>, <code>eds publish</code> and <code>eds content put</code> send <code>EDS_ADMIN_TOKEN</code> to the AEM Admin API, so the person's own role on the site decides whether they may preview or publish (an admin API key works too). A refusal says what to do (401: set a token, 403: a developer with the publish role can publish it), and <code>--json</code> emits an <code>admin</code> event per page with its status (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/288">EDS-288</a>)</li>
+      </ul>
     </section>
     <section class="cl-version" id="v0-4-133">
       <h2><a href="https://www.npmjs.com/package/aem-eds-kit/v/0.4.133">v0.4.133</a> <span class="cl-date">2026-12-17</span></h2>
