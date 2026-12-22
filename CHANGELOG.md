@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.136] - 2026-12-22
+
 ### Fixed
 - The preview server (`eds block preview`, the gallery and template previews) answers only on `127.0.0.1` and `localhost`, and refuses hidden files such as `.env` and `.git`, `*.pem` and `*.key`, and anything outside the project. A URL it can't decode gets a 400 instead of ending the preview (EDS-297)
 
@@ -572,6 +574,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/aem-eds-kit/commits/main
+[0.4.136]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.136
 [0.4.135]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.135
 [0.4.134]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.134
 [0.4.133]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.133
