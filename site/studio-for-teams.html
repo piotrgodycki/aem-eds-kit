@@ -99,18 +99,28 @@
     </details>
 
     <h2>3. Sign in, inside the studio</h2>
-    <p>Open <strong>Settings</strong> (the gear in the bottom-left corner) → <strong>Setup</strong>. Next to <em>AI agent</em>, choose <strong>Sign in</strong>: your browser opens Claude's own sign-in page, and the studio picks the login up when you're done. No terminal, and the studio never sees your password.</p>
+    <p>Open <strong>Settings</strong> at the bottom of the side menu → <strong>Setup</strong>. Next to <em>AI agent</em>, choose <strong>Sign in</strong>: your browser opens Claude's own sign-in page, and the studio picks the login up when you're done. No terminal, and the studio never sees your password.</p>
 
     <h2>4. Connect GitHub</h2>
     <p>In <strong>Settings</strong>, choose <strong>Connect GitHub</strong>. The studio shows a short code; enter it on github.com and allow access. Then choose <strong>Choose repositories on GitHub</strong> and pick only the repositories you work on: the studio can't see any other.</p>
     <p>For a repository that belongs to your company's GitHub organization, an organization owner may have to approve the app once.</p>
 
-    <h2>5. Your first block</h2>
+    <h2>5. Add the project and pick your role</h2>
+    <p>Choose <strong>Add project</strong> and pick the repository. Then set <strong>You work as</strong>, at the bottom of the side menu. The project opens on a Home made for that role, and a short tour points at the parts you will use:</p>
+    <table>
+      <tr><th>Role</th><th>Home shows</th></tr>
+      <tr><td>Developer</td><td>The drafts to review and what the agents are doing now.</td></tr>
+      <tr><td>Manager</td><td>The last 30 days, what waits on someone and the site's health.</td></tr>
+      <tr><td>QA</td><td>The drafts ready to check and the pages with problems.</td></tr>
+      <tr><td>Content author</td><td>The blocks to use, the pages to fix and what is coming.</td></tr>
+    </table>
+    <p>The role locks nothing: everyone has the same side menu, and you can change the role at any time. <strong>Help</strong> opens any role's tour again.</p>
+
+    <h2>6. Your first block</h2>
     <ol>
-      <li><strong>Add project</strong> → pick the repository.</li>
-      <li>Paste a design link (Figma, a web page) or describe the block, and give it a name, e.g. <code>hero</code>.</li>
-      <li>Review the draft on desktop, tablet and mobile. Click an element, or write in plain words, what to change, then <strong>Apply changes</strong>. <strong>Undo</strong> takes the last one back. Nothing reaches GitHub yet.</li>
-      <li><strong>Accept</strong> the draft: the studio puts it on its own branch (your ticket's, e.g. <code>feature/STUDIO-1</code>, when the project has a ticket key) and opens a pull request for a developer, with test links and screenshots.</li>
+      <li>Choose <strong>New block from a design</strong> on a developer's Home, or open <strong>Blocks</strong>. Paste a design link (Figma, a web page) and give the block a name, e.g. <code>hero</code>. You can also describe it in <strong>Chat</strong>.</li>
+      <li>Review the draft on desktop, tablet and mobile. Click an element, or write in plain words, what to change, and send it. <strong>Undo</strong> takes the last one back. Nothing reaches GitHub yet.</li>
+      <li><strong>Accept</strong> the draft: the studio commits it on its own branch (your ticket's, e.g. <code>feature/STUDIO-1</code>, when the project has a ticket key). Then <strong>Open pull request</strong> sends it to the developer you choose, with test links and screenshots.</li>
       <li>On Document Authoring, the copy icon in the review's address bar gives the block as a table to paste into a page.</li>
     </ol>
     <p>Nothing changes on the site until a developer approves and merges that pull request.</p>
@@ -137,11 +147,11 @@
       </div>
       <div class="fq">
         <h3>Who pays for the agent?</h3>
-        <p>The agent runs on the Claude plan you sign in with. The studio's Usage window (bottom-left corner) shows how much of your plan's 5-hour and weekly limits the studio's work has used.</p>
+        <p>The agent runs on the Claude plan you sign in with. <strong>Usage</strong>, at the bottom of the side menu, shows how much of your plan's 5-hour and weekly limits the studio's work has used.</p>
       </div>
       <div class="fq">
         <h3>Can I break the site?</h3>
-        <p>No. Drafts live outside the site's code; accepting one opens a pull request, and only a developer can merge it.</p>
+        <p>No. Drafts live outside the site's code. An accepted one goes into a pull request, and only a developer can merge it.</p>
       </div>
     </div>
 
@@ -180,7 +190,8 @@
           { "@type": "HowToStep", "name": "Install the agent", "text": "Paste one line in Terminal (curl -fsSL https://claude.ai/install.sh | bash), or ask a developer to do it." },
           { "@type": "HowToStep", "name": "Sign in", "text": "In the studio, Settings, Setup, Sign in next to AI agent: Claude's sign-in page opens in the browser." },
           { "@type": "HowToStep", "name": "Connect GitHub", "text": "Settings, Connect GitHub, enter the code on github.com, then choose only the repositories you work on." },
-          { "@type": "HowToStep", "name": "Build a block", "text": "Add the project, paste a design link, review the draft, and accept it to open a pull request for a developer." }
+          { "@type": "HowToStep", "name": "Add the project and pick your role", "text": "Add project, pick the repository, then set You work as in the side menu: Developer, Manager, QA or Content author. A short tour shows the parts that role uses." },
+          { "@type": "HowToStep", "name": "Build a block", "text": "Paste a design link, review the draft, accept it and open a pull request for a developer." }
         ]
       },
       {
@@ -188,7 +199,7 @@
         "mainEntity": [
           { "@type": "Question", "name": "Do I need to know how to code?", "acceptedAnswer": { "@type": "Answer", "text": "No. You describe the block and link a design; the agent writes the code and a developer checks it before it reaches the site." } },
           { "@type": "Question", "name": "Can the agent see the rest of my computer?", "acceptedAnswer": { "@type": "Answer", "text": "No. The studio runs only agents it can keep inside the chosen project: Claude Code in its restricted mode, Codex in an operating-system sandbox, or a local model." } },
-          { "@type": "Question", "name": "Can I break the site?", "acceptedAnswer": { "@type": "Answer", "text": "No. Accepting a draft opens a pull request, and only a developer can merge it." } }
+          { "@type": "Question", "name": "Can I break the site?", "acceptedAnswer": { "@type": "Answer", "text": "No. An accepted draft goes into a pull request, and only a developer can merge it." } }
         ]
       },
       {

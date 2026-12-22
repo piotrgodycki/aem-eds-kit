@@ -143,7 +143,7 @@ export function pageMetaJs(c: PageMetaConfig): string {
 	const body = objectBody(c.base ? [...BASE_FIELDS, ...own] : own, "    ");
 	return `// scripts/page-meta.js - pushed first, before GTM loads, so every tag sees the page.
 ${GENERATED_MARK} Change the properties there
-// (or in aem-eds-studio's Overview), not here: this file is written again.
+// (or in aem-eds-studio, Analytics and setup), not here: this file is written again.
 import { trackEvent } from './data-layers.js';
 ${fns.length ? "import * as custom from './page-meta-custom.js';\n" : ""}
 function meta(name) {
