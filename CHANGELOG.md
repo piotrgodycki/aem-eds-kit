@@ -12,6 +12,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Fixed
 - Stopping an agent (Stop in the studio, the time limit, Ctrl+C) puts the block it was changing back in `blocks/<name>/`. A block left aside by a killed run comes back the next time its draft is used, and the files that were in its place are kept in `tmp/eds-cli/interrupted/`. Before, the next round deleted it (EDS-295)
 - The preview server (`eds block preview`, the gallery and template previews) answers only on `127.0.0.1` and `localhost`, and refuses hidden files such as `.env` and `.git`, `*.pem` and `*.key`, and anything outside the project. A URL it can't decode gets a 400 instead of ending the preview (EDS-297)
+- An agent can no longer bring its own linter configuration into a block, where ESLint or stylelint would run it as code. Claude Code is refused the write, a local model's file is ignored, and when such a file is there anyway the linters don't run and the check fails (EDS-299)
+- Codex, in its OS sandbox, writes only the block's folder and the design cache instead of the whole project. Codex and the project's linters no longer see the tokens `eds` uses, such as `FIGMA_TOKEN`, `DA_TOKEN` and `GITHUB_TOKEN` (EDS-299)
 
 ### Removed
 - `@modelcontextprotocol/sdk` from the optional dependencies, since nothing imports it, so installs are smaller. Also the npm-only `overrides` field that pnpm ignored, an unused root `og-image.png`, the unpublished launch drafts and `docs/local-development.md`, which the site's Local development page replaces (EDS-290)

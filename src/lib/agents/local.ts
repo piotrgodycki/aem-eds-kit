@@ -9,6 +9,7 @@
 import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { isToolConfig } from "../project-lint.js";
 
 export type LocalAgentType = "ollama" | "omlx" | "local";
 
@@ -292,7 +293,10 @@ interface WriteResult {
 	rejected: string[];
 }
 
-/** Save parsed files, but only inside `blocks/<name>/` (a bare file name lands there too). */
+/**
+ * Save parsed files, but only inside `blocks/<name>/` (a bare file name lands
+ * there too) and never a tool's configuration.
+ */
 export async function writeBlockFiles(
 	projectRoot: string,
 	blockName: string,
@@ -303,7 +307,7 @@ export async function writeBlockFiles(
 	for (const f of files) {
 		const rel = f.path.trim().replace(/^\.?\//, "");
 		const target = rel.includes("/") ? path.resolve(projectRoot, rel) : path.join(dir, rel);
-		if (path.dirname(target) !== dir) {
+		if (path.dirname(target) !== dir || isToolConfig(path.basename(target))) {
 			result.rejected.push(f.path);
 			continue;
 		}
