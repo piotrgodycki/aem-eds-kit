@@ -6,16 +6,28 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+- On Windows, `eds` runs `git`, `npm` and the agents from their full path on `PATH`, so a program planted in a project's folder never runs instead. Cursor reads its prompt from the saved file there, and links from `eds ue open` and `eds sandbox` open in the browser (EDS-301)
+- `cross-spawn` 7.1.2 in the lockfile, which fixes command injection on Windows (EDS-301)
+
+## [0.4.137] - 2026-12-22
+
+### Fixed
+- An agent can no longer bring its own linter configuration into a block, where ESLint or stylelint would run it as code. Claude Code is refused the write, a local model's file is ignored, and when such a file is there anyway the linters don't run and the check fails (EDS-299)
+- Codex, in its OS sandbox, writes only the block's folder and the design cache instead of the whole project. Codex and the project's linters no longer see the tokens `eds` uses, such as `FIGMA_TOKEN`, `DA_TOKEN` and `GITHUB_TOKEN` (EDS-299)
+
+## [0.4.136] - 2026-12-22
+
+### Fixed
+- The preview server (`eds block preview`, the gallery and template previews) answers only on `127.0.0.1` and `localhost`, and refuses hidden files such as `.env` and `.git`, `*.pem` and `*.key`, and anything outside the project. A URL it can't decode gets a 400 instead of ending the preview (EDS-297)
+
+## [0.4.135] - 2026-12-22
+
 ### Changed
 - Contributing: a `pre-push` hook runs the docs gate, lint, knip, typecheck and tests before every push. CI on a pull request runs one job (Ubuntu, Node 22), and the wider matrix (Node 24, Windows, macOS) runs weekly (EDS-293)
 
 ### Fixed
 - Stopping an agent (Stop in the studio, the time limit, Ctrl+C) puts the block it was changing back in `blocks/<name>/`. A block left aside by a killed run comes back the next time its draft is used, and the files that were in its place are kept in `tmp/eds-cli/interrupted/`. Before, the next round deleted it (EDS-295)
-- The preview server (`eds block preview`, the gallery and template previews) answers only on `127.0.0.1` and `localhost`, and refuses hidden files such as `.env` and `.git`, `*.pem` and `*.key`, and anything outside the project. A URL it can't decode gets a 400 instead of ending the preview (EDS-297)
-- An agent can no longer bring its own linter configuration into a block, where ESLint or stylelint would run it as code. Claude Code is refused the write, a local model's file is ignored, and when such a file is there anyway the linters don't run and the check fails (EDS-299)
-- Codex, in its OS sandbox, writes only the block's folder and the design cache instead of the whole project. Codex and the project's linters no longer see the tokens `eds` uses, such as `FIGMA_TOKEN`, `DA_TOKEN` and `GITHUB_TOKEN` (EDS-299)
-- On Windows, `eds` runs `git`, `npm` and the agents from their full path on `PATH`, so a program planted in a project's folder never runs instead. Cursor reads its prompt from the saved file there, and links from `eds ue open` and `eds sandbox` open in the browser (EDS-301)
-- `cross-spawn` 7.1.2 in the lockfile, which fixes command injection on Windows (EDS-301)
 
 ### Removed
 - `@modelcontextprotocol/sdk` from the optional dependencies, since nothing imports it, so installs are smaller. Also the npm-only `overrides` field that pnpm ignored, an unused root `og-image.png`, the unpublished launch drafts and `docs/local-development.md`, which the site's Local development page replaces (EDS-290)
@@ -572,6 +584,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/aem-eds-kit/commits/main
+[0.4.137]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.137
+[0.4.136]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.136
+[0.4.135]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.135
 [0.4.134]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.134
 [0.4.133]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.133
 [0.4.132]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.132
