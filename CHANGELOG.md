@@ -6,6 +6,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+- The preview server (`eds block preview`, the gallery and template previews) answers only on `127.0.0.1` and `localhost`, and refuses hidden files such as `.env` and `.git`, `*.pem` and `*.key`, and anything outside the project. A URL it can't decode gets a 400 instead of ending the preview (EDS-297)
+
 ## [0.4.135] - 2026-12-22
 
 ### Changed

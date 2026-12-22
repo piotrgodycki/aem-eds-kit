@@ -58,6 +58,10 @@
 
     <section class="cl-version" id="unreleased">
       <h2><a href="https://github.com/piotrgodycki/aem-eds-kit/commits/main">Unreleased</a> <span class="cl-date">on main, not yet on npm</span></h2>
+      <h3>Fixed</h3>
+      <ul>
+        <li>The preview server (<code>eds block preview</code>, the gallery and template previews) answers only on <code>127.0.0.1</code> and <code>localhost</code>, and refuses hidden files such as <code>.env</code> and <code>.git</code>, <code>*.pem</code> and <code>*.key</code>, and anything outside the project. A URL it can't decode gets a 400 instead of ending the preview (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/297">EDS-297</a>)</li>
+      </ul>
     </section>
     <section class="cl-version" id="v0-4-135">
       <h2><a href="https://www.npmjs.com/package/aem-eds-kit/v/0.4.135">v0.4.135</a> <span class="cl-date">2026-12-22</span></h2>
