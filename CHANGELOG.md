@@ -8,6 +8,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 - The site and README offer AEM EDS Studio for macOS only, now signed and notarised by Apple. The team guide drops the Windows steps and *Open Anyway*. `eds` itself still runs on Windows (EDS-303)
+- The site and README show and describe the current studio: one side menu, a Home and a tour for each role. The roadmap no longer lists the phone and the remote connection, which ship already (EDS-305)
+- The generated `scripts/page-meta.js` names the studio's screen as it is called now, Analytics and setup (EDS-305)
 
 ## [0.4.138] - 2026-12-22
 
