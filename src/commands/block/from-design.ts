@@ -930,7 +930,7 @@ export async function generateDraft(opts: {
 			branch: opts.branch,
 		});
 	} finally {
-		await restore();
+		restore();
 	}
 	// A version with issues still exists and can be reviewed: its `draft` event says ok: false,
 	// and the exit code stays 0 so a tool running eds doesn't treat the round as failed.

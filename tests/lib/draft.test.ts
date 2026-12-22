@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -29,6 +29,12 @@ async function agentWrites(root: string, css: string) {
 	await writeFile(path.join(block(root), "hero.css"), css);
 }
 
+const stopSignals = ["SIGHUP", "SIGINT", "SIGTERM"] as const;
+const ours = Object.fromEntries(stopSignals.map((s) => [s, process.listeners(s)])) as Record<
+	(typeof stopSignals)[number],
+	NodeJS.SignalsListener[]
+>;
+
 describe("drafts", () => {
 	beforeEach(async () => {
 		h.root = await mkdtemp(path.join(os.tmpdir(), "eds-draft-"));
@@ -36,6 +42,9 @@ describe("drafts", () => {
 	afterEach(async () => {
 		await rm(h.root, { recursive: true, force: true });
 		process.exitCode = undefined;
+		// A test that leaves a run "killed" never takes its signal handlers off.
+		for (const s of stopSignals)
+			for (const l of process.listeners(s)) if (!ours[s].includes(l)) process.off(s, l);
 	});
 
 	it("starts a draft from a block in blocks/, keeping the design it came from", async () => {
@@ -61,13 +70,49 @@ describe("drafts", () => {
 		);
 	});
 
+	it("puts back a block that a killed run left set aside, keeping what was in its place", async () => {
+		await agentWrites(h.root, ".hero { color: red; }\n");
+		await stageBlock(h.root, "hero");
+		await agentWrites(h.root, ".hero { color: half; }\n");
+
+		const restore = await stageBlock(h.root, "hero");
+		await agentWrites(h.root, ".hero { color: blue; }\n");
+		restore();
+
+		expect(await readFile(path.join(block(h.root), "hero.css"), "utf-8")).toContain("red");
+		const interrupted = path.join(h.root, "tmp", "eds-cli", "interrupted");
+		const [kept] = await readdir(interrupted);
+		expect(await readFile(path.join(interrupted, kept, "hero.css"), "utf-8")).toContain("half");
+	});
+
+	it("discarding a draft after a killed run puts the block back first", async () => {
+		await agentWrites(h.root, ".hero { color: red; }\n");
+		await stageBlock(h.root, "hero");
+		await discardDraft(h.root, "hero");
+		expect(await readFile(path.join(block(h.root), "hero.css"), "utf-8")).toContain("red");
+	});
+
+	it("puts the block back when the run is stopped", async () => {
+		await agentWrites(h.root, ".hero { color: red; }\n");
+		const before = process.listenerCount("SIGTERM");
+		await stageBlock(h.root, "hero");
+		await agentWrites(h.root, ".hero { color: half; }\n");
+		const exit = vi.spyOn(process, "exit").mockReturnValue(undefined as never);
+		process.listeners("SIGTERM").at(-1)?.("SIGTERM");
+
+		expect(exit).toHaveBeenCalledWith(143);
+		expect(await readFile(path.join(block(h.root), "hero.css"), "utf-8")).toContain("red");
+		expect(process.listenerCount("SIGTERM")).toBe(before);
+		exit.mockRestore();
+	});
+
 	it("a draft round leaves an existing block untouched and stores the result as v1", async () => {
 		await agentWrites(h.root, ".hero { color: red; }\n");
 		const restore = await stageBlock(h.root, "hero");
 		expect(existsSync(block(h.root))).toBe(false); // set aside for the agent
 		await agentWrites(h.root, ".hero { color: blue; }\n");
 		const v = await captureVersion(h.root, "hero", { source, ok: true });
-		await restore();
+		restore();
 
 		expect(v).toBe(1);
 		expect(await readFile(path.join(block(h.root), "hero.css"), "utf-8")).toContain("red");
@@ -87,14 +132,14 @@ describe("drafts", () => {
 		let restore = await stageBlock(h.root, "hero");
 		await agentWrites(h.root, ".hero { color: blue; }\n");
 		await captureVersion(h.root, "hero", { source, ok: true });
-		await restore();
+		restore();
 		expect(existsSync(block(h.root))).toBe(false); // there was no block before
 
 		restore = await stageBlock(h.root, "hero", 1);
 		expect(await readFile(path.join(block(h.root), "hero.css"), "utf-8")).toContain("blue"); // v1 staged
 		await writeFile(path.join(block(h.root), "hero.css"), ".hero { color: green; }\n");
 		const v = await captureVersion(h.root, "hero", { source, ok: true, feedback: "make it green" });
-		await restore();
+		restore();
 
 		expect(v).toBe(2);
 		expect(existsSync(block(h.root))).toBe(false);
@@ -110,7 +155,7 @@ describe("drafts", () => {
 		const restore = await stageBlock(h.root, "hero");
 		await agentWrites(h.root, ".hero { color: blue; }\n");
 		await captureVersion(h.root, "hero", { source, ok: true });
-		await restore();
+		restore();
 
 		const { version } = await acceptDraft(h.root, "hero");
 		expect(version).toBe(1);
@@ -180,7 +225,7 @@ describe("drafts", () => {
 		const restore = await stageBlock(h.root, "hero");
 		await agentWrites(h.root, ".hero { color: blue; }\n");
 		await captureVersion(h.root, "hero", { source, ok: true });
-		await restore();
+		restore();
 
 		const { draftAccept } = await import("../../src/commands/draft.js");
 		await draftAccept("hero", { branch: "feature/hero" });

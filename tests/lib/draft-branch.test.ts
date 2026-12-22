@@ -31,7 +31,7 @@ async function round(css: string, feedback?: string, branch?: string) {
 		...(feedback ? { feedback } : {}),
 		...(branch ? { branch } : {}),
 	});
-	await restore();
+	restore();
 	return v;
 }
 
