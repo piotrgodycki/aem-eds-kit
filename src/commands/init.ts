@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import chalk from "chalk";
+import { originUrl } from "../lib/git.js";
 import { logger } from "../lib/logger.js";
 import { findProjectRoot } from "../lib/project.js";
 import { writeCiWorkflow } from "../lib/scaffold/ci.js";
@@ -38,14 +39,8 @@ interface InitOptions {
 
 /** The aem.page content origin for the repo, derived from the git remote. */
 async function derivePagesUrl(root: string): Promise<string> {
-	try {
-		const { execa } = await import("execa");
-		const res = await execa("git", ["remote", "get-url", "origin"], { cwd: root });
-		const parsed = parseRemote(res.stdout.trim());
-		return parsed ? `https://${previewHost(parsed.owner, parsed.repo)}` : "";
-	} catch {
-		return "";
-	}
+	const parsed = parseRemote((await originUrl(root)) ?? "");
+	return parsed ? `https://${previewHost(parsed.owner, parsed.repo)}` : "";
 }
 
 const slug = (s: string): string =>

@@ -3,6 +3,7 @@ import { readdir } from "node:fs/promises";
 import path from "node:path";
 import { blocksInPage, indexPaths } from "./block-usage.js";
 import { githubRepo, previewUrl } from "./draft-branch.js";
+import { originUrl } from "./git.js";
 
 /**
  * The site's pages and the blocks on each, read from its query-index.json and each
@@ -12,19 +13,9 @@ import { githubRepo, previewUrl } from "./draft-branch.js";
 /** Enough pages for a fair count without hammering a large site. */
 const MAX_PAGES = 400;
 
-/** A git command's output in the project, or null when it fails or prints nothing. */
-export async function git(root: string, args: string[]): Promise<string | null> {
-	const { execa } = await import("execa");
-	try {
-		return (await execa("git", args, { cwd: root })).stdout.trim() || null;
-	} catch {
-		return null;
-	}
-}
-
 /** The project's GitHub owner and repository, from its origin remote. */
 export async function originRepo(root: string): Promise<{ owner: string; repo: string } | null> {
-	const remote = await git(root, ["remote", "get-url", "origin"]);
+	const remote = await originUrl(root);
 	return remote ? githubRepo(remote) : null;
 }
 

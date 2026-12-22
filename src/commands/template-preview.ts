@@ -4,6 +4,7 @@ import path from "node:path";
 import chalk from "chalk";
 import { githubRepo, previewUrl } from "../lib/draft-branch.js";
 import { events } from "../lib/events.js";
+import { originUrl } from "../lib/git.js";
 import { logger } from "../lib/logger.js";
 import { startServer } from "../lib/preview/server.js";
 import { findProjectRoot } from "../lib/project.js";
@@ -28,14 +29,9 @@ const FALLBACK: Record<string, string> = {
 };
 
 async function mainPreview(root: string): Promise<string | null> {
-	const { execa } = await import("execa");
-	try {
-		const remote = (await execa("git", ["remote", "get-url", "origin"], { cwd: root })).stdout;
-		const repo = githubRepo(remote);
-		return repo ? previewUrl(repo, "main").replace(/\/$/, "") : null;
-	} catch {
-		return null;
-	}
+	const url = await originUrl(root);
+	const repo = url && githubRepo(url);
+	return repo ? previewUrl(repo, "main").replace(/\/$/, "") : null;
 }
 
 /** One file from the site, as the page would get it on aem.page, or undefined. */

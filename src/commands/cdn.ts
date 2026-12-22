@@ -1,10 +1,10 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import chalk from "chalk";
-import { execa } from "execa";
 import { CDN_TYPES, type CdnType, cdnCheck, cdnFiles, hostName } from "../lib/cdn.js";
 import { githubRepo } from "../lib/draft-branch.js";
 import { events } from "../lib/events.js";
+import { originUrl } from "../lib/git.js";
 import { logger } from "../lib/logger.js";
 import { findProjectRoot } from "../lib/project.js";
 import * as ui from "../lib/ui.js";
@@ -12,13 +12,9 @@ import * as ui from "../lib/ui.js";
 /** The site's live origin on the main branch, from the GitHub remote or --origin. */
 async function originOf(root: string, given?: string): Promise<string | null> {
 	if (given) return hostName(given);
-	try {
-		const url = (await execa("git", ["remote", "get-url", "origin"], { cwd: root })).stdout;
-		const r = githubRepo(url);
-		return r ? `main--${r.repo.toLowerCase()}--${r.owner.toLowerCase()}.aem.live` : null;
-	} catch {
-		return null;
-	}
+	const url = await originUrl(root);
+	const r = url && githubRepo(url);
+	return r ? `main--${r.repo.toLowerCase()}--${r.owner.toLowerCase()}.aem.live` : null;
 }
 
 /** `eds cdn setup <type> --host <domain>`: the CDN's settings from Adobe's guides, into cdn/<type>/. */

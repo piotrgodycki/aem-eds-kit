@@ -1,10 +1,10 @@
 import { githubRepo } from "../lib/draft-branch.js";
 import { events } from "../lib/events.js";
+import { git } from "../lib/git.js";
 import { logger } from "../lib/logger.js";
 import { findProjectRoot } from "../lib/project.js";
 import { assess, fetchBranchRules, readCodeOwners } from "../lib/repo-rules.js";
 import { getToken } from "../lib/sandbox/auth.js";
-import { git } from "../lib/site-pages.js";
 import * as ui from "../lib/ui.js";
 
 /** `eds repo check`: who can change the default branch, and who must approve. */

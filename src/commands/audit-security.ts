@@ -3,6 +3,7 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import chalk from "chalk";
 import { logger } from "../lib/logger.js";
+import { onPath } from "../lib/on-path.js";
 import { findProjectRoot } from "../lib/project.js";
 import * as ui from "../lib/ui.js";
 
@@ -218,7 +219,7 @@ async function auditDependencies(root: string): Promise<DepReport> {
 	}
 	try {
 		const { execa } = await import("execa");
-		const { stdout } = await execa("npm", ["audit", "--json"], {
+		const { stdout } = await execa(onPath("npm"), ["audit", "--json"], {
 			cwd: root,
 			reject: false,
 		});

@@ -1,4 +1,5 @@
 import type { AgentType } from "../../types/index.js";
+import { onPath } from "../on-path.js";
 import { canSandbox } from "./os-sandbox.js";
 
 /**
@@ -15,7 +16,7 @@ let claudeRestricted: Promise<boolean> | undefined;
 /** Whether the installed Claude Code has `--restricted` (checked once per run). */
 export function claudeCanConfine(): Promise<boolean> {
 	claudeRestricted ??= import("execa")
-		.then(({ execa }) => execa("claude", ["--help"]))
+		.then(({ execa }) => execa(onPath("claude"), ["--help"]))
 		.then((r) => /--restricted\b/.test(r.stdout))
 		.catch(() => false);
 	return claudeRestricted;

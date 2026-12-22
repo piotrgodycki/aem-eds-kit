@@ -3,9 +3,15 @@ import { argvPrompt, MAX_ARGV_PROMPT_BYTES } from "../../src/lib/agents/invoke.j
 
 describe("argvPrompt", () => {
 	it("passes a normal prompt through unchanged", () => {
-		expect(argvPrompt("Build the hero block.", "/p/tmp/eds-cli/from-design-1.md")).toBe(
+		expect(argvPrompt("Build the hero block.", "/p/tmp/eds-cli/from-design-1.md", "linux")).toBe(
 			"Build the hero block.",
 		);
+	});
+
+	it("never puts the prompt on a Windows command line", () => {
+		const out = argvPrompt("Title: a & calc.exe", "C:\\site\\tmp\\p.md", "win32");
+		expect(out).not.toContain("calc.exe");
+		expect(out).toContain("C:\\site\\tmp\\p.md");
 	});
 
 	it("points a prompt too large for argv at its saved file", () => {

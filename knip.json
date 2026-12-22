@@ -1,6 +1,12 @@
 {
 	"$schema": "https://unpkg.com/knip@6/schema.json",
-	"entry": ["scripts/*.mjs", "tests/**/*.test.ts"],
-	"project": ["src/**/*.ts", "scripts/*.mjs", "tests/**/*.ts"],
-	"ignoreBinaries": ["cursor"]
+	"entry": [
+		"scripts/*.mjs",
+		"tests/**/*.test.ts"
+	],
+	"project": [
+		"src/**/*.ts",
+		"scripts/*.mjs",
+		"tests/**/*.ts"
+	]
 }

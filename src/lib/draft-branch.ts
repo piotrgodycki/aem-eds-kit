@@ -10,6 +10,7 @@ import { existsSync } from "node:fs";
 import { mkdir, readdir, rm } from "node:fs/promises";
 import path from "node:path";
 import { acceptMessage, readDraft, versionDir, writeDraft } from "./draft.js";
+import { onPath } from "./on-path.js";
 
 /** The branch a draft's versions go on: the one it started with, else draft/<name>. */
 export const draftBranch = (name: string, draft?: { branch?: string } | null) =>
@@ -34,7 +35,9 @@ type Git = (args: string[], env?: Record<string, string>) => Promise<string>;
 async function gitIn(root: string): Promise<Git> {
 	const { execa } = await import("execa");
 	return async (args, env) =>
-		(await execa("git", args, { cwd: root, env: { ...process.env, ...env } })).stdout.trim();
+		(
+			await execa(onPath("git"), args, { cwd: root, env: { ...process.env, ...env } })
+		).stdout.trim();
 }
 
 /** `owner/repo` of a GitHub remote URL (https or ssh), or null for anything else. */

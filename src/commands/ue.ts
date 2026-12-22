@@ -2,7 +2,9 @@ import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import chalk from "chalk";
+import { originUrl } from "../lib/git.js";
 import { logger } from "../lib/logger.js";
+import { openUrl } from "../lib/open-url.js";
 import { findProjectRoot } from "../lib/project.js";
 import { assessReadiness, hasAemConnection, modelIds, UE_CONFIG_FILES } from "../lib/ue/check.js";
 import { editorLink, parseRemote, previewHost } from "../lib/ue/link.js";
@@ -36,27 +38,6 @@ async function scanBlocks(root: string): Promise<{ name: string; hasModelFile: b
 			name: e.name,
 			hasModelFile: existsSync(path.join(blocksDir, e.name, `_${e.name}.json`)),
 		}));
-}
-
-async function openUrl(url: string): Promise<void> {
-	const cmd =
-		process.platform === "darwin" ? "open" : process.platform === "win32" ? "start" : "xdg-open";
-	try {
-		const { execa } = await import("execa");
-		await execa(cmd, [url], { stdio: "ignore" });
-	} catch {
-		// non-fatal - the link is printed anyway
-	}
-}
-
-async function gitRemote(root: string): Promise<string | null> {
-	try {
-		const { execa } = await import("execa");
-		const res = await execa("git", ["remote", "get-url", "origin"], { cwd: root });
-		return res.stdout.trim() || null;
-	} catch {
-		return null;
-	}
 }
 
 /** `eds ue check` - report Universal Editor readiness (offline, no network). */
@@ -139,7 +120,7 @@ export async function ueOpen(
 
 	let host = options.url;
 	if (!host) {
-		const remote = await gitRemote(root);
+		const remote = await originUrl(root);
 		const parsed = remote ? parseRemote(remote) : null;
 		if (!parsed) {
 			logger.error("Couldn't determine the preview host from git.");

@@ -1,6 +1,8 @@
 import path from "node:path";
 import chalk from "chalk";
 import { logger } from "../lib/logger.js";
+import { onPath } from "../lib/on-path.js";
+import { openUrl } from "../lib/open-url.js";
 import {
 	addTopics,
 	createFromTemplate,
@@ -42,18 +44,8 @@ async function run(
 	opts: Record<string, unknown> = {},
 ): Promise<string> {
 	const { execa }: Execa = await import("execa");
-	const res = await execa(cmd, args, opts);
+	const res = await execa(onPath(cmd), args, opts);
 	return (res.stdout ?? "").toString().trim();
-}
-
-async function openUrl(url: string): Promise<void> {
-	const cmd =
-		process.platform === "darwin" ? "open" : process.platform === "win32" ? "start" : "xdg-open";
-	try {
-		await run(cmd, [url], { stdio: "ignore" });
-	} catch {
-		// non-fatal - the URL is printed anyway
-	}
 }
 
 type Auth = { mode: "api"; token: string; login: string } | { mode: "gh"; login: string };
