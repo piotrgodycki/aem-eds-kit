@@ -39,6 +39,30 @@ const PING_ROUTE = "/__eds_ping";
 /** Server-Sent Events route the harness subscribes to for live reload. */
 const EVENTS_ROUTE = "/__eds_events";
 
+/** The names this computer's own browser uses; another one means DNS rebinding. */
+const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
+
+function decodedPath(url: string): string | null {
+	try {
+		return decodeURIComponent(url.split("?")[0]);
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * The file a URL path names in the project, or null when the preview must not
+ * serve it. A block's code runs in this origin, so hidden files (.env, .git)
+ * and keys stay out of its reach, as they do for the agent that wrote it.
+ */
+function servableFile(root: string, urlPath: string): string | null {
+	if (urlPath.includes("\0")) return null;
+	const hidden = urlPath.split(/[\\/]/).some((part) => part.startsWith("."));
+	if (hidden || /\.(pem|key)$/i.test(urlPath)) return null;
+	const file = path.join(root, urlPath);
+	return file.startsWith(root + path.sep) ? file : null;
+}
+
 /**
  * Serve `root` as static files, plus a set of in-memory virtual routes (the
  * generated harness HTML: no files are written to the user's project).
@@ -60,7 +84,17 @@ export function startServer(
 	const clients = new Set<http.ServerResponse>();
 
 	const server = http.createServer(async (req, res) => {
-		const urlPath = decodeURIComponent((req.url ?? "/").split("?")[0]);
+		if (!LOCAL_HOSTS.has((req.headers.host ?? "").replace(/:\d+$/, ""))) {
+			res.writeHead(403, { "content-type": "text/plain" });
+			res.end("Forbidden host");
+			return;
+		}
+		const urlPath = decodedPath(req.url ?? "/");
+		if (urlPath === null) {
+			res.writeHead(400, { "content-type": "text/plain" });
+			res.end("Bad URL");
+			return;
+		}
 
 		// Ping: lets another `eds` run detect an already-running preview server.
 		if (urlPath === PING_ROUTE) {
@@ -105,9 +139,8 @@ export function startServer(
 			}
 		}
 
-		// Static file from the project root (with path-traversal protection).
-		const filePath = path.join(resolvedRoot, urlPath);
-		if (!filePath.startsWith(resolvedRoot)) {
+		const filePath = servableFile(resolvedRoot, urlPath);
+		if (!filePath) {
 			res.writeHead(403);
 			res.end("Forbidden");
 			return;
