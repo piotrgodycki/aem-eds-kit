@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.137] - 2026-12-22
+
 ### Fixed
 - An agent can no longer bring its own linter configuration into a block, where ESLint or stylelint would run it as code. Claude Code is refused the write, a local model's file is ignored, and when such a file is there anyway the linters don't run and the check fails (EDS-299)
 - Codex, in its OS sandbox, writes only the block's folder and the design cache instead of the whole project. Codex and the project's linters no longer see the tokens `eds` uses, such as `FIGMA_TOKEN`, `DA_TOKEN` and `GITHUB_TOKEN` (EDS-299)
@@ -578,6 +580,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/aem-eds-kit/commits/main
+[0.4.137]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.137
 [0.4.136]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.136
 [0.4.135]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.135
 [0.4.134]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.134
