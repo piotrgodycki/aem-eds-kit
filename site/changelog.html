@@ -58,6 +58,11 @@
 
     <section class="cl-version" id="unreleased">
       <h2><a href="https://github.com/piotrgodycki/aem-eds-kit/commits/main">Unreleased</a> <span class="cl-date">on main, not yet on npm</span></h2>
+      <h3>Fixed</h3>
+      <ul>
+        <li>An agent can no longer bring its own linter configuration into a block, where ESLint or stylelint would run it as code. Claude Code is refused the write, a local model's file is ignored, and when such a file is there anyway the linters don't run and the check fails (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/299">EDS-299</a>)</li>
+        <li>Codex, in its OS sandbox, writes only the block's folder and the design cache instead of the whole project. Codex and the project's linters no longer see the tokens <code>eds</code> uses, such as <code>FIGMA_TOKEN</code>, <code>DA_TOKEN</code> and <code>GITHUB_TOKEN</code> (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/299">EDS-299</a>)</li>
+      </ul>
     </section>
     <section class="cl-version" id="v0-4-136">
       <h2><a href="https://www.npmjs.com/package/aem-eds-kit/v/0.4.136">v0.4.136</a> <span class="cl-date">2026-12-22</span></h2>

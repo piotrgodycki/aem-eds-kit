@@ -5,14 +5,17 @@ import { posix as path } from "node:path";
 
 /**
  * An OS sandbox for agents that have no confinement of their own (Codex): the
- * agent sees the project, its own settings folder and the system, but not the
- * rest of the user's home. macOS uses its built-in `sandbox-exec`, Linux
- * bubblewrap (`bwrap`); Windows has no equivalent, so there is no sandbox.
+ * agent reads the project, its own settings folder and the system, but not the
+ * rest of the user's home, and writes only the project folders it is given.
+ * macOS uses its built-in `sandbox-exec`, Linux bubblewrap (`bwrap`); Windows has
+ * no equivalent, so there is no sandbox.
  */
 
 interface SandboxOptions {
-	/** The project folder: readable and writable. */
+	/** The project folder: readable, and writable only where `writable` says. */
 	project: string;
+	/** Existing folders in the project the agent may write. */
+	writable: string[];
 	/** Folders under home the agent needs for its sign-in and settings, e.g. `.codex`. */
 	agentDirs: string[];
 	/** The agent's executable, so its install folder stays readable if it lives in home. */
@@ -50,12 +53,14 @@ export function sandboxed(
 	if (!canSandbox(platform, exists)) return null;
 	// Sandboxes match real paths (on macOS /var is /private/var), so resolve links first.
 	const home = real(opts.home ?? homedir());
-	const writable = [real(opts.project), ...opts.agentDirs.map((d) => path.join(home, d))];
+	const project = real(opts.project);
+	const writable = opts.writable.map(real);
+	const agentDirs = opts.agentDirs.map((d) => path.join(home, d));
 	const readable = toolDirs(home, [opts.binary, process.execPath]);
 	if (platform === "darwin")
 		return {
 			file: "/usr/bin/sandbox-exec",
-			args: ["-p", macProfile(home, writable, readable), command, ...args],
+			args: ["-p", macProfile({ home, project, writable, agentDirs, readable }), command, ...args],
 		};
 	const bwrap = BWRAP_PATHS.find(exists) as string;
 	return {
@@ -67,8 +72,13 @@ export function sandboxed(
 			// An empty home, then only what the agent needs is put back.
 			"--tmpfs",
 			home,
-			...writable.filter(exists).flatMap((d) => ["--bind", d, d]),
+			...agentDirs.filter(exists).flatMap((d) => ["--bind", d, d]),
 			...readable.filter(exists).flatMap((d) => ["--ro-bind", d, d]),
+			// The project after the tool folders, since it may be inside one of them.
+			"--ro-bind",
+			project,
+			project,
+			...writable.filter(exists).flatMap((d) => ["--bind", d, d]),
 			"--chdir",
 			opts.project,
 			"--die-with-parent",
@@ -102,13 +112,23 @@ function toolDirs(home: string, files: Array<string | undefined>): string[] {
 	return [...dirs];
 }
 
-/** A sandbox-exec profile: everything allowed, except home and other volumes, but these folders. */
-function macProfile(home: string, writable: string[], readable: string[]): string {
+/**
+ * A sandbox-exec profile: everything is allowed except home, other volumes and
+ * writing to the project, with these folders as the exceptions.
+ */
+function macProfile(dirs: {
+	home: string;
+	project: string;
+	writable: string[];
+	agentDirs: string[];
+	readable: string[];
+}): string {
+	const { home, project, writable, agentDirs, readable } = dirs;
 	const q = (p: string) => `"${p.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
 	const subpaths = (list: string[]) => list.map((p) => `(subpath ${q(p)})`).join(" ");
 	// Resolving a path stats every folder on the way, so those stay visible (names only).
 	const ancestors = new Set<string>();
-	for (const dir of [...writable, ...readable])
+	for (const dir of [project, ...agentDirs, ...readable])
 		for (let d = path.dirname(dir); d !== path.dirname(d); d = path.dirname(d)) ancestors.add(d);
 	const literals = [...ancestors].map((d) => `(literal ${q(d)})`).join(" ");
 	return [
@@ -116,7 +136,11 @@ function macProfile(home: string, writable: string[], readable: string[]): strin
 		"(allow default)",
 		`(deny file-read* file-write* (subpath ${q(home)}) (subpath "/Volumes"))`,
 		...(literals ? [`(allow file-read-metadata ${literals})`] : []),
-		`(allow file-read* file-write* ${subpaths(writable)})`,
 		...(readable.length ? [`(allow file-read* ${subpaths(readable)})`] : []),
+		...(agentDirs.length ? [`(allow file-read* file-write* ${subpaths(agentDirs)})`] : []),
+		// The last matching rule wins, so the project's writable folders come after it.
+		`(allow file-read* ${subpaths([project])})`,
+		`(deny file-write* ${subpaths([project])})`,
+		...(writable.length ? [`(allow file-write* ${subpaths(writable)})`] : []),
 	].join("\n");
 }

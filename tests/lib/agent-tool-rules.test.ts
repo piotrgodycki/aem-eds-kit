@@ -23,7 +23,15 @@ describe("claudeToolRules", () => {
 
 	it("denies secrets, the shell and the web", () => {
 		const { deny } = claudeToolRules([], "hero");
-		for (const r of ["Bash", "WebFetch", "Read(./**/.env*)", "Read(./.git/**)", "Read(~/.ssh/**)"])
+		for (const r of [
+			"Bash",
+			"WebFetch",
+			"Read(./**/.env*)",
+			"Read(./.git/**)",
+			"Read(~/.ssh/**)",
+			"Edit(./**/.*)",
+			"Edit(./**/*.config.*)",
+		])
 			expect(deny).toContain(r);
 	});
 });

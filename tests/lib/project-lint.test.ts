@@ -1,8 +1,8 @@
 import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { lintBlock } from "../../src/lib/project-lint.js";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { isToolConfig, lintBlock } from "../../src/lib/project-lint.js";
 
 /**
  * A stand-in for the project's stylelint: --fix turns alpha 0.x into a
@@ -54,9 +54,54 @@ describe.skipIf(process.platform === "win32")("the project's own linters on a bl
 		expect(r.output).toMatch(/declaration-no-important/);
 	});
 
+	it.each([".stylelintrc.mjs", "stylelint.config.js", "package.json"])(
+		"doesn't run on a block that brings its own %s",
+		async (config) => {
+			await writeFile(path.join(dir(), "hero.css"), ".hero { color: rgb(0 0 0 / 0.35); }\n");
+			const results = await lintBlock(root, dir(), ["hero.css", config]);
+			expect(results).toMatchObject([{ tool: "linters", ok: false }]);
+			expect(results[0].output).toContain(config);
+			expect(await readFile(path.join(dir(), "hero.css"), "utf8")).toContain("0.35");
+		},
+	);
+
+	it("keeps eds's tokens from the linter", async () => {
+		await writeFile(
+			path.join(root, "node_modules", ".bin", "stylelint"),
+			"#!/usr/bin/env node\nconsole.log(process.env.FIGMA_TOKEN ?? 'none');process.exit(1);\n",
+		);
+		vi.stubEnv("FIGMA_TOKEN", "secret");
+		await writeFile(path.join(dir(), "hero.css"), ".hero {}\n");
+		const [r] = await lintBlock(root, dir(), ["hero.css"]);
+		vi.unstubAllEnvs();
+		expect(r.output).toContain("none");
+	});
+
 	it("skips a project without the linter", async () => {
 		await rm(path.join(root, "node_modules"), { recursive: true });
 		await writeFile(path.join(dir(), "hero.css"), ".hero {}\n");
 		expect(await lintBlock(root, dir(), ["hero.css"])).toEqual([]);
+	});
+});
+
+describe("isToolConfig", () => {
+	it("names what a linter would load as code, not a block's own files", () => {
+		for (const f of [
+			".eslintrc.cjs",
+			".prettierrc",
+			".config",
+			"eslint.config.mjs",
+			"package.yaml",
+		])
+			expect(isToolConfig(f)).toBe(true);
+		for (const f of [
+			"hero.js",
+			"hero.css",
+			"_hero.json",
+			"_hero.preview.html",
+			".eds-meta.json",
+			".DS_Store",
+		])
+			expect(isToolConfig(f)).toBe(false);
 	});
 });

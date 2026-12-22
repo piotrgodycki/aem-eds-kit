@@ -4,6 +4,7 @@ import type { AgentInfo } from "../../types/index.js";
 import { events } from "../events.js";
 import { logger } from "../logger.js";
 import { claudeCanConfine, confinedOnly, confinedToProject } from "./confine.js";
+import { withoutTokens } from "./env.js";
 import { BLOCK_NAME, NEVER_FOR_CLAUDE, renderClaudeStream } from "./invoke.js";
 import { chatLocal, isLocalAgent, LOCAL_DEFAULT_URLS, type LocalAgentType } from "./local.js";
 import { sandboxed } from "./os-sandbox.js";
@@ -213,11 +214,13 @@ export async function askAgent(
 			];
 			const run = sandboxed(agent.path, args, {
 				project: cwd,
+				writable: [path.dirname(out)],
 				agentDirs: [".codex"],
 				binary: agent.path,
 			}) ?? { file: agent.path, args };
 			await execa(run.file, run.args, {
 				cwd,
+				...withoutTokens(),
 				input: prompt,
 				stdout: process.stderr,
 				stderr: "inherit",

@@ -10,6 +10,7 @@ import { events, type PlanLimit, type TokenUsage } from "../events.js";
 import { logger } from "../logger.js";
 import * as ui from "../ui.js";
 import { claudeCanConfine, confinedOnly, confinedToProject } from "./confine.js";
+import { withoutTokens } from "./env.js";
 import {
 	chatLocal,
 	currentBlockFiles,
@@ -59,7 +60,7 @@ export function argvPrompt(prompt: string, promptFile: string): string {
 
 export const BLOCK_NAME = /^[a-z0-9][a-z0-9-]*$/;
 
-/** What Claude Code may never do in an eds run: a shell, the web, or read secrets. */
+/** What Claude Code may never do in an eds run: a shell, the web, read secrets, or configure tools. */
 export const NEVER_FOR_CLAUDE = [
 	"Bash",
 	"WebFetch",
@@ -73,7 +74,17 @@ export const NEVER_FOR_CLAUDE = [
 	"Read(~/.ssh/**)",
 	"Read(~/.aws/**)",
 	"Read(~/.gnupg/**)",
+	// A linter would run these as code (see isToolConfig in project-lint.ts).
+	"Edit(./**/.*)",
+	"Edit(./**/*.config.*)",
+	"Edit(./**/package.*)",
 ];
+
+/** The project folders an agent may write in a generation run. */
+function writableDirs(blockName?: string): string[] {
+	const block = blockName && BLOCK_NAME.test(blockName) ? `blocks/${blockName}` : "blocks";
+	return [block, "tmp/eds-cli/design-cache"];
+}
 
 /**
  * Claude Code permission rules for a generation run. The design (a scraped
@@ -86,14 +97,12 @@ export function claudeToolRules(
 	mcpServers: string[],
 	blockName?: string,
 ): { allow: string[]; deny: string[] } {
-	const block = blockName && BLOCK_NAME.test(blockName) ? `blocks/${blockName}` : "blocks";
-	const writable = [`./${block}/**`, "./tmp/eds-cli/design-cache/**"];
 	return {
 		allow: [
 			...new Set(mcpServers.map((s) => `mcp__${s}`)),
 			"Read(./**)",
 			// Edit rules cover every file-writing tool (Edit, Write, MultiEdit).
-			...writable.map((w) => `Edit(${w})`),
+			...writableDirs(blockName).map((dir) => `Edit(./${dir}/**)`),
 		],
 		deny: NEVER_FOR_CLAUDE,
 	};
@@ -191,13 +200,18 @@ export async function invokeAgent(
 				// Codex's own sandbox only limits what it writes, so eds runs it in an
 				// OS sandbox that hides the rest of home (see os-sandbox.ts).
 				const codexArgs = ["exec", "--sandbox", "workspace-write", "--skip-git-repo-check", "-"];
+				const writable = writableDirs(local?.blockName).map((dir) => path.join(cwd, dir));
+				// The sandbox can only open up folders that exist.
+				for (const dir of writable) await mkdir(dir, { recursive: true });
 				const run = sandboxed(agent.path, codexArgs, {
 					project: cwd,
+					writable,
 					agentDirs: [".codex"],
 					binary: agent.path,
 				}) ?? { file: agent.path, args: codexArgs };
 				await execa(run.file, run.args, {
 					cwd,
+					...withoutTokens(),
 					input: prompt,
 					// With --json, stdout carries the event stream; the agent prints to stderr.
 					stdout: events.enabled ? process.stderr : "inherit",

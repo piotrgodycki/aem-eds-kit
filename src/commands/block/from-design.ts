@@ -1222,7 +1222,7 @@ export async function verifyGeneratedBlock(
 		checks.push({
 			status: r.ok ? "pass" : "fail",
 			name: r.tool,
-			message: r.ok ? "passes the project's rules" : `problems left after --fix:\n${r.output}`,
+			message: r.ok ? "passes the project's rules" : r.output,
 		});
 	}
 
