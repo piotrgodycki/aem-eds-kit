@@ -180,7 +180,7 @@ export async function askAgent(
 	switch (agent.type) {
 		case "claude": {
 			const sub = execa(
-				"claude",
+				agent.path,
 				[
 					"-p",
 					"--model",

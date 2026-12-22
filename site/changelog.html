@@ -58,6 +58,11 @@
 
     <section class="cl-version" id="unreleased">
       <h2><a href="https://github.com/piotrgodycki/aem-eds-kit/commits/main">Unreleased</a> <span class="cl-date">on main, not yet on npm</span></h2>
+      <h3>Fixed</h3>
+      <ul>
+        <li>On Windows, <code>eds</code> runs <code>git</code>, <code>npm</code> and the agents from their full path on <code>PATH</code>, so a program planted in a project's folder never runs instead. Cursor reads its prompt from the saved file there, and links from <code>eds ue open</code> and <code>eds sandbox</code> open in the browser (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/301">EDS-301</a>)</li>
+        <li><code>cross-spawn</code> 7.1.2 in the lockfile, which fixes command injection on Windows (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/301">EDS-301</a>)</li>
+      </ul>
     </section>
     <section class="cl-version" id="v0-4-137">
       <h2><a href="https://www.npmjs.com/package/aem-eds-kit/v/0.4.137">v0.4.137</a> <span class="cl-date">2026-12-22</span></h2>

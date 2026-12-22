@@ -1,10 +1,11 @@
 import chalk from "chalk";
 import { type BlockUsage, blockTraffic, countPages } from "../../lib/block-usage.js";
 import { events } from "../../lib/events.js";
+import { git } from "../../lib/git.js";
 import { logger } from "../../lib/logger.js";
 import { findProjectRoot } from "../../lib/project.js";
 import { fetchBundles } from "../../lib/rum.js";
-import { git, projectBlocks, readSitePages, siteOrigins } from "../../lib/site-pages.js";
+import { projectBlocks, readSitePages, siteOrigins } from "../../lib/site-pages.js";
 import * as ui from "../../lib/ui.js";
 
 interface UsageOptions {

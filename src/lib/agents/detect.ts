@@ -1,10 +1,11 @@
-import { existsSync, statSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
 import type { AgentInfo, AgentType } from "../../types/index.js";
 import { loadConfig } from "../config.js";
 import { logger } from "../logger.js";
+import { findOnPath } from "../on-path.js";
 import { findProjectRoot } from "../project.js";
 import { confinedToProject } from "./confine.js";
 import {
@@ -47,47 +48,6 @@ const AGENT_DEFS: AgentDef[] = [
 		mcpConfigPaths: [],
 	},
 ];
-
-/**
- * Where a command lives on PATH, like `which` / `where` but without spawning
- * either (Windows has no `which`). On Windows each PATHEXT extension is tried,
- * since npm installs CLIs there as `claude.cmd`.
- */
-export function findOnPath(
-	name: string,
-	env: { path?: string; pathext?: string; platform?: NodeJS.Platform } = {},
-	isFile: (file: string) => boolean = (f) => {
-		try {
-			return statSync(f).isFile();
-		} catch {
-			return false;
-		}
-	},
-): string | undefined {
-	const platform = env.platform ?? process.platform;
-	const win = platform === "win32";
-	const dirs = (env.path ?? process.env.PATH ?? process.env.Path ?? "")
-		.split(win ? ";" : ":")
-		.filter(Boolean);
-	const exts = win
-		? [
-				"",
-				...(env.pathext ?? process.env.PATHEXT ?? ".COM;.EXE;.BAT;.CMD").split(";").filter(Boolean),
-			]
-		: [""];
-	const join = win ? path.win32.join : path.posix.join;
-	for (const dir of dirs)
-		for (const ext of exts) {
-			const file = join(dir.replace(/^"(.*)"$/, "$1"), name + ext.toLowerCase());
-			if (isFile(file)) return file;
-			if (ext && isFile(join(dir, name + ext))) return join(dir, name + ext);
-		}
-	return undefined;
-}
-
-async function whichBinary(name: string): Promise<string | undefined> {
-	return findOnPath(name);
-}
 
 /**
  * Walk a config object looking for `mcpServers` maps (at any depth: Claude
@@ -167,7 +127,7 @@ export async function detectAgent(preferred?: AgentType): Promise<AgentInfo | un
 	if (preferred) {
 		const def = AGENT_DEFS.find((d) => d.type === preferred);
 		if (def) {
-			const binPath = await whichBinary(def.binary);
+			const binPath = findOnPath(def.binary);
 			if (binPath) {
 				const figmaMcpServerName = await findFigmaMcpServer(def.mcpConfigPaths);
 				return {
@@ -184,7 +144,7 @@ export async function detectAgent(preferred?: AgentType): Promise<AgentInfo | un
 
 	// Auto-detect: try each agent in order
 	for (const def of AGENT_DEFS) {
-		const binPath = await whichBinary(def.binary);
+		const binPath = findOnPath(def.binary);
 		if (binPath) {
 			const figmaMcpServerName = await findFigmaMcpServer(def.mcpConfigPaths);
 			return {
@@ -209,7 +169,7 @@ export async function detectAgent(preferred?: AgentType): Promise<AgentInfo | un
 export async function detectAllAgents(): Promise<AgentInfo[]> {
 	const agents: AgentInfo[] = [];
 	for (const def of AGENT_DEFS) {
-		const binPath = await whichBinary(def.binary);
+		const binPath = findOnPath(def.binary);
 		if (binPath) {
 			const figmaMcpServerName = await findFigmaMcpServer(def.mcpConfigPaths);
 			agents.push({
@@ -293,7 +253,7 @@ export interface AgentProbe {
 }
 
 const realProbe: AgentProbe = {
-	which: whichBinary,
+	which: async (binary) => findOnPath(binary),
 	exists: existsSync,
 	figmaMcp: findFigmaMcpServer,
 	local: (type) => probeLocalServer(type),

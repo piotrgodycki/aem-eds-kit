@@ -49,12 +49,18 @@ export async function savePromptToFile(prompt: string, projectRoot?: string): Pr
 export const MAX_ARGV_PROMPT_BYTES = 96 * 1024;
 
 /**
- * The prompt text for agents that only take it as an argument (Cursor, Codex).
- * A prompt too large for argv is replaced by a short instruction to read the
- * saved prompt file, which every agent can do with its file tools.
+ * The prompt text for Cursor, which only takes it as an argument. A prompt too
+ * large for argv is replaced by a short instruction to read the saved prompt
+ * file. So is every prompt on Windows, where `cursor` is a batch file and
+ * cmd.exe would interpret text that came from a design.
  */
-export function argvPrompt(prompt: string, promptFile: string): string {
-	if (Buffer.byteLength(prompt, "utf-8") <= MAX_ARGV_PROMPT_BYTES) return prompt;
+export function argvPrompt(
+	prompt: string,
+	promptFile: string,
+	platform: NodeJS.Platform = process.platform,
+): string {
+	if (platform !== "win32" && Buffer.byteLength(prompt, "utf-8") <= MAX_ARGV_PROMPT_BYTES)
+		return prompt;
 	return `Your full task is in the file ${promptFile}. Read that whole file first and follow its instructions exactly - it replaces this message.`;
 }
 
@@ -165,7 +171,7 @@ export async function invokeAgent(
 				// The prompt goes in on stdin, not argv: a scraped full page embeds a
 				// spec well past Linux's 128 KB per-argument limit (spawn E2BIG).
 				const sub = execa(
-					"claude",
+					agent.path,
 					[
 						"-p",
 						"--model",
@@ -187,7 +193,7 @@ export async function invokeAgent(
 			}
 			case "cursor": {
 				logger.info("Running Cursor agent...");
-				await execa("cursor", ["--prompt", argvPrompt(prompt, promptFile)], {
+				await execa(agent.path, ["--prompt", argvPrompt(prompt, promptFile)], {
 					cwd,
 					// With --json, stdout carries the event stream; the agent prints to stderr.
 					stdio: events.enabled ? ["inherit", 2, "inherit"] : "inherit",

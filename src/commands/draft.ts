@@ -24,6 +24,7 @@ import {
 import { events } from "../lib/events.js";
 import { buildRefinePrompt, repairRequest } from "../lib/figma/prompt-builder.js";
 import { logger } from "../lib/logger.js";
+import { onPath } from "../lib/on-path.js";
 import { findProjectRoot } from "../lib/project.js";
 import * as ui from "../lib/ui.js";
 import type { AgentType } from "../types/index.js";
@@ -221,7 +222,7 @@ export async function draftAccept(
 	}
 	try {
 		const { execa } = await import("execa");
-		const git = (args: string[]) => execa("git", args, { cwd: root });
+		const git = (args: string[]) => execa(onPath("git"), args, { cwd: root });
 		if (options.branch) {
 			const exists = await git([
 				"rev-parse",

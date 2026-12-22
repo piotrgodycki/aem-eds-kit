@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findOnPath } from "../../src/lib/agents/detect.js";
+import { findOnPath } from "../../src/lib/on-path.js";
 
 const files = (list: string[]) => (f: string) => list.includes(f);
 
@@ -15,6 +15,16 @@ describe("findOnPath (agent detection without `which`)", () => {
 			files(["C:\\Users\\p\\AppData\\Roaming\\npm\\claude.cmd"]),
 		);
 		expect(found).toBe("C:\\Users\\p\\AppData\\Roaming\\npm\\claude.cmd");
+	});
+
+	it("prefers claude.cmd to the shell script npm puts next to it", () => {
+		expect(
+			findOnPath(
+				"claude",
+				{ platform: "win32", path: "C:\\npm", pathext: ".EXE;.CMD" },
+				files(["C:\\npm\\claude", "C:\\npm\\claude.cmd"]),
+			),
+		).toBe("C:\\npm\\claude.cmd");
 	});
 
 	it("handles quoted PATH entries and uppercase extensions on Windows", () => {
@@ -35,6 +45,10 @@ describe("findOnPath (agent detection without `which`)", () => {
 				files(["/opt/homebrew/bin/claude"]),
 			),
 		).toBe("/opt/homebrew/bin/claude");
+	});
+
+	it("ignores relative PATH entries, which would be the project", () => {
+		expect(findOnPath("git", { platform: "linux", path: ".:bin" }, () => true)).toBe(undefined);
 	});
 
 	it("returns nothing when the command isn't installed", () => {

@@ -12,6 +12,7 @@ import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { githubRepo, previewUrl } from "./draft-branch.js";
+import { originUrl } from "./git.js";
 import { escapeRe } from "./track.js";
 
 /** Pages read at most, so a large site doesn't hold up a draft. */
@@ -36,14 +37,9 @@ export const fetchText: Fetch = async (url) => {
 
 /** The site's main branch on aem.page, from the project's GitHub remote; null without one. */
 export async function siteBase(root: string): Promise<string | null> {
-	try {
-		const { execa } = await import("execa");
-		const url = (await execa("git", ["remote", "get-url", "origin"], { cwd: root })).stdout;
-		const remote = githubRepo(url);
-		return remote ? previewUrl(remote, "main") : null;
-	} catch {
-		return null;
-	}
+	const url = await originUrl(root);
+	const remote = url && githubRepo(url);
+	return remote ? previewUrl(remote, "main") : null;
 }
 
 /** The site's page paths: the home page first, then the query index's pages, 20 at most. */

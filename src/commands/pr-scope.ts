@@ -1,9 +1,10 @@
 import { previewUrl } from "../lib/draft-branch.js";
 import { events } from "../lib/events.js";
+import { git } from "../lib/git.js";
 import { logger } from "../lib/logger.js";
 import { classifyFiles, pagesForBlocks, scopeMarkdown } from "../lib/pr-scope.js";
 import { findProjectRoot } from "../lib/project.js";
-import { git, originRepo, projectBlocks, readSitePages, siteOrigins } from "../lib/site-pages.js";
+import { originRepo, projectBlocks, readSitePages, siteOrigins } from "../lib/site-pages.js";
 
 interface ScopeOptions {
 	base?: string;

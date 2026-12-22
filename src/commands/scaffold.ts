@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { originUrl } from "../lib/git.js";
 import { logger } from "../lib/logger.js";
 import { findProjectRoot } from "../lib/project.js";
 import { type BlockTemplate, blockById, STANDARD_BLOCKS } from "../lib/scaffold/blocks.js";
@@ -322,14 +323,8 @@ export async function scaffoldEnv(options: ScaffoldEnvOptions = {}): Promise<voi
 	// Default the content origin from the git remote (the aem.page preview host).
 	let pagesUrl = options.pagesUrl;
 	if (pagesUrl === undefined) {
-		try {
-			const { execa } = await import("execa");
-			const res = await execa("git", ["remote", "get-url", "origin"], { cwd: projectRoot });
-			const parsed = parseRemote(res.stdout.trim());
-			pagesUrl = parsed ? `https://${previewHost(parsed.owner, parsed.repo)}` : "";
-		} catch {
-			pagesUrl = "";
-		}
+		const parsed = parseRemote((await originUrl(projectRoot)) ?? "");
+		pagesUrl = parsed ? `https://${previewHost(parsed.owner, parsed.repo)}` : "";
 	}
 	let open = options.open ?? "/";
 	let port = options.port ?? "3007";

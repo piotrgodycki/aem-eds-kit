@@ -7,6 +7,7 @@ import {
 	resolveBoilerplate,
 } from "../lib/boilerplate.js";
 import { logger } from "../lib/logger.js";
+import { onPath } from "../lib/on-path.js";
 import { BOILERPLATES } from "../lib/sandbox/github.js";
 import * as ui from "../lib/ui.js";
 
@@ -117,7 +118,10 @@ export async function newProject(dir: string | undefined, options: NewOptions = 
 	if (install) {
 		try {
 			const { execa } = await import("execa");
-			await execa("npm", ["install"], { cwd: abs, stdio: interactive ? "inherit" : "pipe" });
+			await execa(onPath("npm"), ["install"], {
+				cwd: abs,
+				stdio: interactive ? "inherit" : "pipe",
+			});
 			logger.success("Dependencies installed.");
 		} catch (err) {
 			logger.warn(`npm install failed: ${(err as Error).message.split("\n")[0]}`);

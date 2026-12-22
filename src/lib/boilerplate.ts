@@ -8,6 +8,7 @@
 import { existsSync } from "node:fs";
 import { readdir, rm } from "node:fs/promises";
 import path from "node:path";
+import { onPath } from "./on-path.js";
 import { BOILERPLATES } from "./sandbox/github.js";
 
 interface Boilerplate {
@@ -83,7 +84,7 @@ export async function cloneBoilerplate(
 ): Promise<CloneResult> {
 	const { execa }: Execa = await import("execa");
 	const git = (args: string[], cwd?: string, stdio: "inherit" | "pipe" = "pipe") =>
-		execa("git", args, { cwd, stdio });
+		execa(onPath("git"), args, { cwd, stdio });
 	const existed = existsSync(dir);
 	const branch = opts.ref ? ["--branch", opts.ref] : [];
 	try {

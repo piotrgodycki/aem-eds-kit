@@ -4,6 +4,7 @@ import path from "node:path";
 import chalk from "chalk";
 import { events } from "../../lib/events.js";
 import { logger } from "../../lib/logger.js";
+import { openUrl } from "../../lib/open-url.js";
 import {
 	type Breakpoint,
 	buildGallery,
@@ -238,17 +239,6 @@ export async function listPreviewableBlocks(projectRoot: string): Promise<string
 	return names.sort();
 }
 
-async function openInBrowser(url: string): Promise<void> {
-	const cmd =
-		process.platform === "darwin" ? "open" : process.platform === "win32" ? "start" : "xdg-open";
-	try {
-		const { execa } = await import("execa");
-		await execa(cmd, [url], { stdio: "ignore", shell: process.platform === "win32" });
-	} catch {
-		// Non-fatal: the URL is printed anyway.
-	}
-}
-
 /** A running preview: its URL and a way to tear it down (server + watcher). */
 interface PreviewHandle {
 	url: string;
@@ -389,7 +379,7 @@ export async function startPreview(
 		...(options.version ? { version: options.version } : {}),
 	});
 	// A tool reading --json shows the page itself; don't pop a browser window.
-	if (options.open !== false && !events.enabled) await openInBrowser(server.url);
+	if (options.open !== false && !events.enabled) await openUrl(server.url);
 
 	return {
 		url: server.url,
@@ -493,7 +483,7 @@ export async function galleryPreview(options: PreviewOptions = {}): Promise<void
 	logger.info(ui.statusLine("pass", "live reload", "new & edited blocks refresh the browser"));
 	logger.info(chalk.dim(`  ${stopHint()}\n`));
 
-	if (options.open !== false) await openInBrowser(server.url);
+	if (options.open !== false) await openUrl(server.url);
 
 	await waitForStop(async () => {
 		watcher.close();
