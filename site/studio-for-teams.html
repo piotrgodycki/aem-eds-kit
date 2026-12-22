@@ -74,15 +74,13 @@
     </table>
 
     <h2>1. Install the studio</h2>
-    <p>Download it from the <a href="index.html#studio" class="text-link">Studio section</a>: <code>.dmg</code> for macOS (Apple Silicon or Intel), <code>.exe</code> for Windows. It brings everything it runs, so there's no Node or other developer tool to install for it.</p>
-    <p>The builds aren't signed by Apple or Microsoft yet, so the first launch asks once: on macOS, open <strong>System Settings → Privacy &amp; Security</strong> and choose <strong>Open Anyway</strong>; on Windows, choose <strong>More info → Run anyway</strong>.</p>
+    <p>Download it from the <a href="index.html#studio" class="text-link">Studio section</a>: a <code>.dmg</code> for macOS, Apple Silicon or Intel. It brings everything it runs, so there's no Node or other developer tool to install for it.</p>
+    <p>The app is signed and notarised by Apple. Open the <code>.dmg</code> and drag the studio to Applications.</p>
 
     <h2>2. Install the agent: the one terminal step</h2>
     <p>The studio uses Claude Code with your own Claude account. Installing it is the only step that needs a terminal, and it is one line you paste once. Claude Code's own installer doesn't need Node.</p>
-    <p><strong>macOS:</strong> press <kbd>⌘</kbd> + <kbd>Space</kbd>, type <em>Terminal</em>, press <kbd>Enter</kbd>, paste this line and press <kbd>Enter</kbd>:</p>
+    <p>Press <kbd>⌘</kbd> + <kbd>Space</kbd>, type <em>Terminal</em>, press <kbd>Enter</kbd>, paste this line and press <kbd>Enter</kbd>:</p>
     <pre><span class="c">$</span> curl -fsSL https://claude.ai/install.sh | bash</pre>
-    <p><strong>Windows:</strong> open the Start menu, type <em>PowerShell</em>, open it, paste this line and press <kbd>Enter</kbd>:</p>
-    <pre><span class="c">&gt;</span> irm https://claude.ai/install.ps1 | iex</pre>
     <p>You need a Claude plan that includes Claude Code. If a terminal isn't for you, ask a developer or your IT to do this step; it takes a couple of minutes and is never needed again.</p>
     <div class="callout"><span class="ci">✦</span><p>The studio's <strong>Settings → Setup</strong> tab checks this for you: it shows a green tick when the agent is installed, and says what is missing otherwise.</p></div>
 
@@ -91,14 +89,13 @@
       <p>Claude Code's installer above doesn't need Node.js, and neither does the studio. You need Node.js only for <strong>Codex</strong> (OpenAI's agent, with a ChatGPT plan) or to install an agent with <code>npm</code>:</p>
       <ol>
         <li>Open <a href="https://nodejs.org" class="text-link">nodejs.org</a> and download the version marked <strong>LTS</strong>.</li>
-        <li>Open the downloaded file (<code>.pkg</code> on macOS, <code>.msi</code> on Windows) and click through the installer with the default choices.</li>
-        <li>Open a <strong>new</strong> Terminal or PowerShell window (one opened before the install doesn't see Node yet) and check it: <code>node -v</code> prints a version such as <code>v22.x</code>.</li>
+        <li>Open the downloaded <code>.pkg</code> file and click through the installer with the default choices.</li>
+        <li>Open a <strong>new</strong> Terminal window (one opened before the install doesn't see Node yet) and check it: <code>node -v</code> prints a version such as <code>v22.x</code>.</li>
         <li>Install the agent:
           <pre><span class="c">$</span> npm install -g @openai/codex          <span class="d"># Codex</span>
 <span class="c">$</span> npm install -g @anthropic-ai/claude-code   <span class="d"># or Claude Code through npm</span></pre>
-          On macOS, if it says <em>permission denied</em>, don't use <code>sudo</code>: install Node.js again from nodejs.org, or ask a developer to set npm up for your user.</li>
+          If it says <em>permission denied</em>, don't use <code>sudo</code>: install Node.js again from nodejs.org, or ask a developer to set npm up for your user.</li>
       </ol>
-      <p>Codex is kept inside the project on macOS and Linux. On Windows it can't be, so the studio doesn't offer it there.</p>
     </details>
 
     <h2>3. Sign in, inside the studio</h2>
@@ -179,8 +176,8 @@
         "@type": "HowTo",
         "name": "Set up AEM EDS Studio for someone who isn't a developer",
         "step": [
-          { "@type": "HowToStep", "name": "Install the studio", "text": "Download the .dmg (macOS) or .exe (Windows) and open it; while builds are unsigned, choose Open Anyway or Run anyway on first launch." },
-          { "@type": "HowToStep", "name": "Install the agent", "text": "Paste one line in Terminal (curl -fsSL https://claude.ai/install.sh | bash) or PowerShell (irm https://claude.ai/install.ps1 | iex), or ask a developer to do it." },
+          { "@type": "HowToStep", "name": "Install the studio", "text": "Download the .dmg for macOS, open it and drag the studio to Applications." },
+          { "@type": "HowToStep", "name": "Install the agent", "text": "Paste one line in Terminal (curl -fsSL https://claude.ai/install.sh | bash), or ask a developer to do it." },
           { "@type": "HowToStep", "name": "Sign in", "text": "In the studio, Settings, Setup, Sign in next to AI agent: Claude's sign-in page opens in the browser." },
           { "@type": "HowToStep", "name": "Connect GitHub", "text": "Settings, Connect GitHub, enter the code on github.com, then choose only the repositories you work on." },
           { "@type": "HowToStep", "name": "Build a block", "text": "Add the project, paste a design link, review the draft, and accept it to open a pull request for a developer." }

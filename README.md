@@ -69,7 +69,7 @@ Every command has `--help`; the full reference is on the **[docs page](https://p
 
 ## Desktop app
 
-**[AEM EDS Studio](https://github.com/piotrgodycki/aem-eds-studio)** is the desktop app on top of this CLI (macOS, Windows), for the whole team.
+**[AEM EDS Studio](https://github.com/piotrgodycki/aem-eds-studio)** is the desktop app on top of this CLI (macOS), for the whole team.
 - **Chat:** describe a block in plain words or bring a design, a screenshot or a pull request.
 - **Review:** on desktop, tablet and phone, in rounds of changes.
 - **Accept:** a developer accepts the block onto a branch.

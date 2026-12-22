@@ -311,30 +311,20 @@
   // ── Desktop app download ──
   // The markup carries no installer URL (bots and crawlers that follow links
   // only reach the release page); a real click (isTrusted, which scripts can't
-  // fake) swaps in the installer named by data-dl. The main button picks the
-  // visitor's system; the list under the arrow offers every installer.
+  // fake) swaps in the installer named by data-dl. The studio ships for macOS
+  // only, so elsewhere the main button opens the release page.
   const DL = 'https://github.com/piotrgodycki/aem-eds-studio/releases/latest/download/AEM-EDS-Studio-';
-  const EXT = { 'mac-arm64': 'dmg', 'mac-x64': 'dmg', 'win-x64': 'exe' };
   document.querySelectorAll('[data-studio-dl]').forEach((box) => {
     const main = box.querySelector('.studio-dl-main');
-    const label = box.querySelector('.studio-dl-label');
     const more = box.querySelector('details');
-    const name = box.dataset.studioDl || 'Download';
     const ua = navigator.userAgent;
     const platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
-    if (/win/i.test(platform) || /Windows/.test(ua)) {
-      main.dataset.dl = 'win-x64';
-      label.textContent = `${name} for Windows`;
-    } else if (!/mac/i.test(platform) && !/Macintosh/.test(ua)) {
-      // Linux, phones: no installer for this system, so the release page.
-      delete main.dataset.dl;
-      label.textContent = name === 'Download' ? 'Download the app' : name;
-    }
+    if (!/mac/i.test(platform) && !/Macintosh/.test(ua)) delete main.dataset.dl;
     box.addEventListener('click', (e) => {
       const a = e.target.closest('a[data-dl]');
-      if (!a || !e.isTrusted || !EXT[a.dataset.dl]) return;
+      if (!a || !e.isTrusted) return;
       e.preventDefault();
-      window.location.href = DL + a.dataset.dl + '.' + EXT[a.dataset.dl];
+      window.location.href = `${DL}${a.dataset.dl}.dmg`;
       more.open = false;
     });
     document.addEventListener('click', (e) => {
