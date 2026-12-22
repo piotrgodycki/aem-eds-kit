@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.135] - 2026-12-22
+
 ### Changed
 - Contributing: a `pre-push` hook runs the docs gate, lint, knip, typecheck and tests before every push. CI on a pull request runs one job (Ubuntu, Node 22), and the wider matrix (Node 24, Windows, macOS) runs weekly (EDS-293)
 
@@ -567,6 +569,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/aem-eds-kit/commits/main
+[0.4.135]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.135
 [0.4.134]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.134
 [0.4.133]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.133
 [0.4.132]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.132
