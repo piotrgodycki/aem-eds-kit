@@ -9,6 +9,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Changed
 - Contributing: a `pre-push` hook runs the docs gate, lint, knip, typecheck and tests before every push. CI on a pull request runs one job (Ubuntu, Node 22), and the wider matrix (Node 24, Windows, macOS) runs weekly (EDS-293)
 
+### Fixed
+- Stopping an agent (Stop in the studio, the time limit, Ctrl+C) puts the block it was changing back in `blocks/<name>/`. A block left aside by a killed run comes back the next time its draft is used, and the files that were in its place are kept in `tmp/eds-cli/interrupted/`. Before, the next round deleted it (EDS-295)
+
 ### Removed
 - `@modelcontextprotocol/sdk` from the optional dependencies, since nothing imports it, so installs are smaller. Also the npm-only `overrides` field that pnpm ignored, an unused root `og-image.png`, the unpublished launch drafts and `docs/local-development.md`, which the site's Local development page replaces (EDS-290)
 

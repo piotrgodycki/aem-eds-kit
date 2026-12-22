@@ -6,10 +6,11 @@
  * is set aside first and put back afterwards.
  */
 
-import { existsSync } from "node:fs";
+import { existsSync, renameSync, rmSync } from "node:fs";
 import { cp, mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { DesignProvider } from "./figma/prompt-builder.js";
+import { logger } from "./logger.js";
 import type { FigmaUrlParts } from "./schemas.js";
 
 interface DraftVersion {
@@ -88,6 +89,7 @@ export async function draftFromBlock(
 	name: string,
 	branch?: string,
 ): Promise<Draft> {
+	await recoverStash(projectRoot, name);
 	const meta = await readMeta(path.join(blockDir(projectRoot, name), ".eds-meta.json"));
 	await captureVersion(projectRoot, name, {
 		source: {
@@ -119,31 +121,70 @@ async function readMeta(file: string): Promise<BlockMeta> {
 	}
 }
 
+const stashDir = (projectRoot: string, name: string) =>
+	path.join(draftDir(projectRoot, name), ".stash");
+
+/**
+ * Put back a block that a killed run left set aside. What is in `blocks/<name>/`
+ * by then may be the agent's half-written files or the person's own work since,
+ * so it is moved to `tmp/eds-cli/interrupted/`, never deleted.
+ */
+async function recoverStash(projectRoot: string, name: string): Promise<void> {
+	const stash = stashDir(projectRoot, name);
+	if (!existsSync(stash)) return;
+	const live = blockDir(projectRoot, name);
+	let note = "";
+	if (existsSync(live)) {
+		const kept = path.join(projectRoot, "tmp", "eds-cli", "interrupted", `${name}-${Date.now()}`);
+		await mkdir(path.dirname(kept), { recursive: true });
+		await rename(live, kept);
+		note = ` The files that were there are in ${path.relative(projectRoot, kept)}.`;
+	}
+	await mkdir(path.dirname(live), { recursive: true });
+	await rename(stash, live);
+	logger.warn(`An earlier run was interrupted, so blocks/${name}/ was put back.${note}`);
+}
+
+const STOP_SIGNALS = { SIGHUP: 129, SIGINT: 130, SIGTERM: 143 } as const;
+
 /**
  * Set aside whatever is in `blocks/<name>/` (the accepted block, if any) so an
  * agent can write a draft there, optionally starting from a draft version.
  * Returns the function that puts the original back; call it in a `finally`.
+ * A stop signal skips `finally`, so it puts the original back itself.
  */
 export async function stageBlock(
 	projectRoot: string,
 	name: string,
 	from?: number,
-): Promise<() => Promise<void>> {
+): Promise<() => void> {
+	await recoverStash(projectRoot, name);
 	const live = blockDir(projectRoot, name);
-	const stash = path.join(draftDir(projectRoot, name), ".stash");
-	await rm(stash, { recursive: true, force: true });
+	const stash = stashDir(projectRoot, name);
 	const hadLive = existsSync(live);
+
+	const restore = () => {
+		for (const signal of Object.keys(STOP_SIGNALS)) process.off(signal, onStop);
+		rmSync(live, { recursive: true, force: true });
+		if (hadLive) renameSync(stash, live);
+	};
+	const onStop = (signal: keyof typeof STOP_SIGNALS) => {
+		try {
+			restore();
+		} finally {
+			process.exit(STOP_SIGNALS[signal]);
+		}
+	};
+
 	if (hadLive) {
 		await mkdir(path.dirname(stash), { recursive: true });
 		await rename(live, stash);
 	}
+	for (const signal of Object.keys(STOP_SIGNALS)) process.on(signal, onStop);
 	if (from !== undefined) {
 		await cp(versionDir(projectRoot, name, from), live, { recursive: true });
 	}
-	return async () => {
-		await rm(live, { recursive: true, force: true });
-		if (hadLive) await rename(stash, live);
-	};
+	return restore;
 }
 
 /**
@@ -196,6 +237,8 @@ export async function acceptDraft(
 		throw new Error(`Draft "${name}" has no version ${version ?? ""}.`.trim());
 	}
 	const live = blockDir(projectRoot, name);
+	// Else the next round would put the old block back over the accepted one.
+	await recoverStash(projectRoot, name);
 	await rm(live, { recursive: true, force: true });
 	await cp(versionDir(projectRoot, name, v), live, { recursive: true });
 	draft.status = "accepted";
@@ -246,6 +289,7 @@ export async function undoVersion(projectRoot: string, name: string): Promise<Dr
 export async function discardDraft(projectRoot: string, name: string): Promise<boolean> {
 	const dir = draftDir(projectRoot, name);
 	if (!existsSync(dir)) return false;
+	await recoverStash(projectRoot, name);
 	await rm(dir, { recursive: true, force: true });
 	return true;
 }
