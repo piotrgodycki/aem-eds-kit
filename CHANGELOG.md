@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.138] - 2026-12-22
+
 ### Fixed
 - On Windows, `eds` runs `git`, `npm` and the agents from their full path on `PATH`, so a program planted in a project's folder never runs instead. Cursor reads its prompt from the saved file there, and links from `eds ue open` and `eds sandbox` open in the browser (EDS-301)
 - `cross-spawn` 7.1.2 in the lockfile, which fixes command injection on Windows (EDS-301)
@@ -584,6 +586,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/aem-eds-kit/commits/main
+[0.4.138]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.138
 [0.4.137]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.137
 [0.4.136]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.136
 [0.4.135]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.135
