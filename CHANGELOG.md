@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.146] - 2026-12-25
+
 ### Added
 - `eds template shot <spec>`: a small picture (640x400) of the top of a template's page, saved as a PNG next to the spec, with a `template-shot` event for tools. aem-eds-studio shows it in its list of templates (EDS-317)
 
@@ -616,6 +618,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/aem-eds-kit/commits/main
+[0.4.146]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.146
 [0.4.145]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.145
 [0.4.140]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.140
 [0.4.139]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.139
