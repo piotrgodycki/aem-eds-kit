@@ -59,6 +59,10 @@
       <h2><a href="https://github.com/piotrgodycki/aem-eds-kit/commits/main">Unreleased</a> <span class="cl-date">on main, not yet on npm</span></h2>
       <h3>Added</h3>
       <ul>
+        <li><code>eds issue tests --block &lt;name&gt; --problem "..."</code>: what to test once a bug in a block is fixed. Your agent reads the block, or its draft, in one read-only turn and suggests scenarios and edge cases. aem-eds-studio shows them in a QA report to pick from (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/322">EDS-322</a>)</li>
+      </ul>
+      <h3>Added</h3>
+      <ul>
         <li><code>eds block preview</code> has a Variant menu, for one block and for each block in the gallery: the options of the block's <code>classes</code> field, else the styles in its CSS (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/316">EDS-316</a>)</li>
         <li>With <code>--json</code>, <code>eds block preview</code> without a name reports the gallery's address and its blocks in the <code>preview</code> event: each block's variants, where its frame and own page are, and <code>needs</code> when it can't be shown alone (<code>store</code> or <code>page</code>). The framed page also says whether the block is ready, empty or failed, and with what error (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/316">EDS-316</a>)</li>
         <li><code>eds block usage --json</code> names a page that has the block, as <code>page</code> (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/316">EDS-316</a>)</li>

@@ -248,6 +248,12 @@ type EdsEvent =
 			body: string;
 	  }
 	| {
+			/** What to test once a bug in a block is fixed, for a person to pick from (eds issue tests). */
+			type: "test-cases";
+			block: string;
+			cases: Array<{ kind: "scenario" | "edge"; text: string }>;
+	  }
+	| {
 			/** What a branch changes, for its pull request's "What to test" (eds pr scope). */
 			type: "pr-scope";
 			base: string;

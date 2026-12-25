@@ -1015,10 +1015,9 @@ contentFlags(
 	});
 });
 
-// eds issue write
-program
-	.command("issue")
-	.description("Issue helpers")
+// eds issue write, eds issue tests
+const issue = program.command("issue").description("Issue helpers");
+issue
 	.command("write")
 	.description(
 		"An issue's title and body, written by your agent from a few notes (read-only): for a person to edit and accept before anything opens it",
@@ -1036,6 +1035,23 @@ program
 		await withEvents("issue write", async () => {
 			const { issueWrite } = await import("../commands/issue.js");
 			await issueWrite(options);
+		});
+	});
+issue
+	.command("tests")
+	.description(
+		"What to test once a bug in a block is fixed: scenarios and edge cases, suggested by your agent from the block's code (read-only)",
+	)
+	.requiredOption("--block <name>", "The block, or its draft when it has one")
+	.requiredOption("--problem <text>", "What's wrong with it")
+	.option("--element <selector>", "The element it is about")
+	.option("--device <name>", "The device it shows on")
+	.option("--agent <agent>", "claude, codex, cursor, ollama or omlx (default: .edsrc.json)")
+	.option("--model <model>", "The agent's model")
+	.action(async (options) => {
+		await withEvents("issue tests", async () => {
+			const { issueTests } = await import("../commands/issue.js");
+			await issueTests(options);
 		});
 	});
 
