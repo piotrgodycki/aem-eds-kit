@@ -49,7 +49,7 @@ export function withImageFallback(root) {
 }
 `;
 
-const PLACEHOLDER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+export const PLACEHOLDER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
   <rect width="1600" height="900" fill="#e8e8e8"/>
   <g fill="none" stroke="#b4b4b4" stroke-width="16" stroke-linejoin="round">
     <rect x="680" y="370" width="240" height="180" rx="16"/>

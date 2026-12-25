@@ -712,9 +712,11 @@ block
 	.option("--widths <list>", "Comma-separated breakpoint widths (e.g. 375,768,1280)")
 	.option("--no-open", "Do not open the browser automatically")
 	.action(async (name: string | undefined, options) => {
-		const mod = await import("../commands/block/preview.js");
-		if (name) await mod.previewBlock(name, options);
-		else await mod.galleryPreview(options);
+		await withEvents("block preview", async () => {
+			const mod = await import("../commands/block/preview.js");
+			if (name) await mod.previewBlock(name, options);
+			else await mod.galleryPreview(options);
+		});
 	});
 
 // eds block test [name]  (visual regression; no name → all blocks)

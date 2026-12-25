@@ -26,7 +26,7 @@ npm install -g aem-eds-kit     # Node 22+
 eds new my-site && cd my-site                      # the latest Adobe boilerplate
 eds block from-design --sample --name hero         # try it: no Figma, no token
 eds block from-design "<design link>" --name hero  # design → blocks/hero/
-eds block preview hero                             # see it live
+eds block preview hero                             # see it live, in every variant
 eds                                                # interactive menu
 ```
 

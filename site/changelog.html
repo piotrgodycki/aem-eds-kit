@@ -55,6 +55,24 @@
     <p class="lead">All notable changes to this project are documented here. The format is based on <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>, and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
     <p>Each fix links to its issue; the issue links to the pull request that closed it. Source: <a href="https://github.com/piotrgodycki/aem-eds-kit/blob/main/CHANGELOG.md" style="color:var(--accent)">CHANGELOG.md</a>.</p>
 
+    <section class="cl-version" id="unreleased">
+      <h2><a href="https://github.com/piotrgodycki/aem-eds-kit/commits/main">Unreleased</a> <span class="cl-date">on main, not yet on npm</span></h2>
+      <h3>Added</h3>
+      <ul>
+        <li><code>eds block preview</code> has a Variant menu, for one block and for each block in the gallery: the options of the block's <code>classes</code> field, else the styles in its CSS (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/316">EDS-316</a>)</li>
+        <li>With <code>--json</code>, <code>eds block preview</code> without a name reports the gallery's address and its blocks in the <code>preview</code> event: each block's variants, where its frame and own page are, and <code>needs</code> when it can't be shown alone (<code>store</code> or <code>page</code>). The framed page also says whether the block is ready, empty or failed, and with what error (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/316">EDS-316</a>)</li>
+      </ul>
+      <h3>Changed</h3>
+      <ul>
+        <li>A block without <code>_&lt;name&gt;.preview.html</code> is previewed with sample text for its Universal Editor fields, in the rows and cells the site delivers, and three items for a block made of items. Nothing is read from the site and no agent runs. <code>eds block test</code> and <code>eds block check</code> use the same content, so run <code>eds block test --update</code> once for blocks without a preview file (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/316">EDS-316</a>)</li>
+        <li>A picture that doesn't load in the preview shows the project's <code>images/placeholder.svg</code>, or the default one (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/316">EDS-316</a>)</li>
+      </ul>
+      <h3>Fixed</h3>
+      <ul>
+        <li>A block that imports a helper from <code>scripts/scripts.js</code> no longer starts the whole page's load inside the preview (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/316">EDS-316</a>)</li>
+        <li>Many frames open at once share one live-reload connection, so the seventh no longer waits forever (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/316">EDS-316</a>)</li>
+      </ul>
+    </section>
     <section class="cl-version" id="v0-4-145">
       <h2><a href="https://www.npmjs.com/package/aem-eds-kit/v/0.4.145">v0.4.145</a> <span class="cl-date">2026-12-25</span></h2>
       <h3>Added</h3>

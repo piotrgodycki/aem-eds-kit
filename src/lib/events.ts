@@ -61,7 +61,25 @@ type EdsEvent =
 	| { type: "drafts"; drafts: unknown[] }
 	| { type: "inventory"; inventory: unknown }
 	| { type: "agents"; agents: unknown[] }
-	| { type: "preview"; name: string; url: string; version?: number }
+	| {
+			type: "preview";
+			name: string;
+			url: string;
+			version?: number;
+			/** The gallery's blocks (eds block preview without a name), to frame each on its own. */
+			blocks?: Array<{
+				name: string;
+				variants: string[];
+				/** Shown with sample text for its fields, as it has no `_<name>.preview.html`. */
+				sample: boolean;
+				/** Its frame on `url`; `/<variant>` after it shows that variant. */
+				frame: string;
+				/** Its own page on `url`, with the width and variant menus. */
+				page: string;
+				/** Can't be shown on its own: it needs the store's data or the whole page. */
+				needs?: "store" | "page";
+			}>;
+	  }
 	| {
 			type: "accepted";
 			name: string;

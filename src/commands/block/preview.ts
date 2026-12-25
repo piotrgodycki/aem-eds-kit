@@ -10,8 +10,16 @@ import {
 	buildGallery,
 	buildInner,
 	buildOuter,
-	type GalleryItem,
 } from "../../lib/preview/harness.js";
+import {
+	blockComponents,
+	type PreviewNeeds,
+	previewFile,
+	previewNeeds,
+	previewVariants,
+	sampleBlock,
+	withVariant,
+} from "../../lib/preview/sample.js";
 import { startServer } from "../../lib/preview/server.js";
 import { findProjectRoot } from "../../lib/project.js";
 import { stopHint, waitForStop } from "../../lib/session.js";
@@ -83,29 +91,25 @@ function figmaUrlFromMeta(meta: Record<string, unknown> | null): string | undefi
 	return node ? `${base}?node-id=${node}` : base;
 }
 
-function defaultSample(blockName: string): string {
-	return `<div class="${blockName} block">
-  <div><div>
-    <h2>${blockName} heading</h2>
-    <p>Sample body copy for the preview. Replace with real authored content.</p>
-    <p><a href="#">Primary action</a></p>
-    <p><a href="#">Secondary action</a></p>
-  </div></div>
-</div>`;
-}
+const readIf = async (file: string) => (existsSync(file) ? readFile(file, "utf-8") : "");
 
 interface LoadedBlock {
 	name: string;
 	sampleContent: string;
 	breakpoints: Breakpoint[];
 	figmaUrl?: string;
+	/** The content is sample text for the block's fields, not its own `_<name>.preview.html`. */
 	placeholder: boolean;
+	/** The styles an author can pick, besides the default one. */
+	variants: string[];
+	/** Why the block can't be shown on its own, when it can't. */
+	needs?: PreviewNeeds;
 }
 
 /**
  * Load everything the harness needs to render one block: its authored sample
- * (`_<name>.preview.html` or a placeholder), breakpoints and Figma link from
- * `.eds-meta.json`. Returns null when the block has no css/js to preview.
+ * (`_<name>.preview.html`, else sample text for its fields), its variants, and the
+ * breakpoints and Figma link from `.eds-meta.json`. Returns null when the block has no css/js to preview.
  */
 export async function loadBlockForPreview(
 	projectRoot: string,
@@ -132,33 +136,67 @@ export async function loadBlockForPreview(
 		}
 	}
 
-	const samplePath = path.join(blockDir, `_${name}.preview.html`);
-	let sampleContent: string;
-	let placeholder = false;
-	if (existsSync(samplePath)) {
-		sampleContent = await readFile(samplePath, "utf-8");
-	} else {
-		sampleContent = defaultSample(name);
-		placeholder = true;
-	}
+	const [authored, css, js, components] = await Promise.all([
+		readIf(path.join(blockDir, `_${name}.preview.html`)),
+		readIf(path.join(blockDir, `${name}.css`)),
+		readIf(path.join(blockDir, `${name}.js`)),
+		blockComponents(projectRoot, name, blockDir),
+	]);
 
 	return {
 		name,
-		sampleContent,
+		sampleContent: authored || sampleBlock(name, components),
 		breakpoints: resolveBreakpoints(widths, meta),
 		figmaUrl: figmaUrlFromMeta(meta),
-		placeholder,
+		placeholder: !authored,
+		variants: previewVariants(name, components, css, js),
+		needs: previewNeeds(name, js),
 	};
 }
 
-/** Route prefix for a block's in-iframe render (served by the frame server). */
+/** Route prefix for a block's in-iframe render, `/__eds_frame/<name>[/<variant>]`. */
 export const FRAME_PREFIX = "/__eds_frame/";
 
-/**
- * Start a preview server that serves `/__eds_frame/<name>` (the harness render
- * of any block) on demand. Shared by the gallery, visual tests and content
- * checks. Returns the running server.
- */
+/** The one block's frame on `eds block preview <name>`, the address aem-eds-studio's review frames. */
+const SINGLE_FRAME = "/__eds_preview_frame";
+
+/** Route prefix for one block's own page, with its menus, in the gallery's server. */
+const BLOCK_PREFIX = "/__eds_block/";
+
+const html = (body: string) => ({ body, type: "text/html; charset=utf-8" });
+
+/** The block alone in its frame, in one of its variants or as its content has it. */
+const innerPage = (block: LoadedBlock, variant?: string) =>
+	html(
+		buildInner(
+			block.name,
+			variant ? withVariant(block.sampleContent, block.name, variant) : block.sampleContent,
+		),
+	);
+
+/** The block with the width and variant menus around it. */
+const outerPage = (block: LoadedBlock, frameRoute: string) =>
+	html(
+		buildOuter({
+			blockName: block.name,
+			breakpoints: block.breakpoints,
+			variants: block.variants,
+			figmaUrl: block.figmaUrl,
+			frameRoute,
+			placeholder: block.placeholder,
+		}),
+	);
+
+/** The frame a path asks for: `<prefix><name>` or `<prefix><name>/<variant>`. */
+async function blockFrame(projectRoot: string, urlPath: string, widths?: string, dir?: string) {
+	if (!urlPath.startsWith(FRAME_PREFIX)) return undefined;
+	const [name, variant] = urlPath.slice(FRAME_PREFIX.length).split("/");
+	if (!/^[a-z0-9-]+$/i.test(name)) return undefined;
+	const block = await loadBlockForPreview(projectRoot, name, widths, dir);
+	if (!block || (variant && !block.variants.includes(variant))) return undefined;
+	return innerPage(block, variant);
+}
+
 /**
  * A draft lives outside blocks/, so its files are served under the block's
  * usual /blocks/<name>/ URLs from the draft folder instead.
@@ -182,55 +220,51 @@ export async function startBlockFrameServer(
 ): Promise<{ server: Awaited<ReturnType<typeof startServer>>; frame: string; block: LoadedBlock }> {
 	const block = await loadBlockForPreview(projectRoot, name, undefined, dir);
 	if (!block) throw new Error(`"${name}" has no ${name}.js or ${name}.css to show.`);
-	const frame = FRAME_PREFIX + name;
-	const inner = buildInner({
-		blockName: name,
-		breakpoints: block.breakpoints,
-		sampleContent: block.sampleContent,
-		frameRoute: frame,
-	});
+	const fromDraft = serveBlockFrom(name, dir);
 	const server = await startServer(
 		projectRoot,
-		{ [frame]: { body: inner, type: "text/html; charset=utf-8" } },
+		{},
 		port,
 		"127.0.0.1",
-		serveBlockFrom(name, dir),
+		async (urlPath) =>
+			(await blockFrame(projectRoot, urlPath, undefined, dir)) ??
+			(await fromDraft(urlPath)) ??
+			(await previewFile(projectRoot, urlPath)),
 	);
-	return { server, frame, block };
+	return { server, frame: FRAME_PREFIX + name, block };
 }
 
+/**
+ * Start a preview server that serves `/__eds_frame/<name>` (the harness render
+ * of any block) on demand, for visual tests and content checks.
+ */
 export async function startFrameServer(
 	projectRoot: string,
 	widths: string | undefined,
 	port: number,
 ): ReturnType<typeof startServer> {
-	const dynamic = async (urlPath: string) => {
-		if (!urlPath.startsWith(FRAME_PREFIX)) return undefined;
-		const n = urlPath.slice(FRAME_PREFIX.length);
-		if (!/^[a-z0-9-]+$/i.test(n)) return undefined;
-		const b = await loadBlockForPreview(projectRoot, n, widths);
-		if (!b) return undefined;
-		return {
-			body: buildInner({
-				blockName: n,
-				breakpoints: b.breakpoints,
-				sampleContent: b.sampleContent,
-				frameRoute: FRAME_PREFIX + n,
-			}),
-			type: "text/html; charset=utf-8",
-		};
-	};
-	return startServer(projectRoot, {}, port, "127.0.0.1", dynamic);
+	return startServer(
+		projectRoot,
+		{},
+		port,
+		"127.0.0.1",
+		async (urlPath) =>
+			(await blockFrame(projectRoot, urlPath, widths)) ?? (await previewFile(projectRoot, urlPath)),
+	);
 }
 
 /** Content blocks that can be previewed (has css/js, not header/footer), sorted. */
 export async function listPreviewableBlocks(projectRoot: string): Promise<string[]> {
+	return (await listBlocksWithCode(projectRoot)).filter((name) => !CHROME_BLOCKS.has(name));
+}
+
+async function listBlocksWithCode(projectRoot: string): Promise<string[]> {
 	const blocksDir = path.join(projectRoot, "blocks");
 	if (!existsSync(blocksDir)) return [];
 	const entries = await readdir(blocksDir, { withFileTypes: true });
 	const names: string[] = [];
 	for (const e of entries) {
-		if (!e.isDirectory() || CHROME_BLOCKS.has(e.name)) continue;
+		if (!e.isDirectory()) continue;
 		const dir = path.join(blocksDir, e.name);
 		if (existsSync(path.join(dir, `${e.name}.css`)) || existsSync(path.join(dir, `${e.name}.js`))) {
 			names.push(e.name);
@@ -294,53 +328,26 @@ export async function startPreview(
 		);
 	}
 
-	// Load metadata (breakpoints, Figma source) if present.
-	let meta: Record<string, unknown> | null = null;
-	const metaPath = path.join(blockDir, ".eds-meta.json");
-	if (existsSync(metaPath)) {
-		try {
-			meta = JSON.parse(await readFile(metaPath, "utf-8"));
-		} catch {
-			// ignore malformed meta
-		}
-	}
-
-	// Sample authored content: _<name>.preview.html if provided, else a placeholder.
-	const samplePath = path.join(blockDir, `_${name}.preview.html`);
-	let sampleContent: string;
-	let placeholder = false;
-	if (existsSync(samplePath)) {
-		sampleContent = await readFile(samplePath, "utf-8");
-	} else {
-		sampleContent = defaultSample(name);
-		placeholder = true;
-	}
-
-	const breakpoints = resolveBreakpoints(options.widths, meta);
-	const figmaUrl = figmaUrlFromMeta(meta);
-	const frameRoute = "/__eds_preview_frame";
-
-	const inner = buildInner({ blockName: name, breakpoints, sampleContent, frameRoute });
-	const outer = buildOuter({
-		blockName: name,
-		breakpoints,
-		sampleContent,
-		figmaUrl,
-		frameRoute,
-		placeholder,
-	});
+	const block = await loadBlockForPreview(projectRoot, name, options.widths, options.blockDir);
+	if (!block) return null;
+	const { breakpoints, placeholder } = block;
 
 	const port = Number.parseInt(options.port ?? "8777", 10);
 	const fromDraft = options.blockDir ? serveBlockFrom(name, options.blockDir) : undefined;
 	const server = await startServer(
 		projectRoot,
-		{
-			"/": { body: outer, type: "text/html; charset=utf-8" },
-			[frameRoute]: { body: inner, type: "text/html; charset=utf-8" },
-		},
+		{ "/": outerPage(block, FRAME_PREFIX + name) },
 		Number.isFinite(port) ? port : 8777,
 		undefined,
-		fromDraft,
+		async (urlPath) =>
+			(await blockFrame(
+				projectRoot,
+				urlPath === SINGLE_FRAME ? FRAME_PREFIX + name : urlPath,
+				options.widths,
+				options.blockDir,
+			)) ??
+			(await fromDraft?.(urlPath)) ??
+			(await previewFile(projectRoot, urlPath)),
 	);
 
 	logger.logoOnce(ui.logo(`Preview: ${name}`));
@@ -357,7 +364,7 @@ export async function startPreview(
 			ui.statusLine(
 				"warn",
 				"content",
-				`placeholder: add blocks/${name}/_${name}.preview.html for real content`,
+				`sample text: add blocks/${name}/_${name}.preview.html for your own`,
 			),
 		);
 	}
@@ -416,39 +423,35 @@ export async function galleryPreview(options: PreviewOptions = {}): Promise<void
 		return;
 	}
 
-	const FRAME_PREFIX = "/__eds_frame/";
+	const load = async (names: string[]) => {
+		const blocks = await Promise.all(
+			names.map((name) => loadBlockForPreview(projectRoot, name, options.widths)),
+		);
+		return blocks.filter((b): b is LoadedBlock => b !== null);
+	};
 	const dynamic = async (urlPath: string) => {
 		if (urlPath === "/") {
-			const names = await listPreviewableBlocks(projectRoot);
-			const items: GalleryItem[] = [];
-			for (const name of names) {
-				const b = await loadBlockForPreview(projectRoot, name, options.widths);
-				if (b) {
-					items.push({
+			const blocks = await load(await listPreviewableBlocks(projectRoot));
+			return html(
+				buildGallery(
+					blocks.map(({ name, ...b }) => ({
+						...b,
 						blockName: name,
-						breakpoints: b.breakpoints,
 						frameRoute: FRAME_PREFIX + name,
-						figmaUrl: b.figmaUrl,
-						placeholder: b.placeholder,
-					});
-				}
-			}
-			return { body: buildGallery(items), type: "text/html; charset=utf-8" };
+					})),
+				),
+			);
 		}
-		if (urlPath.startsWith(FRAME_PREFIX)) {
-			const name = urlPath.slice(FRAME_PREFIX.length);
+		if (urlPath.startsWith(BLOCK_PREFIX)) {
+			const name = urlPath.slice(BLOCK_PREFIX.length);
 			if (!/^[a-z0-9-]+$/i.test(name)) return undefined;
-			const b = await loadBlockForPreview(projectRoot, name, options.widths);
-			if (!b) return undefined;
-			const inner = buildInner({
-				blockName: name,
-				breakpoints: b.breakpoints,
-				sampleContent: b.sampleContent,
-				frameRoute: FRAME_PREFIX + name,
-			});
-			return { body: inner, type: "text/html; charset=utf-8" };
+			const [block] = await load([name]);
+			return block && outerPage(block, FRAME_PREFIX + name);
 		}
-		return undefined;
+		return (
+			(await blockFrame(projectRoot, urlPath, options.widths)) ??
+			(await previewFile(projectRoot, urlPath))
+		);
 	};
 
 	const port = Number.parseInt(options.port ?? "8777", 10);
@@ -483,7 +486,21 @@ export async function galleryPreview(options: PreviewOptions = {}): Promise<void
 	logger.info(ui.statusLine("pass", "live reload", "new & edited blocks refresh the browser"));
 	logger.info(chalk.dim(`  ${stopHint()}\n`));
 
-	if (options.open !== false) await openUrl(server.url);
+	const blocks = await load(await listBlocksWithCode(projectRoot));
+	events.emit({
+		type: "preview",
+		name: "gallery",
+		url: server.url,
+		blocks: blocks.map(({ name, variants, placeholder, needs }) => ({
+			name,
+			variants,
+			sample: placeholder,
+			frame: FRAME_PREFIX + name,
+			page: BLOCK_PREFIX + name,
+			...(needs ? { needs } : {}),
+		})),
+	});
+	if (options.open !== false && !events.enabled) await openUrl(server.url);
 
 	await waitForStop(async () => {
 		watcher.close();

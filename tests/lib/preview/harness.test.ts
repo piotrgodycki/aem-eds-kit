@@ -1,16 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { type Breakpoint, buildInner } from "../../../src/lib/preview/harness.js";
+import { buildInner } from "../../../src/lib/preview/harness.js";
 
-const BP: Breakpoint[] = [{ width: 1280, label: "1280 desktop", figma: true }];
-
-function inner(sample: string): string {
-	return buildInner({
-		blockName: "hero",
-		breakpoints: BP,
-		sampleContent: sample,
-		frameRoute: "/__eds_preview_frame",
-	});
-}
+const inner = (sample: string) => buildInner("hero", sample);
 
 describe("preview harness: sample fragment sanitising", () => {
 	it("renders the block inside the section > wrapper DOM aem.js builds", () => {
@@ -98,9 +89,7 @@ describe("preview harness: sample fragment sanitising", () => {
 	});
 
 	it("lets the framing page pick elements and pin them, listening to its parent only", () => {
-		const html = buildInner({ blockName: "hero", sampleContent: "" } as Parameters<
-			typeof buildInner
-		>[0]);
+		const html = buildInner("hero", "");
 		expect(html).toContain("e.data.type === 'eds-pick'");
 		expect(html).toContain("type: 'eds-picked'");
 		expect(html).toContain("e.data.type === 'eds-pins'");
