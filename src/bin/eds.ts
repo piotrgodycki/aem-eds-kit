@@ -438,6 +438,65 @@ program
 		});
 	});
 
+// eds change propose|refine|show|accept|discard
+const change = program
+	.command("change")
+	.description(
+		"Change any project file from a request in words: made on a copy, accepted as a diff",
+	);
+const changeRoundOptions = (command: Command) =>
+	command
+		.option("--agent <type>", "Agent: claude or codex (default: detected)")
+		.option("--model <name>", "Model for that agent")
+		.option(
+			"--input <file>",
+			"JSON with { request, history?, files? } (for tools like aem-eds-studio)",
+		);
+changeRoundOptions(change.command("propose [request]"))
+	.description("The agent makes the change on a copy of the project; your files are untouched")
+	.action(async (request: string | undefined, options) => {
+		await withEvents("change propose", async () => {
+			const { changePropose } = await import("../commands/change.js");
+			await changePropose(request, options);
+		});
+	});
+changeRoundOptions(change.command("refine <id> [request]"))
+	.description("One more agent round on the same change")
+	.action(async (id: string, request: string | undefined, options) => {
+		await withEvents("change refine", async () => {
+			const { changeRefine } = await import("../commands/change.js");
+			await changeRefine(id, request, options);
+		});
+	});
+change
+	.command("show <id>")
+	.description("The change's diff")
+	.action(async (id: string) => {
+		await withEvents("change show", async () => {
+			const { changeShow } = await import("../commands/change.js");
+			await changeShow(id);
+		});
+	});
+change
+	.command("accept <id>")
+	.description("Commit the change on a new branch off the default one, and push it")
+	.option("--branch <name>", "Its branch, e.g. feature/EDS-1 (default: change/<id>)")
+	.action(async (id: string, options) => {
+		await withEvents("change accept", async () => {
+			const { changeAccept } = await import("../commands/change.js");
+			await changeAccept(id, options);
+		});
+	});
+change
+	.command("discard <id>")
+	.description("Drop the change")
+	.action(async (id: string) => {
+		await withEvents("change discard", async () => {
+			const { changeDiscard } = await import("../commands/change.js");
+			await changeDiscard(id);
+		});
+	});
+
 // eds draft list|preview|refine|push|shot|describe|accept|reopen|update|discard
 const draft = program
 	.command("draft")

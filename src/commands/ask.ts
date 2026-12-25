@@ -18,13 +18,14 @@ import { logger } from "../lib/logger.js";
 import { findProjectRoot } from "../lib/project.js";
 import { detectAuthoring } from "../lib/template/authoring.js";
 import type { AgentType } from "../types/index.js";
+import { canChangeFiles } from "./change.js";
 
 /** The message and context, from `--input` (a JSON file, or "-" for stdin) or the argument. */
 async function readInput(
 	message: string | undefined,
 	input: string | undefined,
 ): Promise<AskInput> {
-	if (!input) return { message: message ?? "" };
+	if (!input) return { message: message ?? "", actions: ["change"] };
 	const raw = input === "-" ? await text(process.stdin) : await readFile(input, "utf-8");
 	const parsed = JSON.parse(raw) as Partial<AskInput>;
 	return {
@@ -36,6 +37,7 @@ async function readInput(
 			(a) => typeof a?.title === "string" && typeof a.text === "string",
 		),
 		pending: parsed.pending ? validAction(parsed.pending) : undefined,
+		actions: Array.isArray(parsed.actions) ? parsed.actions.map(String) : [],
 	};
 }
 
@@ -76,9 +78,13 @@ export async function ask(
 	const changeable = await changeableNames(root);
 	// A DA project's pages can be changed from the chat (eds content propose).
 	const contentPages = (await detectAuthoring(root)).model === "da";
+	const anyFile =
+		!!input.actions?.includes("change") &&
+		canChangeFiles(agent.type) &&
+		existsSync(path.join(root, ".git"));
 	const reply = await askAgent(
 		agent,
-		buildAskPrompt(input, changeable, contentPages),
+		buildAskPrompt(input, changeable, contentPages, anyFile),
 		root,
 		model,
 		{
@@ -90,7 +96,7 @@ export async function ask(
 		process.exitCode = 1;
 		return;
 	}
-	const { text, action, accepts } = splitAction(reply, changeable, input.pending);
+	const { text, action, accepts } = splitAction(reply, changeable, input.pending, anyFile);
 	events.emit({
 		type: "answer",
 		text,

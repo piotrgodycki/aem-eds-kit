@@ -118,3 +118,18 @@ describe("ask: a change to a page's content", () => {
 		expect(splitAction(fence({ type: "content", path: "/a", change: " " })).action).toBeUndefined();
 	});
 });
+
+describe("a change to any project file", () => {
+	const reply = '```eds-action\n{"type":"change","change":" Add promo "}\n```';
+	it("is offered and returned only when the caller can run it", () => {
+		expect(buildAskPrompt({ message: "hi" })).not.toContain('{"type":"change"');
+		const prompt = buildAskPrompt({ message: "hi" }, [], false, true);
+		expect(prompt).toContain('{"type":"change"');
+		expect(prompt).not.toContain("ask the developer for it instead");
+		expect(splitAction(reply, [], undefined, true).action).toEqual({
+			type: "change",
+			change: "Add promo",
+		});
+		expect(splitAction(reply, []).action).toBeUndefined();
+	});
+});
