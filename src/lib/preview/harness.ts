@@ -1,3 +1,5 @@
+import { esc } from "./sample.js";
+
 /**
  * Generates the in-memory HTML for `eds block preview`.
  *
@@ -30,10 +32,6 @@ interface OuterOptions {
 	frameRoute: string;
 	/** True when the content is sample text for the block's fields (shows a hint). */
 	placeholder?: boolean;
-}
-
-function esc(s: string): string {
-	return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
 /**
@@ -473,7 +471,7 @@ export function buildOuter(opts: OuterOptions): string {
   </div>
   <div class="stage">
     <div class="device" id="device" data-w="${def.width}" style="width:${def.width}px">
-      <iframe id="frame" src="${frameRoute}" title="${esc(blockName)} preview"></iframe>
+      <iframe id="frame" src="${esc(frameRoute)}" title="${esc(blockName)} preview"></iframe>
     </div>
   </div>
   <script>

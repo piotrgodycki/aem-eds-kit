@@ -317,10 +317,11 @@ type EdsEvent =
 			}>;
 	  }
 	| {
-			/** One element shown as Select shows it (eds draft shot --element). */
+			/** One element shown as Select shows it (eds draft shot --element, eds block shot). */
 			type: "element-shot";
 			name: string;
-			version: number;
+			/** The draft version, when it is of a draft. */
+			version?: number;
 			element: string;
 			/** Absolute path of the PNG, under tmp/eds-cli/qa/. */
 			file: string;
