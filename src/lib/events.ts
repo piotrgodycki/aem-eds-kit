@@ -10,6 +10,7 @@
 import { stripVTControlCharacters } from "node:util";
 import type { DoctorCheckResult } from "../types/index.js";
 import type { AskAction } from "./agents/ask.js";
+import type { ChangedFile } from "./change.js";
 
 const EVENTS_VERSION = 1;
 
@@ -293,6 +294,35 @@ type EdsEvent =
 			pushed: boolean;
 	  }
 	| { type: "discarded"; name: string }
+	| {
+			/** A change to project files made on a copy, for a person to accept (eds change). */
+			type: "change";
+			id: string;
+			status: "open" | "accepted";
+			title: string;
+			/** What the agent says it did, in the person's language. */
+			note: string;
+			files: ChangedFile[];
+			/** Unified diff; `cut` when it was too long to send whole. */
+			diff: string;
+			cut?: true;
+			/** Files the agent wrote that eds left out. */
+			skipped: string[];
+			/** What is left to do by hand. */
+			warnings: string[];
+			branch?: string;
+	  }
+	| {
+			/** An accepted change on its branch, with a pull request's title and body (eds change accept). */
+			type: "change-accepted";
+			id: string;
+			branch: string;
+			commit: string;
+			preview?: string;
+			pushed: boolean;
+			title: string;
+			body: string;
+	  }
 	| {
 			type: "answer";
 			/** The agent's reply to `eds ask`, without its action block. */

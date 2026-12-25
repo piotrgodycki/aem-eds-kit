@@ -30,9 +30,9 @@ export function badBranchName(branch: string): string | null {
 	return null;
 }
 
-type Git = (args: string[], env?: Record<string, string>) => Promise<string>;
+export type Git = (args: string[], env?: Record<string, string>) => Promise<string>;
 
-async function gitIn(root: string): Promise<Git> {
+export async function gitIn(root: string): Promise<Git> {
 	const { execa } = await import("execa");
 	return async (args, env) =>
 		(
@@ -56,7 +56,7 @@ export function previewUrl(remote: { owner: string; repo: string }, branch: stri
 }
 
 /** The commit a draft's first version branches off: the remote's default branch, else HEAD. */
-async function baseCommit(git: Git): Promise<string> {
+export async function baseCommit(git: Git): Promise<string> {
 	for (const ref of ["refs/remotes/origin/HEAD", "HEAD"]) {
 		try {
 			return await git(["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]);
@@ -202,7 +202,7 @@ export async function updateFromBase(
 }
 
 /** Push draft/<name> to origin when origin is on GitHub; returns its preview, or null. */
-async function pushBranch(git: Git, branch: string): Promise<string | null> {
+export async function pushBranch(git: Git, branch: string): Promise<string | null> {
 	const remote = githubRepo(await git(["remote", "get-url", "origin"]).catch(() => ""));
 	if (!remote) return null;
 	await git(["push", "--quiet", "origin", `refs/heads/${branch}:refs/heads/${branch}`]);

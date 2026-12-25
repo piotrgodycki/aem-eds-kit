@@ -6,6 +6,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- `eds change propose | refine | show | accept | discard`: change any project file from a request in words, e.g. a new block without a design, styles or Universal Editor models. Your agent works on a copy of the default branch, you read the diff, and `accept` commits it on a new branch and pushes it. Your own files are never touched, the agent gets no shell, and dotfiles, tool configuration and package manifests are left out. `component-*.json` are rebuilt from `models/` without running the project's scripts (EDS-307)
+- `eds ask` may propose such a change (`{"type":"change","change"}`) when the caller passes `"actions": ["change"]` in `--input`, instead of asking for a design link or sending the person to a terminal (EDS-307)
+
 ## [0.4.139] - 2026-12-22
 
 ### Changed

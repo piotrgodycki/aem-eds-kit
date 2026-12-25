@@ -58,6 +58,11 @@
 
     <section class="cl-version" id="unreleased">
       <h2><a href="https://github.com/piotrgodycki/aem-eds-kit/commits/main">Unreleased</a> <span class="cl-date">on main, not yet on npm</span></h2>
+      <h3>Added</h3>
+      <ul>
+        <li><code>eds change propose | refine | show | accept | discard</code>: change any project file from a request in words, e.g. a new block without a design, styles or Universal Editor models. Your agent works on a copy of the default branch, you read the diff, and <code>accept</code> commits it on a new branch and pushes it. Your own files are never touched, the agent gets no shell, and dotfiles, tool configuration and package manifests are left out. <code>component-*.json</code> are rebuilt from <code>models/</code> without running the project's scripts (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/307">EDS-307</a>)</li>
+        <li><code>eds ask</code> may propose such a change (<code>{"type":"change","change"}</code>) when the caller passes <code>"actions": ["change"]</code> in <code>--input</code>, instead of asking for a design link or sending the person to a terminal (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/307">EDS-307</a>)</li>
+      </ul>
     </section>
     <section class="cl-version" id="v0-4-139">
       <h2><a href="https://www.npmjs.com/package/aem-eds-kit/v/0.4.139">v0.4.139</a> <span class="cl-date">2026-12-22</span></h2>

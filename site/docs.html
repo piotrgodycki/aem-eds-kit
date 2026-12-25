@@ -130,6 +130,7 @@
       <a href="#from-design">block from-design</a>
       <a href="#draft">draft</a>
       <a href="#ask">ask</a>
+      <a href="#change">change</a>
       <a href="#issue-write">issue write</a>
       <a href="#content">content</a>
       <a href="#create">block create</a>
@@ -484,7 +485,7 @@
         <h2>eds ask <span class="accent">"&lt;message&gt;"</span></h2>
         <p>Ask your agent about the project: what a block does, what a pull request changes, what to fix next. One turn, <strong>read-only</strong>: the agent may read the project's files but can't change them, and it stays inside the project the same way as for generation (Claude Code <code>--restricted</code> with read tools only, Codex <code>--sandbox read-only</code> in the OS sandbox, a local model gets text only). Cursor can't answer here: its command hands the prompt to the Cursor app, and <code>eds</code> can't read the reply back.</p>
         <p><code>eds ask</code> keeps no conversation. A tool with a chat (aem-eds-studio) passes the earlier turns and attachments in <code>--input</code> as JSON: <code>{ "message", "history": [{ "role": "user" | "agent", "text" }], "attachments": [{ "title", "text" }] }</code>. With <code>--json</code> the reply comes as an <code>answer</code> event, after the usual <code>agent-result</code> with tokens and plan limits.</p>
-        <p>The agent may <strong>propose</strong> one action: build a block from a design (<code>{"type":"block","design","name"}</code>) or change a draft or a block already in <code>blocks/</code> (<code>{"type":"refine","name","feedback"}</code>). <code>eds</code> checks it and returns it as <code>action</code>, and never runs it: the caller asks you first, then runs <code>block from-design</code> or <code>draft refine</code>. The caller can pass that proposal back as <code>pending</code> with the next message: when the message just says yes (in any language), the answer comes with <code>"accepts": true</code> and the caller runs that same action.</p>
+        <p>The agent may <strong>propose</strong> one action: build a block from a design (<code>{"type":"block","design","name"}</code>) or change a draft or a block already in <code>blocks/</code> (<code>{"type":"refine","name","feedback"}</code>). <code>eds</code> checks it and returns it as <code>action</code>, and never runs it: the caller asks you first, then runs <code>block from-design</code> or <code>draft refine</code>. A caller that can run <a href="#change">eds change</a> says so with <code>"actions": ["change"]</code> in <code>--input</code>, and may then get <code>{"type":"change","change"}</code>: a change to any project files, such as a new block without a design. The caller can pass that proposal back as <code>pending</code> with the next message: when the message just says yes (in any language), the answer comes with <code>"accepts": true</code> and the caller runs that same action.</p>
         <pre><span class="c">$</span> eds ask "Which blocks use the hero image?"
 <span class="c">$</span> eds ask "What's left to do on cards?" --agent codex
 <span class="c">$</span> eds --json ask --input chat.json      <span class="d"># message + history + attachments</span>
@@ -493,6 +494,23 @@
           <tr><td>--agent &lt;type&gt;</td><td><code>claude</code>, <code>codex</code>, <code>ollama</code>, <code>omlx</code> or <code>local</code> (default: detected)</td></tr>
           <tr><td>--model &lt;name&gt;</td><td>Model for that agent (Claude Code: <code>sonnet</code> by default)</td></tr>
           <tr><td>--input &lt;file&gt;</td><td>JSON with the message, history and attachments; <code>-</code> reads stdin</td></tr>
+        </table>
+      </section>
+
+      <section class="cmd" id="change">
+        <h2>eds change <span class="accent">propose | refine | show | accept | discard</span></h2>
+        <p><strong>Change any project file from a request in words</strong>: a new block without a design, styles, scripts, Universal Editor models, or several blocks at once. <code>propose</code> makes a copy of the default branch's files in <code>tmp/eds-cli/changes/</code>, your agent edits that copy, and you get the diff. Your own files, your branch and your uncommitted work are never touched. The change starts from the default branch as last fetched, so work that is only on your disk isn't in it.</p>
+        <p><code>refine</code> is one more round on the same change. <code>accept</code> commits it on a new branch and pushes it when <code>origin</code> is on GitHub, ready for a pull request. A branch that exists already is never written over. <code>discard</code> drops the change.</p>
+        <p>The agent has no shell and runs nothing, so a script you give it serves as a description of what to do. Files that run on a developer's machine or in CI stay as they are: anything starting with a dot, <code>*.config.*</code>, package manifests and lockfiles. When the agent writes one anyway, <code>eds</code> leaves it out and says so.</p>
+        <p>In a project that keeps its Universal Editor files in <code>models/</code>, <code>eds</code> builds <code>component-definition.json</code>, <code>component-models.json</code> and <code>component-filters.json</code> again from their sources, the same as <code>npm run build:json</code>. One that didn't match its sources before the change is left alone, with a warning.</p>
+        <pre><span class="c">$</span> eds change propose "Add a promo block with a title and a text, and register it for the Universal Editor"
+<span class="c">$</span> eds change refine my3enj4z-582ca6 "Make the title an h3"
+<span class="c">$</span> eds change accept my3enj4z-582ca6 --branch feature/EDS-1</pre>
+        <table class="flags">
+          <tr><td>--agent &lt;type&gt;</td><td><code>propose</code>, <code>refine</code>: <code>claude</code> or <code>codex</code>. Cursor and local models can't work on a copy</td></tr>
+          <tr><td>--model &lt;name&gt;</td><td>Model for that agent (Claude Code: <code>sonnet</code> by default)</td></tr>
+          <tr><td>--input &lt;file&gt;</td><td>JSON for tools: <code>{ "request", "history": [{ "role", "text" }], "files": [] }</code>. The files are paths under <code>tmp/eds-cli/</code> the agent may read</td></tr>
+          <tr><td>--branch &lt;name&gt;</td><td><code>accept</code>: the new branch (default: <code>change/&lt;id&gt;</code>)</td></tr>
         </table>
       </section>
 
@@ -780,7 +798,7 @@
       <section class="cmd" id="agents">
         <h2>eds agents</h2>
         <p>List the agents <code>eds</code> can drive (Claude Code, Cursor, Codex, Ollama, oMLX): installed or not, signed in or not, Figma MCP, and for the rest how to install them or sign in with your account (no API key). <code>--json</code> emits an <code>agents</code> event; aem-eds-studio uses it. Each agent says whether it stays inside the project (<code>confined</code>).</p>
-        <p class="note"><strong>What the agent can reach.</strong> Claude Code runs in its <code>--restricted</code> mode where the installed version has it: its file tools stay inside the project folder, with no shell or web, and it writes only the block's folder. Codex runs in an OS sandbox (macOS <code>sandbox-exec</code>, Linux bubblewrap: <code>apt install bubblewrap</code>) that hides your home folder except the project and <code>~/.codex</code>, and lets it write only the block's folder. No agent may write a linter's configuration into a block, since the linter would run it as code. A local model never touches files: it sees what <code>eds</code> sends, and <code>eds</code> writes its answer. Cursor hands the prompt to the running Cursor app, and Codex on Windows has no sandbox: both can read any file you can. Set <code>EDS_CONFINED_ONLY=1</code> to make <code>eds</code> refuse an agent that isn't confined; aem-eds-studio sets it.</p>
+        <p class="note"><strong>What the agent can reach.</strong> Claude Code runs in its <code>--restricted</code> mode where the installed version has it: its file tools stay inside the project folder, with no shell or web, and it writes only the block's folder. Codex runs in an OS sandbox (macOS <code>sandbox-exec</code>, Linux bubblewrap: <code>apt install bubblewrap</code>) that hides your home folder except the project and <code>~/.codex</code>, and lets it write only the block's folder. In <a href="#change">eds change</a> either one may write project files, but only in a copy whose diff you accept. No agent may write a linter's configuration into a block, since the linter would run it as code. A local model never touches files: it sees what <code>eds</code> sends, and <code>eds</code> writes its answer. Cursor hands the prompt to the running Cursor app, and Codex on Windows has no sandbox: both can read any file you can. Set <code>EDS_CONFINED_ONLY=1</code> to make <code>eds</code> refuse an agent that isn't confined; aem-eds-studio sets it.</p>
         <pre><span class="c">$</span> eds agents
 <span class="c">$</span> eds --json agents</pre>
       </section>

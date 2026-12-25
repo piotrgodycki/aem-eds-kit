@@ -22,13 +22,17 @@ export interface AskInput {
 	attachments?: Array<{ title: string; text: string }>;
 	/** The action proposed under the last answer, still waiting for the developer's yes. */
 	pending?: AskAction;
+	/** Actions the caller can run beyond the first ones, so an older caller never gets one it can't. */
+	actions?: string[];
 }
 
 export type AskAction =
 	| { type: "block"; design: string; name: string }
 	| { type: "refine"; name: string; feedback: string }
 	/** A change to a page's content in DA, for eds content propose. */
-	| { type: "content"; path: string; change: string };
+	| { type: "content"; path: string; change: string }
+	/** A change to any project files, for eds change propose. */
+	| { type: "change"; change: string };
 
 const ACTION_FENCE = /```eds-action\s*\n([\s\S]*?)\n```\s*$/;
 
@@ -41,6 +45,8 @@ export function buildAskPrompt(
 	changeable: string[] = [],
 	/** The project's pages are in DA, so a change to a page's content can be proposed. */
 	contentPages = false,
+	/** The caller and the agent can change any project file (eds change propose). */
+	anyFile = false,
 ): string {
 	const parts = [
 		"You help a developer with the AEM Edge Delivery Services project in the current folder.",
@@ -56,7 +62,13 @@ export function buildAskPrompt(
 		changeable.length
 			? `Blocks and drafts you may propose to change: ${changeable.join(", ")}. A change needs no design. Never propose "refine" for any other name.`
 			: 'There are no blocks or drafts yet, so never propose "refine".',
-		"A new block needs a design link (Figma, Framer, Stitch or any web page). Without one, ask the developer for it instead of proposing anything.",
+		...(anyFile
+			? [
+					'For any other change to the project\'s files, propose {"type":"change","change":"<what to change, complete enough to work from>"}: a new block without a design link (from a description or a script they give), styles, scripts, Universal Editor models, or several blocks at once. An agent makes it on a copy and the developer accepts the diff. Never send them to a terminal or another tool to edit files. Commands (npm, git) don\'t run here, so don\'t offer to run any.',
+				]
+			: [
+					"A new block needs a design link (Figma, Framer, Stitch or any web page). Without one, ask the developer for it instead of proposing anything.",
+				]),
 		...(contentPages
 			? [
 					'To change the words, links or blocks on one of the site\'s pages (its content, not the code), propose {"type":"content","path":"/<page path>","change":"<what to change, in the person\'s words>"}. Ask which page if the message doesn\'t say.',
@@ -83,6 +95,10 @@ export function buildAskPrompt(
 export function validAction(raw: unknown): AskAction | undefined {
 	if (!raw || typeof raw !== "object") return undefined;
 	const a = raw as Record<string, unknown>;
+	if (a.type === "change")
+		return typeof a.change === "string" && a.change.trim()
+			? { type: "change", change: a.change.trim().slice(0, 8000) }
+			: undefined;
 	if (a.type === "content")
 		return typeof a.path === "string" &&
 			/^\/[a-z0-9/_-]*$/i.test(a.path) &&
@@ -102,7 +118,8 @@ export function validAction(raw: unknown): AskAction | undefined {
 
 /**
  * The answer without its action block, and the action when it is a valid one.
- * Given what can be changed, a `refine` naming anything else is dropped.
+ * Given what can be changed, a `refine` naming anything else is dropped, and so
+ * is a `change` the caller can't run.
  * `accepts` is set only when an action was pending and the agent said the
  * message accepts it: the caller then runs that action, never a new one.
  */
@@ -110,6 +127,7 @@ export function splitAction(
 	reply: string,
 	changeable?: string[],
 	pending?: AskAction,
+	anyFile = false,
 ): { text: string; action?: AskAction; accepts?: true } {
 	const m = reply.trimEnd().match(ACTION_FENCE);
 	if (!m) return { text: reply.trim() };
@@ -123,6 +141,7 @@ export function splitAction(
 		action = validAction(raw);
 		if (action?.type === "refine" && changeable && !changeable.includes(action.name))
 			action = undefined;
+		if (action?.type === "change" && !anyFile) action = undefined;
 	} catch {
 		// Not JSON: shown as text, nothing proposed.
 	}
@@ -131,13 +150,17 @@ export function splitAction(
 		: { text: reply.trim() };
 }
 
-/** Run one turn and return the agent's reply, or null when it couldn't answer. */
+/**
+ * Run one turn and return the agent's reply, or null when it couldn't answer.
+ * Read-only, unless `write` is set: then `cwd` is a copy the agent may edit
+ * (Claude Code and Codex only, see eds change).
+ */
 export async function askAgent(
 	agent: AgentInfo,
 	prompt: string,
 	cwd: string,
 	model: string | undefined,
-	local: { contextTokens?: number; apiKey?: string } = {},
+	options: { contextTokens?: number; apiKey?: string; write?: boolean } = {},
 ): Promise<string | null> {
 	const { execa } = await import("execa");
 	if (confinedOnly() && !(await confinedToProject(agent.type))) {
@@ -156,8 +179,8 @@ export async function askAgent(
 			baseUrl: agent.baseUrl ?? LOCAL_DEFAULT_URLS[type],
 			model: name,
 			prompt,
-			apiKey: local.apiKey,
-			contextTokens: local.contextTokens,
+			apiKey: options.apiKey,
+			contextTokens: options.contextTokens,
 		});
 		events.emit({
 			type: "agent-result",
@@ -190,9 +213,11 @@ export async function askAgent(
 					"--verbose",
 					...((await claudeCanConfine()) ? ["--restricted"] : []),
 					"--allowedTools",
-					"Read(./**),Glob,Grep",
+					`Read(./**),Glob,Grep${options.write ? ",Edit(./**)" : ""}`,
 					"--disallowedTools",
-					[...NEVER_FOR_CLAUDE, "Edit", "Write", "NotebookEdit"].join(","),
+					[...NEVER_FOR_CLAUDE, ...(options.write ? [] : ["Edit", "Write", "NotebookEdit"])].join(
+						",",
+					),
 				],
 				{ cwd, buffer: false, input: prompt, stdio: ["pipe", "pipe", "inherit"] },
 			);
@@ -205,7 +230,7 @@ export async function askAgent(
 			const args = [
 				"exec",
 				"--sandbox",
-				"read-only",
+				options.write ? "workspace-write" : "read-only",
 				"--skip-git-repo-check",
 				"--output-last-message",
 				out,
@@ -214,7 +239,7 @@ export async function askAgent(
 			];
 			const run = sandboxed(agent.path, args, {
 				project: cwd,
-				writable: [path.dirname(out)],
+				writable: [options.write ? cwd : path.dirname(out)],
 				agentDirs: [".codex"],
 				binary: agent.path,
 			}) ?? { file: agent.path, args };
