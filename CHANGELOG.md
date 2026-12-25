@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.149] - 2026-12-25
+
 ### Added
 - `eds block shot <name> --element <selector>`: one element of a block in `blocks/`, at a device width and in a variant, with its margin, padding and values drawn on, as `eds draft shot --element` does for a draft (EDS-320)
 
@@ -639,6 +641,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/aem-eds-kit/commits/main
+[0.4.149]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.149
 [0.4.148]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.148
 [0.4.146]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.146
 [0.4.145]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.145
