@@ -62,7 +62,8 @@ const ITEMS = 3;
 /** Fields the site folds into another one: `imageAlt` into `image`, `linkText` into `link`. */
 const FOLDED = /(MimeType|Type|Title|Text|Alt)$/;
 
-const esc = (s: string) =>
+/** Text made safe for HTML, inside an attribute too. */
+export const esc = (s: string) =>
 	s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 async function readJson(file: string): Promise<unknown> {

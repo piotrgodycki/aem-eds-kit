@@ -9,6 +9,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 - `eds block shot <name> --element <selector>`: one element of a block in `blocks/`, at a device width and in a variant, with its margin, padding and values drawn on, as `eds draft shot --element` does for a draft (EDS-320)
 
+### Fixed
+- The preview page escapes quotes in block names, variants and Figma links, so none of them can break out of an HTML attribute (EDS-320)
+
 ## [0.4.148] - 2026-12-25
 
 ### Added
