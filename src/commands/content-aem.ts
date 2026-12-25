@@ -101,11 +101,13 @@ export async function aemContentPropose(root: string, p: string, options: Conten
 	const page = await aemPage(root, p, options);
 	const texts = page && (await readTexts(page));
 	if (!page || !texts) return;
+	// The project's model belongs to its own agent, so another agent uses its default one.
+	const ownAgent = !options.agent || options.agent === page.config.agent;
 	const reply = await askAgent(
 		page.agent,
 		buildTextsPrompt(p, texts, options.change ?? ""),
 		root,
-		options.model ?? page.config.model,
+		options.model ?? (ownAgent ? page.config.model : undefined),
 	);
 	const answer = reply === null ? null : parseTextsAnswer(reply, texts);
 	if (!answer) {
