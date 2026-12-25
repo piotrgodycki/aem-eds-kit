@@ -9,6 +9,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 - `eds block preview` has a Variant menu, for one block and for each block in the gallery: the options of the block's `classes` field, else the styles in its CSS (EDS-316)
 - With `--json`, `eds block preview` without a name reports the gallery's address and its blocks in the `preview` event: each block's variants, where its frame and own page are, and `needs` when it can't be shown alone (`store` or `page`). The framed page also says whether the block is ready, empty or failed, and with what error (EDS-316)
+- `eds block usage --json` names a page that has the block, as `page` (EDS-316)
 
 ### Changed
 - A block without `_<name>.preview.html` is previewed with sample text for its Universal Editor fields, in the rows and cells the site delivers, and three items for a block made of items. Nothing is read from the site and no agent runs. `eds block test` and `eds block check` use the same content, so run `eds block test --update` once for blocks without a preview file (EDS-316)

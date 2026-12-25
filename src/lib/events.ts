@@ -284,6 +284,8 @@ type EdsEvent =
 			blocks: Array<{
 				name: string;
 				pages: number | null;
+				/** The path of one of those pages on `site`, or null. */
+				page: string | null;
 				views: number | null;
 				clickRate: number | null;
 				lastChange: string | null;
