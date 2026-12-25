@@ -6,6 +6,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- `eds content get | propose | put` work for pages in AEM too: the texts an author edits in the Universal Editor, changed from a request in words and written after your yes. Each call to AEM goes through your own Claude Code or Codex, signed in to Adobe's AEM MCP server with your Adobe ID, so your rights in AEM apply. `eds` prepares each call: Claude Code can make no other, and with Codex `eds` checks the call it made and says so if it differs. Nothing is written when the text changed after the proposal. Name the author with `--author <host>` and the agent's connection with `--connection <name>` (EDS-312)
+- `eds content publish <path>`: publish a page from AEM (EDS-312)
+- `eds ask` may propose a content change in a Universal Editor project when the caller passes `"actions": ["content"]` in `--input` (EDS-312)
+
 ### Fixed
 - `eds ue open` opens the page on your AEM author, where the Universal Editor can edit it, instead of the site's `aem.page` address, where it can't. The page's path in AEM comes from `paths.json`. Name the author with `--author <host>`, or leave it out when `fstab.yaml` has the AEM mountpoint. `--ref` and `--url` are gone, as they only chose an `aem.page` address. With `--json` the link is a `ue-link` event (EDS-310)
 

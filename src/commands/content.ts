@@ -18,15 +18,19 @@ import { findProjectRoot } from "../lib/project.js";
 import { originRepo } from "../lib/site-pages.js";
 import { detectAuthoring } from "../lib/template/authoring.js";
 import { pushToDa } from "../lib/template/da.js";
+import { authorHost } from "../lib/ue/link.js";
 import type { AgentType } from "../types/index.js";
 
-interface ContentOptions {
+export interface ContentOptions {
 	org?: string;
 	site?: string;
 	change?: string;
 	file?: string;
 	agent?: string;
 	model?: string;
+	/** AEM projects: the author's host, and the agent's connection to Adobe's AEM MCP server. */
+	author?: string;
+	connection?: string;
 }
 
 /** A page path as people write it: /products, products or /products.html are the same page. */
@@ -38,8 +42,8 @@ function pagePath(p: string): string | null {
 	return /^\/[a-z0-9/_-]*$/i.test(clean) && !clean.includes("..") ? clean : null;
 }
 
-/** The project and its DA org and site: the flags, else .edsrc.json, else fstab.yaml. */
-async function where(options: ContentOptions, p: string) {
+/** The project and the page asked for, or null with the reason logged. */
+function projectPage(p: string) {
 	const root = findProjectRoot();
 	const page = pagePath(p);
 	if (!root || !page) {
@@ -51,6 +55,21 @@ async function where(options: ContentOptions, p: string) {
 		process.exitCode = 1;
 		return null;
 	}
+	return { root, page };
+}
+
+/** Whether the pages are in AEM: named by --author, or an AEM mountpoint, or no DA to go to. */
+async function inAem(root: string, options: ContentOptions): Promise<boolean> {
+	if (options.author) return true;
+	if (options.org && options.site) return false;
+	const { model, mountpoint } = await detectAuthoring(root);
+	return model === "ue"
+		? existsSync(path.join(root, "paths.json"))
+		: !!authorHost(mountpoint ?? "");
+}
+
+/** The page's DA org and site: the flags, else .edsrc.json, else fstab.yaml. */
+async function inDa(root: string, page: string, options: ContentOptions) {
 	const detected = await detectAuthoring(root);
 	const rc = path.join(root, ".edsrc.json");
 	const admin = existsSync(rc)
@@ -68,9 +87,15 @@ async function where(options: ContentOptions, p: string) {
 	return { root, page, org, site, token: process.env.DA_TOKEN };
 }
 
-/** `eds content get <path>`: a page's document from DA. */
+/** `eds content get <path>`: a page's document from DA, or its texts from AEM. */
 export async function contentGet(p: string, options: ContentOptions): Promise<void> {
-	const w = await where(options, p);
+	const at = projectPage(p);
+	if (!at) return;
+	if (await inAem(at.root, options)) {
+		const { aemContentGet } = await import("./content-aem.js");
+		return aemContentGet(at.root, at.page, options);
+	}
+	const w = await inDa(at.root, at.page, options);
 	if (!w) return;
 	const html = await readDaPage(w.org, w.site, w.page, w.token);
 	events.emit({ type: "content", path: w.page, html });
@@ -83,13 +108,19 @@ export async function contentGet(p: string, options: ContentOptions): Promise<vo
  * and the sections that differ are shown, for a person to accept with `put`.
  */
 export async function contentPropose(p: string, options: ContentOptions): Promise<void> {
-	const w = await where(options, p);
-	if (!w) return;
+	const at = projectPage(p);
+	if (!at) return;
 	if (!options.change?.trim()) {
 		logger.error('Say what to change: eds content propose /products --change "..."');
 		process.exitCode = 1;
 		return;
 	}
+	if (await inAem(at.root, options)) {
+		const { aemContentPropose } = await import("./content-aem.js");
+		return aemContentPropose(at.root, at.page, options);
+	}
+	const w = await inDa(at.root, at.page, options);
+	if (!w) return;
 	const before = await readDaPage(w.org, w.site, w.page, w.token);
 	const config = await loadConfig(w.root);
 	const agent = await detectAgent((options.agent as AgentType) || config.agent);
@@ -141,16 +172,22 @@ export async function contentPropose(p: string, options: ContentOptions): Promis
 
 /** `eds content put <path> --file <file>`: write the accepted document to DA and preview the page. */
 export async function contentPut(p: string, options: ContentOptions): Promise<void> {
-	const w = await where(options, p);
-	if (!w) return;
-	const file = options.file ? path.resolve(w.root, options.file) : "";
-	if (!file || !file.startsWith(w.root + path.sep) || !existsSync(file)) {
+	const at = projectPage(p);
+	if (!at) return;
+	const file = options.file ? path.resolve(at.root, options.file) : "";
+	if (!file.startsWith(at.root + path.sep) || !existsSync(file)) {
 		logger.error(
 			"Name the changed page's file in the project: --file tmp/eds-cli/content/....html",
 		);
 		process.exitCode = 1;
 		return;
 	}
+	if (await inAem(at.root, options)) {
+		const { aemContentPut } = await import("./content-aem.js");
+		return aemContentPut(at.root, at.page, file, options);
+	}
+	const w = await inDa(at.root, at.page, options);
+	if (!w) return;
 	await pushToDa(w.org, w.site, w.page, await readFile(file, "utf-8"), w.token);
 	const repo = await originRepo(w.root);
 	const preview = repo ? await previewPage({ org: repo.owner, site: repo.repo }, w.page) : null;
@@ -165,4 +202,16 @@ export async function contentPut(p: string, options: ContentOptions): Promise<vo
 				? `Saved in DA and previewed: ${preview.previewUrl}`
 				: `Saved in DA. The preview didn't run${preview ? ` (${preview.message})` : ""}: preview it with eds preview ${w.page}.`,
 		);
+}
+
+/** `eds content publish <path>`: publish the page from AEM. A DA page goes through `eds publish`. */
+export async function contentPublish(p: string, options: ContentOptions): Promise<void> {
+	const at = projectPage(p);
+	if (!at) return;
+	if (await inAem(at.root, options)) {
+		const { aemContentPublish } = await import("./content-aem.js");
+		return aemContentPublish(at.root, at.page, options);
+	}
+	logger.error(`This page is in DA: publish it with eds publish ${at.page}.`);
+	process.exitCode = 1;
 }

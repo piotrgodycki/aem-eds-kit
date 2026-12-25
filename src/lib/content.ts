@@ -49,7 +49,7 @@ function sectionsOf(html: string): string[] {
  * repeated until none is left, blocks named, entities decoded with &amp; last so
  * "&amp;lt;" stays "&lt;".
  */
-function sectionText(html: string): string {
+export function sectionText(html: string): string {
 	let text = html
 		.replace(/<div class="([a-z0-9-]+)[^"]*">/gi, " [$1] ")
 		.replace(/<(br|\/p|\/h[1-6]|\/li|\/div)\b[^>]*>/gi, " ");
