@@ -126,6 +126,7 @@
       <a href="#sandbox">sandbox</a>
       <a href="#template">template new</a>
       <a href="#template-preview">template preview</a>
+      <a href="#template-shot">template shot</a>
       <span class="toc-group">Blocks</span>
       <a href="#from-design">block from-design</a>
       <a href="#draft">draft</a>
@@ -358,6 +359,16 @@
         <table class="flags">
           <tr><td>--site &lt;url&gt;</td><td>The site for /nav, /footer and their images (default: the main branch's aem.page preview)</td></tr>
           <tr><td>--port &lt;port&gt;</td><td>Preview server port (default 8790)</td></tr>
+        </table>
+      </section>
+
+      <section class="cmd" id="template-shot">
+        <h2>eds template shot <span class="accent">&lt;spec&gt;</span></h2>
+        <p><strong>A small picture of a template's page</strong>: the top of the page <code>eds template preview</code> shows, 1280px wide and saved at half size (640x400) as a PNG next to the spec. It uses headless Chromium, or the Chrome or Edge already on the computer. With <code>--json</code> the file's path is in a <code>template-shot</code> event. aem-eds-studio shows the picture in its list of templates.</p>
+        <pre><span class="c">$</span> eds template shot templates/product-detail.json</pre>
+        <table class="flags">
+          <tr><td>--site &lt;url&gt;</td><td>The site for /nav, /footer and their images (default: the main branch's aem.page preview)</td></tr>
+          <tr><td>--port &lt;port&gt;</td><td>Port for the page while the picture is taken (default 8790)</td></tr>
         </table>
       </section>
 
