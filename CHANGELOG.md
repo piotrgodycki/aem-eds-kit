@@ -12,6 +12,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `eds ask` may propose a content change in a Universal Editor project when the caller passes `"actions": ["content"]` in `--input` (EDS-312)
 
 ### Fixed
+- `eds content put` says the page is saved when only its preview couldn't reach the AEM Admin API, instead of failing with "fetch failed" (EDS-312)
 - `eds ue open` opens the page on your AEM author, where the Universal Editor can edit it, instead of the site's `aem.page` address, where it can't. The page's path in AEM comes from `paths.json`. Name the author with `--author <host>`, or leave it out when `fstab.yaml` has the AEM mountpoint. `--ref` and `--url` are gone, as they only chose an `aem.page` address. With `--json` the link is a `ue-link` event (EDS-310)
 
 ## [0.4.140] - 2026-12-25

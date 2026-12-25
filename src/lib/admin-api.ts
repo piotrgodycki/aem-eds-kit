@@ -48,7 +48,15 @@ async function adminRequest(
 
 	logger.debug(`POST ${url}`);
 
-	const response = await fetch(url, { method: "POST", headers: adminHeaders() });
+	// No connection is a failed request like any other: a page just saved stays saved.
+	const response = await fetch(url, { method: "POST", headers: adminHeaders() }).catch(() => null);
+	if (!response)
+		return {
+			ok: false,
+			status: 0,
+			path: normalizedPath,
+			message: `No connection to ${new URL(ADMIN_BASE).host}`,
+		};
 
 	const body = await response.json().catch(() => ({}));
 	const data = body as Record<string, Record<string, string>>;

@@ -66,6 +66,7 @@
       </ul>
       <h3>Fixed</h3>
       <ul>
+        <li><code>eds content put</code> says the page is saved when only its preview couldn't reach the AEM Admin API, instead of failing with "fetch failed" (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/312">EDS-312</a>)</li>
         <li><code>eds ue open</code> opens the page on your AEM author, where the Universal Editor can edit it, instead of the site's <code>aem.page</code> address, where it can't. The page's path in AEM comes from <code>paths.json</code>. Name the author with <code>--author &lt;host&gt;</code>, or leave it out when <code>fstab.yaml</code> has the AEM mountpoint. <code>--ref</code> and <code>--url</code> are gone, as they only chose an <code>aem.page</code> address. With <code>--json</code> the link is a <code>ue-link</code> event (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/310">EDS-310</a>)</li>
       </ul>
     </section>

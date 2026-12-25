@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { callAem } from "../../src/lib/aem/call.js";
 import { askAgent } from "../../src/lib/agents/ask.js";
 import { events } from "../../src/lib/events.js";
+import { originRepo } from "../../src/lib/site-pages.js";
 
 vi.mock("../../src/lib/aem/call.js", async (original) => ({
 	...(await original<typeof import("../../src/lib/aem/call.js")>()),
@@ -13,6 +14,10 @@ vi.mock("../../src/lib/aem/call.js", async (original) => ({
 vi.mock("../../src/lib/agents/ask.js", async (original) => ({
 	...(await original<typeof import("../../src/lib/agents/ask.js")>()),
 	askAgent: vi.fn(),
+}));
+vi.mock("../../src/lib/site-pages.js", async (original) => ({
+	...(await original<typeof import("../../src/lib/site-pages.js")>()),
+	originRepo: vi.fn(async () => null),
 }));
 vi.mock("../../src/lib/agents/detect.js", () => ({
 	detectAgent: async (type?: string) => ({ type: type ?? "claude", path: "agent", name: "agent" }),
@@ -78,6 +83,21 @@ describe("eds content in an AEM project", () => {
 		await contentPut("/other", { author, file });
 		expect(callAem).not.toHaveBeenCalled();
 		expect(process.exitCode).toBe(1);
+	});
+
+	it("says the text is saved when the preview has no connection", async () => {
+		vi.mocked(callAem).mockResolvedValue({ status: 200 });
+		vi.mocked(originRepo).mockResolvedValueOnce({ owner: "acme", repo: "site" });
+		vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("fetch failed")));
+		const change = { pointer: title.pointer, before: title.text, after: "Winter sale" };
+		writeFileSync(
+			path.join(process.cwd(), "change.json"),
+			JSON.stringify({ contentPath: "/content/my-site/quiz", changes: [change] }),
+		);
+		await contentPut("/quiz", { author, file: "change.json" });
+		vi.unstubAllGlobals();
+		expect(emitted.at(-1)).toEqual({ type: "content-saved", path: "/quiz", preview: null });
+		expect(process.exitCode).toBeUndefined();
 	});
 
 	it("reports a refused publish with its status", async () => {
