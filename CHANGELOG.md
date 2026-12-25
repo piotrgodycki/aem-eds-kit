@@ -9,6 +9,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 - `eds issue tests --block <name> --problem "..."`: what to test once a bug in a block is fixed. Your agent reads the block, or its draft, in one read-only turn and suggests scenarios and edge cases. aem-eds-studio shows them in a QA report to pick from (EDS-322)
 
+## [0.4.148] - 2026-12-25
+
 ### Added
 - `eds block preview` has a Variant menu, for one block and for each block in the gallery: the options of the block's `classes` field, else the styles in its CSS (EDS-316)
 - With `--json`, `eds block preview` without a name reports the gallery's address and its blocks in the `preview` event: each block's variants, where its frame and own page are, and `needs` when it can't be shown alone (`store` or `page`). The framed page also says whether the block is ready, empty or failed, and with what error (EDS-316)
@@ -634,6 +636,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/aem-eds-kit/commits/main
+[0.4.148]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.148
 [0.4.146]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.146
 [0.4.145]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.145
 [0.4.140]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.140
