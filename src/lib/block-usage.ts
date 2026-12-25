@@ -11,6 +11,8 @@ export interface BlockUsage {
 	name: string;
 	/** Pages that hold the block; null when the site's pages couldn't be read. */
 	pages: number | null;
+	/** The path of one of them, to see the block with real content; null without any. */
+	page: string | null;
 	/** Page views that showed the block, from RUM; null without RUM. */
 	views: number | null;
 	/** Share of those views with a click in the block, 0 to 1; null without views. */

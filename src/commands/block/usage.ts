@@ -47,6 +47,7 @@ export async function blockUsage(options: UsageOptions): Promise<void> {
 			return {
 				name,
 				pages: pageCounts?.get(name) ?? null,
+				page: pages.find((p) => p.blocks.has(name))?.path ?? null,
 				views: t ? Math.round(t.views) : null,
 				clickRate: t?.views ? t.clicks / t.views : null,
 				lastChange: await git(root, ["log", "-1", "--format=%cI", "--", `blocks/${name}`]),

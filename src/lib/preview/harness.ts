@@ -20,15 +20,15 @@ export interface Breakpoint {
 	figma: boolean;
 }
 
-interface HarnessOptions {
+interface OuterOptions {
 	blockName: string;
 	breakpoints: Breakpoint[];
-	/** Authored block markup (`<div class="<name> block">…</div>`). */
-	sampleContent: string;
+	/** The block's variants; `<frameRoute>/<variant>` renders one. */
+	variants: string[];
 	figmaUrl?: string;
 	/** Route the outer page points its iframe at. */
 	frameRoute: string;
-	/** True when sampleContent is a generated placeholder (shows a hint). */
+	/** True when the content is sample text for the block's fields (shows a hint). */
 	placeholder?: boolean;
 }
 
@@ -58,9 +58,9 @@ function sampleFragment(raw: string): string {
 		.trim();
 }
 
-export function buildInner(opts: HarnessOptions): string {
-	const { blockName } = opts;
-	const sampleContent = sampleFragment(opts.sampleContent);
+/** The page inside the frame. `content` is the block's markup (`<div class="<name> block">…</div>`). */
+export function buildInner(blockName: string, content: string): string {
+	const sampleContent = sampleFragment(content);
 	return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -72,6 +72,17 @@ export function buildInner(opts: HarnessOptions): string {
      real page). The preview doesn't run scripts.js, so set it here and force the
      body visible, else the whole frame stays display:none → blank. -->
 <style>*{box-sizing:border-box}html,body{margin:0;padding:0}body{display:block!important}</style>
+<script>
+  // A picture that doesn't load shows the placeholder, whether or not the block handles it.
+  addEventListener('error', (e) => {
+    const img = e.target;
+    if (!(img instanceof HTMLImageElement) || img.dataset.edsPlaceholder) return;
+    img.dataset.edsPlaceholder = 'true';
+    img.closest('picture')?.querySelectorAll('source').forEach((s) => s.remove());
+    img.removeAttribute('srcset');
+    img.src = '/images/placeholder.svg';
+  }, true);
+</script>
 </head>
 <body class="appear">
 <!-- The DOM aem.js gives a block on a real page: section > wrapper > block, so
@@ -88,19 +99,31 @@ ${sampleContent}
     try {
       const mod = await import('/blocks/${blockName}/${blockName}.js');
       const block = document.querySelector('.${blockName}-wrapper > .${blockName}');
-      if (block && typeof mod.default === 'function') mod.default(block);
-    } catch (e) { console.error('block script failed: showing authored content only:', e); }
+      if (block && typeof mod.default === 'function') await mod.default(block);
+    } catch (e) {
+      console.error('block script failed: showing authored content only:', e);
+      window.__edsBlockError = String(e?.message ?? e);
+    }
+    window.__edsBlockDone = true;
+    dispatchEvent(new Event('eds-block-done'));
   })();
 </script>
 <script>
   // Tools that embed this frame (aem-eds-studio) size it to the block: post the
-  // content height to the parent whenever it changes.
+  // content height to the parent whenever it changes, and whether there is anything
+  // to see, so a block that shows nothing gets an explanation instead of a blank frame.
   (() => {
     if (window.parent === window) return;
     const main = document.querySelector('main');
-    const post = () => window.parent.postMessage({ type: 'eds-preview-size', height: Math.ceil(main.scrollHeight) }, '*');
+    const state = () => {
+      if (window.__edsBlockError) return 'failed';
+      if (!window.__edsBlockDone) return 'loading';
+      return main.innerText.trim() || main.querySelector('img,svg,video,canvas,iframe,input') ? 'ready' : 'empty';
+    };
+    const post = () => window.parent.postMessage({ type: 'eds-preview-size', height: Math.ceil(main.scrollHeight), state: state(), error: window.__edsBlockError }, '*');
     if ('ResizeObserver' in window) new ResizeObserver(post).observe(main);
     addEventListener('load', post);
+    addEventListener('eds-block-done', post);
   })();
 </script>
 <script>
@@ -239,16 +262,26 @@ ${sampleContent}
   })();
 </script>
 <script>
-  // Live reload: refresh when eds detects a change to the block.
-  try { new EventSource('/__eds_events').onmessage = () => location.reload(); } catch (e) { /* no SSE */ }
+  // Live reload: refresh when eds detects a change to the block. A browser opens six
+  // connections to a server at most, and an event stream holds one, so of all the
+  // frames open side by side one listens and tells the others.
+  (() => {
+    if (!navigator.locks) return;
+    const others = new BroadcastChannel('eds-reload');
+    others.onmessage = () => location.reload();
+    navigator.locks.request('eds-events', () => new Promise(() => {
+      new EventSource('/__eds_events').onmessage = () => { others.postMessage('reload'); location.reload(); };
+    }));
+  })();
 </script>
 </body>
 </html>`;
 }
 
-export interface GalleryItem {
+interface GalleryItem {
 	blockName: string;
 	breakpoints: Breakpoint[];
+	variants: string[];
 	frameRoute: string;
 	figmaUrl?: string;
 	placeholder?: boolean;
@@ -262,6 +295,18 @@ function defaultBreakpoint(breakpoints: Breakpoint[]): Breakpoint {
 		breakpoints[0],
 	);
 }
+
+/** The variant menu's options; none when the block has only its default style. */
+const variantOptions = (variants: string[], frameRoute: string) =>
+	variants.length
+		? [
+				`<option value="${esc(frameRoute)}">Default</option>`,
+				...variants.map(
+					(v) =>
+						`<option value="${esc(`${frameRoute}/${encodeURIComponent(v)}`)}">${esc(v)}</option>`,
+				),
+			].join("")
+		: "";
 
 /**
  * The gallery page: one card per block, each with its own breakpoint dropdown
@@ -281,7 +326,8 @@ export function buildGallery(items: GalleryItem[]): string {
 			const figmaLink = it.figmaUrl
 				? `<a class="figma-link" href="${esc(it.figmaUrl)}" target="_blank" rel="noopener">Figma ↗</a>`
 				: "";
-			const hint = it.placeholder ? `<span class="hint">placeholder content</span>` : "";
+			const hint = it.placeholder ? `<span class="hint">sample text</span>` : "";
+			const variants = variantOptions(it.variants, it.frameRoute);
 			return `<section class="card">
     <div class="cardbar">
       <span class="block">${esc(it.blockName)}</span>
@@ -289,6 +335,7 @@ export function buildGallery(items: GalleryItem[]): string {
         ${options}
         <option value="full">Full</option>
       </select>
+      ${variants && `<select class="bp variant" data-i="${i}" aria-label="Variant">${variants}</select>`}
       ${hint}
       ${figmaLink}
     </div>
@@ -335,7 +382,10 @@ export function buildGallery(items: GalleryItem[]): string {
   <div class="topbar"><span class="title">eds gallery</span><span class="count">${items.length} block${items.length === 1 ? "" : "s"}</span></div>
   ${items.length ? cards : empty}
   <script>
-    for (const sel of document.querySelectorAll('select.bp')) {
+    for (const sel of document.querySelectorAll('select.variant')) {
+      sel.addEventListener('change', () => { document.querySelector('.device[data-i="'+sel.dataset.i+'"] iframe').src = sel.value; });
+    }
+    for (const sel of document.querySelectorAll('select.bp:not(.variant)')) {
       const device = document.querySelector('.device[data-i="'+sel.dataset.i+'"]');
       const apply = (v) => {
         if (v === 'full') { device.style.width = '100%'; device.dataset.w = Math.round(device.getBoundingClientRect().width); }
@@ -351,8 +401,8 @@ export function buildGallery(items: GalleryItem[]): string {
 </html>`;
 }
 
-export function buildOuter(opts: HarnessOptions): string {
-	const { blockName, breakpoints, figmaUrl, frameRoute, placeholder } = opts;
+export function buildOuter(opts: OuterOptions): string {
+	const { blockName, breakpoints, variants, figmaUrl, frameRoute, placeholder } = opts;
 
 	// Default to the widest Figma-referenced breakpoint, else the widest overall.
 	const figmaBps = breakpoints.filter((b) => b.figma);
@@ -376,7 +426,12 @@ export function buildOuter(opts: HarnessOptions): string {
 		: "";
 
 	const hint = placeholder
-		? `<span class="hint">placeholder content: add <code>blocks/${blockName}/_${blockName}.preview.html</code></span>`
+		? `<span class="hint">sample text: add <code>blocks/${blockName}/_${blockName}.preview.html</code></span>`
+		: "";
+	const variantChoices = variantOptions(variants, frameRoute);
+	const variantMenu = variantChoices
+		? `<label class="label" for="variant" style="margin-left:8px">Variant</label>
+    <select id="variant">${variantChoices}</select>`
 		: "";
 
 	return `<!DOCTYPE html>
@@ -391,8 +446,8 @@ export function buildOuter(opts: HarnessOptions): string {
   .bar{position:sticky;top:0;z-index:10;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 18px;font-size:13px;background:#141414;border-bottom:1px solid #333}
   .bar .label{color:#8a8a8a;font-weight:600}
   .bar .block{color:#e6e6e6;font-weight:700}
-  select#bp{appearance:none;cursor:pointer;color:#eaeaea;background:#232323;border:1px solid #3a3a3a;border-radius:8px;padding:7px 34px 7px 13px;font:inherit;font-size:12.5px;font-weight:600;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8a8a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:14px}
-  select#bp:hover{border-color:#6a6a6a;background-color:#2e2e2e}
+  select#bp,select#variant{appearance:none;cursor:pointer;color:#eaeaea;background:#232323;border:1px solid #3a3a3a;border-radius:8px;padding:7px 34px 7px 13px;font:inherit;font-size:12.5px;font-weight:600;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8a8a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:14px}
+  select#bp:hover,select#variant:hover{border-color:#6a6a6a;background-color:#2e2e2e}
   .hint{color:#8a8a8a;font-size:12px}
   .hint code{color:#bdbdbd}
   .figma-link{margin-left:auto;display:inline-flex;align-items:center;gap:7px;color:#cfcfcf;text-decoration:none;font-weight:600;font-size:12.5px;padding:7px 13px;border:1px solid #3a3a3a;border-radius:8px;background:#232323}
@@ -410,8 +465,9 @@ export function buildOuter(opts: HarnessOptions): string {
     <label class="label" for="bp" style="margin-left:8px">Breakpoint</label>
     <select id="bp">
       ${options}
-      <option value="full">Full cała szerokość</option>
+      <option value="full">Full width</option>
     </select>
+    ${variantMenu}
     ${hint}
     ${figmaLink}
   </div>
@@ -429,6 +485,7 @@ export function buildOuter(opts: HarnessOptions): string {
     }
     bp.addEventListener('change',()=>setWidth(bp.value==='full'?'full':Number(bp.value)));
     setWidth(Number(bp.value));
+    document.getElementById('variant')?.addEventListener('change',(e)=>{document.getElementById('frame').src=e.target.value;});
   </script>
 </body>
 </html>`;
