@@ -9,6 +9,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 - `eds issue tests --block <name> --problem "..."`: what to test once a bug in a block is fixed. Your agent reads the block, or its draft, in one read-only turn and suggests scenarios and edge cases. aem-eds-studio shows them in a QA report to pick from (EDS-322)
 
+## [0.4.149] - 2026-12-25
+
+### Added
+- `eds block shot <name> --element <selector>`: one element of a block in `blocks/`, at a device width and in a variant, with its margin, padding and values drawn on, as `eds draft shot --element` does for a draft (EDS-320)
+
+### Fixed
+- The preview page escapes quotes in block names, variants and Figma links, so none of them can break out of an HTML attribute (EDS-320)
+
 ## [0.4.148] - 2026-12-25
 
 ### Added
@@ -636,6 +644,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/aem-eds-kit/commits/main
+[0.4.149]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.149
 [0.4.148]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.148
 [0.4.146]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.146
 [0.4.145]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.145

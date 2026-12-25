@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildInner } from "../../../src/lib/preview/harness.js";
+import { buildGallery, buildInner } from "../../../src/lib/preview/harness.js";
 
 const inner = (sample: string) => buildInner("hero", sample);
 
@@ -98,5 +98,22 @@ describe("preview harness: sample fragment sanitising", () => {
 		expect(html).toContain("document.querySelector('.hero-wrapper > .hero')");
 		// No template literal leaked from the kit into the page's script.
 		expect(html).not.toMatch(/\$\{(r|c|same|top)\b/);
+	});
+});
+
+describe("preview gallery", () => {
+	it("keeps quotes in names and links inside their attributes", () => {
+		const html = buildGallery([
+			{
+				blockName: 'a"b',
+				breakpoints: [{ label: "Desktop", width: 1280 }],
+				variants: ["dark"],
+				frameRoute: '/frame/a"b',
+				figmaUrl: 'https://figma.com/"x',
+			},
+		]);
+		expect(html).toContain('value="/frame/a&quot;b/dark"');
+		expect(html).toContain('href="https://figma.com/&quot;x"');
+		expect(html).not.toContain('a"b');
 	});
 });

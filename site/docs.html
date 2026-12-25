@@ -140,6 +140,7 @@
       <a href="#preview">block preview</a>
       <a href="#block-test">block test</a>
       <a href="#block-check">block check</a>
+      <a href="#block-shot">block shot</a>
       <a href="#block-usage">block usage</a>
       <a href="#pr-scope">pr scope</a>
       <a href="#track">track block</a>
@@ -612,6 +613,19 @@
           <tr><td>--design</td><td>Compare against the block's Figma design image (needs a token)</td></tr>
           <tr><td>--widths &lt;list&gt;</td><td>Breakpoint widths</td></tr>
           <tr><td>--port &lt;port&gt;</td><td>Internal preview server port (default 8788)</td></tr>
+        </table>
+      </section>
+
+      <section class="cmd" id="block-shot">
+        <h2>eds block shot <span class="accent">&lt;name&gt;</span></h2>
+        <p><strong>One element of a block, as in DevTools.</strong> Renders the block at a device width in headless Chromium and saves a picture with the element's margin, padding, size, font and colours drawn on, into <code>tmp/eds-cli/qa/</code>. aem-eds-studio attaches it to a bug report. For a draft, use <code>eds draft shot --element</code>. Needs the browser once: <code>npx playwright install chromium</code>.</p>
+        <pre><span class="c">$</span> eds block shot hero --element ".hero h1"
+<span class="c">$</span> eds block shot hero --element ".hero h1" --variant dark --width 390</pre>
+        <table class="flags">
+          <tr><td>--element &lt;selector&gt;</td><td>The element (required)</td></tr>
+          <tr><td>--variant &lt;variant&gt;</td><td>Show the block in this variant</td></tr>
+          <tr><td>--width &lt;px&gt;</td><td>The device width (default 1280)</td></tr>
+          <tr><td>--port &lt;port&gt;</td><td>Port for the preview it screenshots (default 8789)</td></tr>
         </table>
       </section>
 
