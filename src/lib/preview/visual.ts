@@ -42,10 +42,7 @@ export async function screenshotRoute(
 	/** Device pixel ratio: 2 matches a design exported at 2x. */
 	scale = 1,
 ): Promise<Buffer> {
-	// biome-ignore lint/suspicious/noExplicitAny: optional dep, no types installed
-	const pw = await loadOptional<{ chromium: any }>("playwright");
-	if (!pw) throw new Error(INSTALL_HINT);
-	const browser = await launchChromium(pw.chromium);
+	const browser = await openBrowser();
 	try {
 		const page = await browser.newPage({
 			viewport: { width, height: viewportHeight },
@@ -69,6 +66,31 @@ export async function screenshotRoute(
 	} finally {
 		await browser.close();
 	}
+}
+
+/** The top of a page as a small picture (640x400 of a 1280px wide page), for a list of pages. */
+export async function screenshotTop(url: string): Promise<Buffer> {
+	const browser = await openBrowser();
+	try {
+		const page = await browser.newPage({
+			viewport: { width: 1280, height: 800 },
+			deviceScaleFactor: 0.5,
+		});
+		await page.goto(url, { waitUntil: "load" });
+		// A site's own scripts may keep the network busy for good, so the wait for quiet has a limit.
+		await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => {});
+		await page.waitForTimeout(300); // let decorate() + fonts settle
+		return (await page.screenshot()) as Buffer;
+	} finally {
+		await browser.close();
+	}
+}
+
+async function openBrowser() {
+	// biome-ignore lint/suspicious/noExplicitAny: optional dep, no types installed
+	const pw = await loadOptional<{ chromium: any }>("playwright");
+	if (!pw) throw new Error(INSTALL_HINT);
+	return launchChromium(pw.chromium);
 }
 
 /**

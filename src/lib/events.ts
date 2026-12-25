@@ -137,6 +137,13 @@ type EdsEvent =
 			widths: number[];
 	  }
 	| {
+			/** A picture of a template's page (eds template shot). */
+			type: "template-shot";
+			name: string;
+			/** The PNG, next to the spec. */
+			file: string;
+	  }
+	| {
 			/** A page_meta function the agent wrote (eds track page-function). */
 			type: "page-function";
 			name: string;

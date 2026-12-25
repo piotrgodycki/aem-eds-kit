@@ -148,6 +148,20 @@ template
 			await templatePreview(spec, options);
 		});
 	});
+template
+	.command("shot <spec>")
+	.description("A small picture of the top of a template's page, saved as a PNG next to the spec")
+	.option("--port <port>", "Port for the page while the picture is taken (default: 8790)")
+	.option(
+		"--site <url>",
+		"The site for /nav, /footer and their images (default: the main branch's aem.page preview)",
+	)
+	.action(async (spec: string, options) => {
+		await withEvents("template shot", async () => {
+			const { templateShot } = await import("../commands/template-preview.js");
+			await templateShot(spec, options);
+		});
+	});
 
 // eds init
 program
