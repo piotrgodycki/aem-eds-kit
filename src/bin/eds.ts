@@ -747,6 +747,23 @@ block
 		await visualTest(name, options);
 	});
 
+// eds block shot <name>
+block
+	.command("shot <name>")
+	.description(
+		"Screenshot one element of a block, its margin, padding and values drawn on as in aem-eds-studio's Select, into tmp/eds-cli/qa/",
+	)
+	.requiredOption("--element <selector>", "The element, e.g. '.hero h1'")
+	.option("--variant <variant>", "Show the block in this variant")
+	.option("--width <px>", "The device width (default 1280)")
+	.option("--port <port>", "Port for the preview it screenshots (default 8789)")
+	.action(async (name: string, options) => {
+		await withEvents("block shot", async () => {
+			const { blockShot } = await import("../commands/block/shot.js");
+			await blockShot(name, options);
+		});
+	});
+
 // eds block usage
 block
 	.command("usage")
