@@ -46,24 +46,23 @@ const slug = (v) =>
 	v.toLowerCase() === "unreleased" ? "unreleased" : `v${v.replace(/[^0-9a-z]+/gi, "-")}`;
 
 // Walk the file: intro paragraphs, then `## [version] - date`, `### Section`, `- item` (+ indented continuation).
-const out = [];
-const toc = [];
 const intro = [];
+const releases = [];
 let list = null;
 let para = [];
-let seenVersion = false;
 const flushList = () => {
 	if (list)
-		out.push(
-			`      <ul>\n${list.map((li) => `        <li>${inline(li)}</li>`).join("\n")}\n      </ul>`,
-		);
+		releases
+			.at(-1)
+			.body.push(
+				`      <ul>\n${list.map((li) => `        <li>${inline(li)}</li>`).join("\n")}\n      </ul>`,
+			);
 	list = null;
 };
 const flushPara = () => {
-	if (para.length) (seenVersion ? out : intro).push(`<p>${inline(para.join(" "))}</p>`);
+	if (para.length) (releases.at(-1)?.body ?? intro).push(`<p>${inline(para.join(" "))}</p>`);
 	para = [];
 };
-let open = false;
 for (const raw of md.split("\n")) {
 	const line = raw.replace(/\s+$/, "");
 	if (/^\[[^\]]+\]:\s*\S+$/.test(line)) continue; // link definitions
@@ -72,30 +71,14 @@ for (const raw of md.split("\n")) {
 	if (ver) {
 		flushList();
 		flushPara();
-		if (open) out.push("    </section>");
-		seenVersion = true;
-		open = true;
-		const [_, v, date] = ver;
-		const id = slug(v);
-		const label = v.toLowerCase() === "unreleased" ? "Unreleased" : `v${v}`;
-		const release = refs.get(v);
-		toc.push(`<a href="#${id}">${esc(label)}</a>`);
-		out.push(
-			`    <section class="cl-version" id="${id}">\n      <h2>${release ? `<a href="${release}">${esc(label)}</a>` : esc(label)}${
-				date
-					? ` <span class="cl-date">${esc(date)}</span>`
-					: v.toLowerCase() === "unreleased"
-						? ' <span class="cl-date">on main, not yet on npm</span>'
-						: ""
-			}</h2>`,
-		);
+		releases.push({ version: ver[1], date: ver[2], body: [] });
 		continue;
 	}
 	const sec = line.match(/^### (.+)/);
 	if (sec) {
 		flushList();
 		flushPara();
-		out.push(`      <h3>${esc(sec[1])}</h3>`);
+		releases.at(-1).body.push(`      <h3>${esc(sec[1])}</h3>`);
 		continue;
 	}
 	const item = line.match(/^- (.*)/);
@@ -119,7 +102,54 @@ for (const raw of md.split("\n")) {
 }
 flushList();
 flushPara();
-if (open) out.push("    </section>");
+
+const isUnreleased = (release) => release.version.toLowerCase() === "unreleased";
+
+function releaseHtml(release) {
+	const { version, date, body } = release;
+	const label = isUnreleased(release) ? "Unreleased" : `v${esc(version)}`;
+	const url = refs.get(version);
+	const note = isUnreleased(release) ? "on main, not yet on npm" : date;
+	return [
+		`    <section class="cl-version" id="${slug(version)}">`,
+		`      <h2>${url ? `<a href="${url}">${label}</a>` : label}${note ? ` <span class="cl-date">${esc(note)}</span>` : ""}</h2>`,
+		...body,
+		"    </section>",
+	].join("\n");
+}
+
+// Releases by month, newest first. The first versions have no date and stay
+// with the oldest month.
+const months = [];
+for (const release of releases.filter((r) => !isUnreleased(r))) {
+	const month = release.date?.match(/^\d{4}-\d{2}/)?.[0] ?? months.at(-1)?.month;
+	if (months.at(-1)?.month !== month) months.push({ month, releases: [] });
+	months.at(-1).releases.push(release);
+}
+
+function foldedMonthHtml({ month, releases: inMonth }) {
+	const name = new Date(`${month}-01T00:00:00Z`).toLocaleDateString("en", {
+		month: "long",
+		year: "numeric",
+		timeZone: "UTC",
+	});
+	const newest = `v${inMonth[0].version}`;
+	const oldest = `v${inMonth.at(-1).version}`;
+	const summary =
+		inMonth.length === 1 ? newest : `${inMonth.length} releases, ${oldest} to ${newest}`;
+	return `    <details class="cl-month">
+      <summary><span class="cl-month-name">${name}</span> <span class="cl-date">${esc(summary)}</span></summary>
+${inMonth.map(releaseHtml).join("\n")}
+    </details>`;
+}
+
+// Right after a release Unreleased is empty, so it shows only with entries.
+const unreleased = releases.filter((r) => isUnreleased(r) && r.body.length);
+const [newestMonth, ...olderMonths] = months;
+const content = [
+	...[...unreleased, ...newestMonth.releases].map(releaseHtml),
+	...olderMonths.map(foldedMonthHtml),
+].join("\n");
 
 const html = `<!DOCTYPE html>
 <html lang="en">
@@ -153,19 +183,31 @@ const html = `<!DOCTYPE html>
     <h1>What changed, <span class="grad">release by release</span></h1>
     ${intro.map((p) => p.replace("<p>", '<p class="lead">')).join("\n    ")}
     <p>Each fix links to its issue; the issue links to the pull request that closed it. Source: <a href="${REPO}/blob/main/CHANGELOG.md" style="color:var(--accent)">CHANGELOG.md</a>.</p>
-    <nav class="cl-toc" aria-label="Versions">${toc.join("")}</nav>
 
-${out.join("\n")}
+${content}
   </article>
 
   ${footer}
   <script src="analytics.js" defer></script>
   <script src="nav.js" defer></script>
+  <script>
+    // Not every browser opens a closed <details> for a link to a version inside it.
+    function openLinkedMonth() {
+      const version = document.getElementById(location.hash.slice(1));
+      const month = version?.closest(".cl-month");
+      if (!month || month.open) return;
+      month.open = true;
+      // Scroll once the web fonts are in, since they change the height of the text above.
+      document.fonts.ready.then(() => version.scrollIntoView());
+    }
+    addEventListener("hashchange", openLinkedMonth);
+    openLinkedMonth();
+  </script>
 </body>
 </html>
 `;
 writeFileSync(path.join(root, "site", "changelog.html"), html);
-console.log(`site/changelog.html: ${toc.length} versions`);
+console.log(`site/changelog.html: ${releases.length} versions`);
 
 // Keep the home page's structured-data version in step with package.json.
 const { version } = JSON.parse(readFileSync(path.join(root, "package.json"), "utf-8"));
