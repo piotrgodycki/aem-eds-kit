@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.145] - 2026-12-25
+
 ### Added
 - `eds content get | propose | put` work for pages in AEM too: the texts an author edits in the Universal Editor, changed from a request in words and written after your yes. Each call to AEM goes through your own Claude Code or Codex, signed in to Adobe's AEM MCP server with your Adobe ID, so your rights in AEM apply. `eds` prepares each call: Claude Code can make no other, and with Codex `eds` checks the call it made and says so if it differs. Nothing is written when the text changed after the proposal. Name the author with `--author <host>` and the agent's connection with `--connection <name>` (EDS-312)
 - `eds content publish <path>`: publish a page from AEM (EDS-312)
@@ -611,6 +613,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/aem-eds-kit/commits/main
+[0.4.145]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.145
 [0.4.140]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.140
 [0.4.139]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.139
 [0.4.138]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.138
