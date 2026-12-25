@@ -133,6 +133,7 @@
       <a href="#ask">ask</a>
       <a href="#change">change</a>
       <a href="#issue-write">issue write</a>
+      <a href="#issue-tests">issue tests</a>
       <a href="#content">content</a>
       <a href="#create">block create</a>
       <a href="#list">block list</a>
@@ -535,6 +536,18 @@
           <tr><td>--kind &lt;kind&gt;</td><td><code>feature</code>, <code>bug</code> or <code>task</code></td></tr>
           <tr><td>--title / --notes</td><td>The person's own title and notes</td></tr>
           <tr><td>--input &lt;file&gt;</td><td>The same as JSON, with the block it is about: <code>{kind, title, notes, block: {name, pages}}</code>, <code>attachments</code> (paths in the project), and <code>current: {title, body}</code> with <code>change</code> to change a written issue</td></tr>
+          <tr><td>--agent / --model</td><td>The agent and its model (default from <code>.edsrc.json</code>)</td></tr>
+        </table>
+      </section>
+
+      <section class="cmd" id="issue-tests">
+        <h2>eds issue tests</h2>
+        <p><strong>What to test once a bug in a block is fixed.</strong> Your agent reads the block's code, or its draft when it has one, and suggests 2 to 4 scenarios and 2 to 4 edge cases for the problem you describe, in the language you describe it in. One read-only turn, the same as <a href="#ask">eds ask</a>: nothing is changed or opened. aem-eds-studio shows the list when QA reports a bug, and only the ones they pick go into it. With <code>--json</code> the list is a <code>test-cases</code> event.</p>
+        <pre><span class="c">$</span> eds issue tests --block teaser --problem "The title is cut off after the second line" --device "iPhone 12 Pro"</pre>
+        <table class="flags">
+          <tr><td>--block &lt;name&gt;</td><td>The block. Its draft is read when it has one, else <code>blocks/&lt;name&gt;/</code></td></tr>
+          <tr><td>--problem &lt;text&gt;</td><td>What's wrong, in your words</td></tr>
+          <tr><td>--element / --device</td><td>The element's CSS selector and the device it shows on</td></tr>
           <tr><td>--agent / --model</td><td>The agent and its model (default from <code>.edsrc.json</code>)</td></tr>
         </table>
       </section>

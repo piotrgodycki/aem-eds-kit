@@ -6,6 +6,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- `eds issue tests --block <name> --problem "..."`: what to test once a bug in a block is fixed. Your agent reads the block, or its draft, in one read-only turn and suggests scenarios and edge cases. aem-eds-studio shows them in a QA report to pick from (EDS-322)
+
 ## [0.4.149] - 2026-12-25
 
 ### Added
