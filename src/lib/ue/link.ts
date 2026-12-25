@@ -1,9 +1,9 @@
 /**
  * Build the deep link that opens a page in the hosted Universal Editor.
  *
- * The editor edits a delivered page (its `aem.page` preview URL, which carries
- * the content-source connection), so the link points the editor canvas at that
- * URL. No network, no local service - just string building.
+ * The editor edits the page on the AEM author: only there do its elements carry
+ * the attributes the editor needs, the delivered `aem.page` one has none. The
+ * page's path in AEM comes from the project's `paths.json`. No network.
  */
 
 interface Remote {
@@ -23,18 +23,50 @@ export function previewHost(owner: string, repo: string, ref = "main"): string {
 }
 
 interface EditorLinkOptions {
-	/** Delivery host or full URL of the page (e.g. `main--repo--owner.aem.page`). */
-	host: string;
-	/** Page path (defaults to the site root). */
-	path?: string;
+	/** The AEM author's host, e.g. `author-p1-e2.adobeaemcloud.com`. */
+	author: string;
+	/** The page's path in AEM, e.g. `/content/site/products`. */
+	contentPath: string;
 	/** IMS org slug - prefixes the link so the editor skips the org picker. */
 	org?: string;
 }
 
-/** The Universal Editor canvas deep link for a delivered page. */
-export function editorLink({ host, path = "/", org }: EditorLinkOptions): string {
-	const cleanHost = host.replace(/^https?:\/\//, "").replace(/\/+$/, "");
-	const p = path.startsWith("/") ? path : `/${path}`;
+/** The Universal Editor canvas deep link for a page on the AEM author. */
+export function editorLink({ author, contentPath, org }: EditorLinkOptions): string {
 	const orgSeg = org ? `@${org}/` : "";
-	return `https://experience.adobe.com/#/${orgSeg}aem/editor/canvas/${cleanHost}${p}`;
+	return `https://experience.adobe.com/#/${orgSeg}aem/editor/canvas/${author}${contentPath}.html`;
+}
+
+/** The AEM author's host in an address or a bare host. Null when it isn't one. */
+export function authorHost(address: string): string | null {
+	const m = address
+		.trim()
+		.match(/^(?:https:\/\/)?(author-[a-z0-9-]+\.adobeaemcloud\.com)(?:\/|$)/i);
+	return m ? m[1].toLowerCase() : null;
+}
+
+/**
+ * A site page's path in AEM, from the `paths.json` mappings (`/content/site/:/`).
+ * The longest site path wins. When two AEM folders map to the same one, the
+ * deeper wins: `/content/site/en/` over `/content/site/`, as that's where a
+ * site with languages keeps its pages.
+ */
+export function contentPathOf(mappings: string[], page: string): string | null {
+	const sitePath = `/${page.trim().replace(/^\/+/, "")}`.replace(/\.html$/i, "");
+	const matches = mappings
+		.map((mapping) => {
+			const [content, site = ""] = mapping.split(":");
+			return { content, site };
+		})
+		.filter(({ content, site }) =>
+			site.endsWith("/")
+				? content.endsWith("/") && sitePath.startsWith(site)
+				: site !== "" && sitePath === site,
+		)
+		.sort((a, b) => b.site.length - a.site.length || b.content.length - a.content.length);
+	const best = matches[0];
+	if (!best) return null;
+	if (!best.site.endsWith("/")) return best.content;
+	const rest = sitePath.slice(best.site.length);
+	return `${best.content}${rest === "" || rest.endsWith("/") ? `${rest}index` : rest}`;
 }

@@ -178,6 +178,14 @@ type EdsEvent =
 			}>;
 	  }
 	| {
+			/** The Universal Editor's address for a page (eds ue open). */
+			type: "ue-link";
+			path: string;
+			/** The page's path in AEM, e.g. /content/site/products. */
+			contentPath: string;
+			url: string;
+	  }
+	| {
 			/** A page's document from DA (eds content get). */
 			type: "content";
 			path: string;

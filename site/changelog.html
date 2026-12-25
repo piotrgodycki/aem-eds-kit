@@ -58,6 +58,10 @@
 
     <section class="cl-version" id="unreleased">
       <h2><a href="https://github.com/piotrgodycki/aem-eds-kit/commits/main">Unreleased</a> <span class="cl-date">on main, not yet on npm</span></h2>
+      <h3>Fixed</h3>
+      <ul>
+        <li><code>eds ue open</code> opens the page on your AEM author, where the Universal Editor can edit it, instead of the site's <code>aem.page</code> address, where it can't. The page's path in AEM comes from <code>paths.json</code>. Name the author with <code>--author &lt;host&gt;</code>, or leave it out when <code>fstab.yaml</code> has the AEM mountpoint. <code>--ref</code> and <code>--url</code> are gone, as they only chose an <code>aem.page</code> address. With <code>--json</code> the link is a <code>ue-link</code> event (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/310">EDS-310</a>)</li>
+      </ul>
     </section>
     <section class="cl-version" id="v0-4-140">
       <h2><a href="https://www.npmjs.com/package/aem-eds-kit/v/0.4.140">v0.4.140</a> <span class="cl-date">2026-12-25</span></h2>

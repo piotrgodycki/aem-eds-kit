@@ -338,14 +338,15 @@ ue.command("check")
 		await ueCheck();
 	});
 ue.command("open [path]")
-	.description("Open a page in the hosted Universal Editor (preview host from git)")
+	.description("Open a page in the hosted Universal Editor (its AEM path from paths.json)")
+	.option("--author <host>", "Your AEM author (default: the AEM mountpoint in fstab.yaml)")
 	.option("--org <slug>", "IMS org slug (skips the org picker)")
-	.option("--ref <branch>", "Branch/ref for the preview host (default: main)")
-	.option("--url <host>", "Override the delivery host (e.g. main--repo--owner.aem.page)")
 	.option("--no-open", "Print the link without opening the browser")
 	.action(async (pagePath: string | undefined, options) => {
-		const { ueOpen } = await import("../commands/ue.js");
-		await ueOpen(pagePath, options);
+		await withEvents("ue open", async () => {
+			const { ueOpen } = await import("../commands/ue.js");
+			await ueOpen(pagePath, options);
+		});
 	});
 
 // eds block create <name>

@@ -2,19 +2,18 @@ import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import chalk from "chalk";
-import { originUrl } from "../lib/git.js";
+import { events } from "../lib/events.js";
 import { logger } from "../lib/logger.js";
 import { openUrl } from "../lib/open-url.js";
 import { findProjectRoot } from "../lib/project.js";
+import { detectAuthoring } from "../lib/template/authoring.js";
 import { assessReadiness, hasAemConnection, modelIds, UE_CONFIG_FILES } from "../lib/ue/check.js";
-import { editorLink, parseRemote, previewHost } from "../lib/ue/link.js";
+import { authorHost, contentPathOf, editorLink } from "../lib/ue/link.js";
 import * as ui from "../lib/ui.js";
 
 interface UeOpenOptions {
-	path?: string;
+	author?: string;
 	org?: string;
-	ref?: string;
-	url?: string;
 	open?: boolean;
 }
 
@@ -111,34 +110,33 @@ export async function ueCheck(): Promise<void> {
 }
 
 /** `eds ue open [path]` - build and open the Universal Editor deep link. */
-export async function ueOpen(
-	pagePath: string | undefined,
-	options: UeOpenOptions = {},
-): Promise<void> {
+export async function ueOpen(page = "/", options: UeOpenOptions = {}): Promise<void> {
 	const root = findProjectRoot() ?? process.cwd();
-	const pPath = pagePath ?? options.path ?? "/";
-
-	let host = options.url;
-	if (!host) {
-		const remote = await originUrl(root);
-		const parsed = remote ? parseRemote(remote) : null;
-		if (!parsed) {
-			logger.error("Couldn't determine the preview host from git.");
-			logger.info(
-				chalk.dim(
-					"  Pass it explicitly: `eds ue open <path> --url main--<repo>--<owner>.aem.page`",
-				),
-			);
-			process.exitCode = 1;
-			return;
-		}
-		host = previewHost(parsed.owner, parsed.repo, options.ref ?? "main");
+	const address = options.author ?? (await detectAuthoring(root)).mountpoint ?? "";
+	const author = authorHost(address);
+	if (!author) {
+		logger.error(
+			options.author
+				? `"${options.author}" isn't an AEM author, e.g. author-p1-e2.adobeaemcloud.com.`
+				: "Name your AEM author: eds ue open <path> --author author-p1-e2.adobeaemcloud.com",
+		);
+		process.exitCode = 1;
+		return;
 	}
 
-	const link = editorLink({ host, path: pPath, org: options.org });
+	const paths = (await readJson(path.join(root, "paths.json"))) as { mappings?: string[] } | null;
+	const contentPath = contentPathOf(paths?.mappings ?? [], page);
+	if (!contentPath) {
+		logger.error(`paths.json has no mapping for ${page}, so its path in AEM isn't known.`);
+		process.exitCode = 1;
+		return;
+	}
+
+	const link = editorLink({ author, contentPath, org: options.org });
+	events.emit({ type: "ue-link", path: page, contentPath, url: link });
 
 	logger.info(ui.heading("Universal Editor"));
-	logger.info(ui.accentLine("page", `${host}${pPath.startsWith("/") ? "" : "/"}${pPath}`));
+	logger.info(ui.accentLine("page", `${author}${contentPath}.html`));
 	logger.info(ui.accentLine("open", link));
 
 	if (options.open !== false) await openUrl(link);
