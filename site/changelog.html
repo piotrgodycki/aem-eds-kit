@@ -57,9 +57,20 @@
 
     <section class="cl-version" id="unreleased">
       <h2><a href="https://github.com/piotrgodycki/aem-eds-kit/commits/main">Unreleased</a> <span class="cl-date">on main, not yet on npm</span></h2>
+      <h3>Added</h3>
+      <ul>
+        <li><code>eds content get | propose | put</code> work for pages in AEM too: the texts an author edits in the Universal Editor, changed from a request in words and written after your yes. Each call to AEM goes through your own Claude Code or Codex, signed in to Adobe's AEM MCP server with your Adobe ID, so your rights in AEM apply. <code>eds</code> prepares each call: Claude Code can make no other, and with Codex <code>eds</code> checks the call it made and says so if it differs. Nothing is written when the text changed after the proposal. Name the author with <code>--author &lt;host&gt;</code> and the agent's connection with <code>--connection &lt;name&gt;</code> (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/312">EDS-312</a>)</li>
+        <li><code>eds content publish &lt;path&gt;</code>: publish a page from AEM (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/312">EDS-312</a>)</li>
+        <li><code>eds ask</code> may propose a content change in a Universal Editor project when the caller passes <code>"actions": ["content"]</code> in <code>--input</code> (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/312">EDS-312</a>)</li>
+      </ul>
       <h3>Changed</h3>
       <ul>
         <li>The site's changelog page drops the list of every version at the top. The newest month's releases are shown in full, older ones fold by month, and Unreleased shows only when it has entries (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/314">EDS-314</a>)</li>
+      </ul>
+      <h3>Fixed</h3>
+      <ul>
+        <li><code>eds content put</code> says the page is saved when only its preview couldn't reach the AEM Admin API, instead of failing with "fetch failed" (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/312">EDS-312</a>)</li>
+        <li><code>eds ue open</code> opens the page on your AEM author, where the Universal Editor can edit it, instead of the site's <code>aem.page</code> address, where it can't. The page's path in AEM comes from <code>paths.json</code>. Name the author with <code>--author &lt;host&gt;</code>, or leave it out when <code>fstab.yaml</code> has the AEM mountpoint. <code>--ref</code> and <code>--url</code> are gone, as they only chose an <code>aem.page</code> address. With <code>--json</code> the link is a <code>ue-link</code> event (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/310">EDS-310</a>)</li>
       </ul>
     </section>
     <section class="cl-version" id="v0-4-140">

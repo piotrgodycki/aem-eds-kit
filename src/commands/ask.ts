@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { text } from "node:stream/consumers";
+import { canReachAem } from "../lib/aem/call.js";
 import {
 	type AskInput,
 	askAgent,
@@ -76,8 +77,11 @@ export async function ask(
 		: (options.model ?? config.model);
 
 	const changeable = await changeableNames(root);
-	// A DA project's pages can be changed from the chat (eds content propose).
-	const contentPages = (await detectAuthoring(root)).model === "da";
+	// A page's texts can be changed from the chat (eds content propose): in DA with any
+	// agent, in AEM when the caller knows the author and Adobe accepts the agent.
+	const contentPages =
+		(await detectAuthoring(root)).model === "da" ||
+		(!!input.actions?.includes("content") && canReachAem(agent.type));
 	const anyFile =
 		!!input.actions?.includes("change") &&
 		canChangeFiles(agent.type) &&

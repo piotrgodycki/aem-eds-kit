@@ -5,7 +5,13 @@ import {
 	metaContent,
 	modelIds,
 } from "../../src/lib/ue/check.js";
-import { editorLink, parseRemote, previewHost } from "../../src/lib/ue/link.js";
+import {
+	authorHost,
+	contentPathOf,
+	editorLink,
+	parseRemote,
+	previewHost,
+} from "../../src/lib/ue/link.js";
 
 describe("ue link helpers", () => {
 	it("parses owner/repo from SSH and HTTPS remotes", () => {
@@ -29,18 +35,38 @@ describe("ue link helpers", () => {
 		expect(previewHost("acme", "my-site", "dev")).toBe("dev--my-site--acme.aem.page");
 	});
 
-	it("builds the Universal Editor deep link", () => {
-		expect(editorLink({ host: "main--s--acme.aem.page", path: "/products" })).toBe(
-			"https://experience.adobe.com/#/aem/editor/canvas/main--s--acme.aem.page/products",
+	it("builds the Universal Editor deep link to the page on the AEM author", () => {
+		const page = { author: "author-p1-e2.adobeaemcloud.com", contentPath: "/content/s/products" };
+		expect(editorLink(page)).toBe(
+			"https://experience.adobe.com/#/aem/editor/canvas/author-p1-e2.adobeaemcloud.com/content/s/products.html",
+		);
+		expect(editorLink({ ...page, org: "acme-org" })).toBe(
+			"https://experience.adobe.com/#/@acme-org/aem/editor/canvas/author-p1-e2.adobeaemcloud.com/content/s/products.html",
 		);
 	});
 
-	it("prefixes the org and normalises host/path", () => {
-		expect(
-			editorLink({ host: "https://main--s--acme.aem.page/", path: "nested", org: "acme-org" }),
-		).toBe(
-			"https://experience.adobe.com/#/@acme-org/aem/editor/canvas/main--s--acme.aem.page/nested",
-		);
+	it("reads the AEM author from a host, an address or a mountpoint", () => {
+		const host = "author-p1-e2.adobeaemcloud.com";
+		expect(authorHost(host)).toBe(host);
+		expect(authorHost(`https://${host}/bin/franklin.delivery/acme/site/main`)).toBe(host);
+		expect(authorHost("main--site--acme.aem.page")).toBeNull();
+		expect(authorHost(`${host}.example.com`)).toBeNull();
+	});
+
+	it("finds a page's path in AEM from the paths.json mappings", () => {
+		const mappings = [
+			"/content/s/:/",
+			"/content/s/en/:/",
+			"/content/s/es:/es",
+			"/content/s/es/:/es/",
+			"/content/s/configuration:/.helix/config.json",
+		];
+		expect(contentPathOf(["/content/s/:/"], "/products")).toBe("/content/s/products");
+		expect(contentPathOf(mappings, "/")).toBe("/content/s/en/index");
+		expect(contentPathOf(mappings, "blog/post.html")).toBe("/content/s/en/blog/post");
+		expect(contentPathOf(mappings, "/es")).toBe("/content/s/es");
+		expect(contentPathOf(mappings, "/es/productos")).toBe("/content/s/es/productos");
+		expect(contentPathOf([], "/products")).toBeNull();
 	});
 });
 

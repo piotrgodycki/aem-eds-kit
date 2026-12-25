@@ -112,11 +112,10 @@
     </ul>
     <pre><span class="c">$</span> eds ue check</pre>
     <h3>eds ue open [path]</h3>
-    <p>Builds and opens the deep link into the hosted Universal Editor, pointing the editor canvas at your preview host (derived from the git remote):</p>
-    <pre><span class="c">$</span> eds ue open /products
-<span class="c">$</span> eds ue open / --org my-org --ref dev
-<span class="c">$</span> eds ue open /blog --url main--site--owner.aem.page --no-open</pre>
-    <p>The link format is <code>https://experience.adobe.com/#/[@&lt;org&gt;/]aem/editor/canvas/&lt;host&gt;/&lt;path&gt;</code>, where <code>&lt;host&gt;</code> defaults to <code>main--&lt;repo&gt;--&lt;owner&gt;.aem.page</code>.</p>
+    <p>Builds and opens the deep link into the hosted Universal Editor for the page on your AEM author. Its path in AEM comes from the mappings in <code>paths.json</code>:</p>
+    <pre><span class="c">$</span> eds ue open /products --author author-p1-e2.adobeaemcloud.com
+<span class="c">$</span> eds ue open / --org my-org --no-open</pre>
+    <p>The link format is <code>https://experience.adobe.com/#/[@&lt;org&gt;/]aem/editor/canvas/&lt;author&gt;/content/&lt;site&gt;/&lt;path&gt;.html</code>. Leave <code>--author</code> out when <code>fstab.yaml</code> has the AEM mountpoint.</p>
 
     <h2>The typical loop (Universal Editor, cloud author)</h2>
     <ol class="steps">
@@ -183,7 +182,7 @@
           { "@type": "HowToStep", "name": "Initialise", "text": "Run eds new my-site --ue --install to clone the crosswalk boilerplate, then eds init --yes to write .env, xwalk.json and the Universal Editor config." },
           { "@type": "HowToStep", "name": "Start the proxy", "text": "Run aem up to serve your local code on the AEM_PORT from .env (default 3007)." },
           { "@type": "HowToStep", "name": "Check readiness", "text": "Run eds ue check to confirm which blocks have a model and are editable in the Universal Editor." },
-          { "@type": "HowToStep", "name": "Open the editor", "text": "Run eds ue open <path> to open the hosted Universal Editor on your preview host; content saves to the cloud author." }
+          { "@type": "HowToStep", "name": "Open the editor", "text": "Run eds ue open <path> to open the page on your AEM author in the hosted Universal Editor; content saves there." }
         ]
       },
       {

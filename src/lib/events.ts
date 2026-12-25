@@ -9,6 +9,7 @@
 
 import { stripVTControlCharacters } from "node:util";
 import type { DoctorCheckResult } from "../types/index.js";
+import type { PageText } from "./aem/page-texts.js";
 import type { AskAction } from "./agents/ask.js";
 import type { ChangedFile } from "./change.js";
 
@@ -178,23 +179,37 @@ type EdsEvent =
 			}>;
 	  }
 	| {
+			/** The Universal Editor's address for a page (eds ue open). */
+			type: "ue-link";
+			path: string;
+			/** The page's path in AEM, e.g. /content/site/products. */
+			contentPath: string;
+			url: string;
+	  }
+	| {
 			/** A page's document from DA (eds content get). */
 			type: "content";
 			path: string;
 			html: string;
 	  }
 	| {
+			/** A page's texts from AEM (eds content get). */
+			type: "content-texts";
+			path: string;
+			texts: PageText[];
+	  }
+	| {
 			/** A change to a page the agent made, kept for a person to accept (eds content propose). */
 			type: "content-proposal";
 			path: string;
-			/** The changed document, in the project. */
+			/** The changed document (DA) or texts (AEM), in the project. */
 			file: string;
 			/** What the agent says it changed. */
 			note: string;
 			sections: Array<{ section: number; before: string; after: string }>;
 	  }
 	| {
-			/** An accepted change written to DA, and the page's preview when it ran (eds content put). */
+			/** An accepted change written to DA or AEM, and the page's preview when it ran (eds content put). */
 			type: "content-saved";
 			path: string;
 			preview: string | null;
@@ -222,7 +237,7 @@ type EdsEvent =
 			markdown: string;
 	  }
 	| {
-			/** One page previewed or published through the AEM Admin API (eds preview, eds publish). */
+			/** One page previewed or published through the AEM Admin API (eds preview, eds publish) or from AEM (eds content publish). */
 			type: "admin";
 			action: "preview" | "live";
 			path: string;

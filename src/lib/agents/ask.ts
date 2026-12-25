@@ -29,7 +29,7 @@ export interface AskInput {
 export type AskAction =
 	| { type: "block"; design: string; name: string }
 	| { type: "refine"; name: string; feedback: string }
-	/** A change to a page's content in DA, for eds content propose. */
+	/** A change to a page's content in DA or AEM, for eds content propose. */
 	| { type: "content"; path: string; change: string }
 	/** A change to any project files, for eds change propose. */
 	| { type: "change"; change: string };
@@ -43,7 +43,7 @@ const ACTION_FENCE = /```eds-action\s*\n([\s\S]*?)\n```\s*$/;
 export function buildAskPrompt(
 	input: AskInput,
 	changeable: string[] = [],
-	/** The project's pages are in DA, so a change to a page's content can be proposed. */
+	/** The project's pages are in DA, or in AEM the caller can reach, so a change to a page's content can be proposed. */
 	contentPages = false,
 	/** The caller and the agent can change any project file (eds change propose). */
 	anyFile = false,

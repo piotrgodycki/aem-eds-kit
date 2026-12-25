@@ -338,14 +338,15 @@ ue.command("check")
 		await ueCheck();
 	});
 ue.command("open [path]")
-	.description("Open a page in the hosted Universal Editor (preview host from git)")
+	.description("Open a page in the hosted Universal Editor (its AEM path from paths.json)")
+	.option("--author <host>", "Your AEM author (default: the AEM mountpoint in fstab.yaml)")
 	.option("--org <slug>", "IMS org slug (skips the org picker)")
-	.option("--ref <branch>", "Branch/ref for the preview host (default: main)")
-	.option("--url <host>", "Override the delivery host (e.g. main--repo--owner.aem.page)")
 	.option("--no-open", "Print the link without opening the browser")
 	.action(async (pagePath: string | undefined, options) => {
-		const { ueOpen } = await import("../commands/ue.js");
-		await ueOpen(pagePath, options);
+		await withEvents("ue open", async () => {
+			const { ueOpen } = await import("../commands/ue.js");
+			await ueOpen(pagePath, options);
+		});
 	});
 
 // eds block create <name>
@@ -936,28 +937,38 @@ cdn
 // eds content get | propose | put
 const content = program
 	.command("content")
-	.description("A DA page's content: read it, have the agent change it, write it after a yes");
-const daFlags = (c: ReturnType<typeof content.command>) =>
+	.description(
+		"A page's content, in DA or AEM: read it, have the agent change it, write it after a yes",
+	);
+const contentFlags = (c: ReturnType<typeof content.command>) =>
 	c
 		.option("--org <org>", "DA org (else from .edsrc.json or fstab.yaml)")
-		.option("--site <site>", "DA site (else from .edsrc.json or fstab.yaml)");
-daFlags(
-	content.command("get <path>").description("A page's document from DA (DA_TOKEN for access)"),
+		.option("--site <site>", "DA site (else from .edsrc.json or fstab.yaml)")
+		.option("--author <host>", "AEM pages: your AEM author (else the mountpoint in fstab.yaml)")
+		.option(
+			"--connection <name>",
+			"AEM pages: your agent's connection to Adobe's AEM MCP server",
+			"aem",
+		)
+		.option("--agent <agent>", "claude, codex, cursor, ollama or omlx (default: .edsrc.json)");
+contentFlags(
+	content
+		.command("get <path>")
+		.description("A page's document from DA (DA_TOKEN for access), or its texts from AEM"),
 ).action(async (p: string, options) => {
 	await withEvents("content get", async () => {
 		const { contentGet } = await import("../commands/content.js");
 		await contentGet(p, options);
 	});
 });
-daFlags(
+contentFlags(
 	content
 		.command("propose <path>")
 		.description(
-			"Your agent changes a page as asked, read-only: the changed document is kept in tmp/eds-cli/content/ and the sections that differ are shown",
+			"Your agent changes a page as asked, read-only: the change is kept in tmp/eds-cli/content/ and the sections that differ are shown",
 		),
 )
 	.requiredOption("--change <text>", "What to change, in your words")
-	.option("--agent <agent>", "claude, codex, cursor, ollama or omlx (default: .edsrc.json)")
 	.option("--model <model>", "The agent's model")
 	.action(async (p: string, options) => {
 		await withEvents("content propose", async () => {
@@ -965,18 +976,28 @@ daFlags(
 			await contentPropose(p, options);
 		});
 	});
-daFlags(
+contentFlags(
 	content
 		.command("put <path>")
-		.description("Write an accepted document to DA and preview the page (DA_TOKEN for access)"),
+		.description(
+			"Write an accepted change to DA (DA_TOKEN for access) or AEM, and preview the page",
+		),
 )
-	.requiredOption("--file <file>", "The changed document in the project, from propose")
+	.requiredOption("--file <file>", "The change kept in the project, from propose")
 	.action(async (p: string, options) => {
 		await withEvents("content put", async () => {
 			const { contentPut } = await import("../commands/content.js");
 			await contentPut(p, options);
 		});
 	});
+contentFlags(
+	content.command("publish <path>").description("Publish a page from AEM (a DA page: eds publish)"),
+).action(async (p: string, options) => {
+	await withEvents("content publish", async () => {
+		const { contentPublish } = await import("../commands/content.js");
+		await contentPublish(p, options);
+	});
+});
 
 // eds issue write
 program
