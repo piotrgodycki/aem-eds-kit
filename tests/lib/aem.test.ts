@@ -74,11 +74,13 @@ describe("a page's texts in AEM", () => {
 	it("writes the accepted text, and nothing when it changed meanwhile", async () => {
 		const code = writeTextsScript({
 			contentPath: "/content/s/index",
-			changes: [{ pointer: POINTER, before: "Spring sale", after: 'Winter "sale"' }],
+			changes: [{ pointer: POINTER, before: "Spring sale", after: '<b>Winter</b> "sale"\u2028' }],
 		});
 		const aem = fakeAem();
 		expect(await run(code, aem)).toEqual({ status: 200 });
-		expect(aem.patches).toEqual([[{ op: "replace", path: POINTER, value: 'Winter "sale"' }]]);
+		expect(aem.patches).toEqual([
+			[{ op: "replace", path: POINTER, value: '<b>Winter</b> "sale"\u2028' }],
+		]);
 		const changed = fakeAem("Summer sale");
 		expect(await run(code, changed)).toEqual({ status: 409 });
 		expect(changed.patches).toEqual([]);

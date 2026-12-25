@@ -37,10 +37,15 @@ const content = PAGES + "/" + id + "/content";
 const page = await aem.get(content);
 if (page.status !== 200) return { status: page.status };`;
 
-const script = (values: Record<string, unknown>, body: string) =>
-	[...Object.entries(values).map(([k, v]) => `const ${k} = ${JSON.stringify(v)};`), body].join(
-		"\n",
+/** A value as JavaScript source. The characters JSON allows but code may not are escaped. */
+const literal = (value: unknown) =>
+	JSON.stringify(value).replace(
+		/[<>\u2028\u2029]/g,
+		(c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`,
 	);
+
+const script = (values: Record<string, unknown>, body: string) =>
+	[...Object.entries(values).map(([k, v]) => `const ${k} = ${literal(v)};`), body].join("\n");
 
 /** Reads every text an author can edit; settings, links and AEM's own properties are left out. */
 export function readTextsScript(contentPath: string): string {
