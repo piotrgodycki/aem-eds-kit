@@ -6,6 +6,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+- The site's changelog page drops the list of every version at the top. The newest month's releases are shown in full, older ones fold by month, and Unreleased shows only when it has entries (EDS-314)
+
 ## [0.4.140] - 2026-12-25
 
 ### Added
