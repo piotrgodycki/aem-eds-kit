@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.150] - 2026-12-25
+
 ### Added
 - `eds issue tests --block <name> --problem "..."`: what to test once a bug in a block is fixed. Your agent reads the block, or its draft, in one read-only turn and suggests scenarios and edge cases. aem-eds-studio shows them in a QA report to pick from (EDS-322)
 
@@ -644,6 +646,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/aem-eds-kit/commits/main
+[0.4.150]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.150
 [0.4.149]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.149
 [0.4.148]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.148
 [0.4.146]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.146
