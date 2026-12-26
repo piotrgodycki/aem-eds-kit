@@ -59,6 +59,7 @@
       <h2><a href="https://www.npmjs.com/package/aem-eds-kit/v/0.4.152">v0.4.152</a> <span class="cl-date">2026-12-26</span></h2>
       <h3>Added</h3>
       <ul>
+        <li><code>eds inspect</code> lists each block's variants, the styles an author can pick: the options of its <code>classes</code> field, else the styles in its CSS. With <code>--json</code> they are <code>variants</code> on each block of the inventory, the same list <code>eds block preview</code> shows (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/328">EDS-328</a>)</li>
         <li><code>eds audit live [paths...]</code>: check the live pages after a merge or a publish. It opens them as a phone on a slow connection and names pages that don't open, blocks that don't load, missing files and script errors, with the time until the largest element shows. <code>--blocks</code> adds a page for each block you changed (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/326">EDS-326</a>)</li>
       </ul>
     </section>

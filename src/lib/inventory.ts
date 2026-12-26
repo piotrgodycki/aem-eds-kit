@@ -10,6 +10,7 @@ import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { parse as parseYaml } from "yaml";
 import { type Phases, readPhases } from "./phases.js";
+import { blockComponents, previewVariants } from "./preview/sample.js";
 
 export interface Found {
 	name: string;
@@ -20,7 +21,15 @@ export interface Found {
 interface Inventory {
 	kind: "universal-editor" | "document";
 	content: { source: string; url?: string } | null;
-	blocks: Array<{ name: string; js: boolean; css: boolean; model: boolean; preview: boolean }>;
+	blocks: Array<{
+		name: string;
+		js: boolean;
+		css: boolean;
+		model: boolean;
+		preview: boolean;
+		/** The styles an author can pick besides the default one, as eds block preview shows them. */
+		variants: string[];
+	}>;
 	components: { definitions: number; models: number; filters: number };
 	thirdParties: Found[];
 	analytics: {
@@ -200,13 +209,20 @@ export async function inspectProject(root: string): Promise<Inventory> {
 	const blocks: Inventory["blocks"] = [];
 	for (const e of await readdir(blocksDir, { withFileTypes: true }).catch(() => [])) {
 		if (!e.isDirectory()) continue;
-		const has = (f: string) => existsSync(path.join(blocksDir, e.name, f));
+		const dir = path.join(blocksDir, e.name);
+		const has = (f: string) => existsSync(path.join(dir, f));
+		const [css, js, components] = await Promise.all([
+			read(path.join("blocks", e.name, `${e.name}.css`)),
+			read(path.join("blocks", e.name, `${e.name}.js`)),
+			blockComponents(root, e.name, dir),
+		]);
 		blocks.push({
 			name: e.name,
 			js: has(`${e.name}.js`),
 			css: has(`${e.name}.css`),
 			model: has(`_${e.name}.json`),
 			preview: has(`_${e.name}.preview.html`),
+			variants: previewVariants(e.name, components, css ?? "", js ?? ""),
 		});
 	}
 	blocks.sort((a, b) => a.name.localeCompare(b.name));
