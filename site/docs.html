@@ -169,6 +169,7 @@
       <a href="#repo-check">repo check</a>
       <a href="#audit-loading">audit loading</a>
       <a href="#audit-security">audit security</a>
+      <a href="#audit-live">audit live</a>
       <span class="toc-group">Admin API</span>
       <a href="#admin">preview / publish</a>
       <span class="toc-group">Reference</span>
@@ -897,6 +898,15 @@
         <p>Scan for vulnerabilities (<code>npm audit</code>) and exploit patterns: <code>eval</code>, dynamic <code>innerHTML</code>, <code>document.write</code>, <code>javascript:</code> URLs, hardcoded secrets / keys, mixed content, <code>target="_blank"</code> tabnabbing, <code>postMessage('*')</code>. Exits non-zero on critical/high - wire it into CI.</p>
         <pre><span class="c">$</span> eds audit security
 <span class="c">$</span> eds audit security --json</pre>
+      </section>
+
+      <section class="cmd" id="audit-live">
+        <h2>eds audit live <span class="accent">[paths...]</span></h2>
+        <p>Check the live site after a merge or a publish. It opens the pages you name and the home page as a phone on a slow 4G connection, three times each, and says when a page doesn't open, a block doesn't load, a CSS or JavaScript file is missing or a script fails. It also gives the time until the largest element shows (LCP), to compare before and after a release. At most eight pages are checked. Exits non-zero when it finds a problem.</p>
+        <p><code>--blocks</code> takes the blocks you changed and adds a page that has each one, found through the site's <code>query-index.json</code>. <code>--domain</code> checks your own domain instead of <code>main--&lt;repo&gt;--&lt;owner&gt;.aem.live</code>. It needs Playwright, with its own Chromium or the Chrome or Edge on your computer. <code>--json</code> emits a <code>live-check</code> event, which aem-eds-studio's Releases screen reads.</p>
+        <pre><span class="c">$</span> eds audit live /pricing
+<span class="c">$</span> eds audit live /pricing --blocks pricing-table header
+<span class="c">$</span> eds audit live --domain www.example.com</pre>
       </section>
 
       <section class="cmd" id="admin">

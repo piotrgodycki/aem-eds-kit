@@ -1133,6 +1133,20 @@ audit
 		await auditSecurity({ json: program.opts().json });
 	});
 
+audit
+	.command("live [paths...]")
+	.description(
+		"Check live pages as a phone on a slow connection: they open, their blocks load, no script errors, and when the largest element shows",
+	)
+	.option("--domain <host>", "The site's domain (default: main--<repo>--<owner>.aem.live)")
+	.option("--blocks <names...>", "Changed blocks: a page that has each one is checked too")
+	.action(async (paths: string[], options) => {
+		await withEvents("audit live", async () => {
+			const { auditLive } = await import("../commands/audit-live.js");
+			await auditLive(paths, options);
+		});
+	});
+
 // eds preview [path...]  (interactive Admin API wizard when no paths)
 program
 	.command("preview [paths...]")
