@@ -14,6 +14,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.4.152] - 2026-12-26
 
 ### Added
+- `eds inspect` lists each block's variants, the styles an author can pick: the options of its `classes` field, else the styles in its CSS. With `--json` they are `variants` on each block of the inventory, the same list `eds block preview` shows (EDS-328)
 - `eds audit live [paths...]`: check the live pages after a merge or a publish. It opens them as a phone on a slow connection and names pages that don't open, blocks that don't load, missing files and script errors, with the time until the largest element shows. `--blocks` adds a page for each block you changed (EDS-326)
 
 ## [0.4.151] - 2026-12-26

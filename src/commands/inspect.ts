@@ -39,6 +39,7 @@ export async function inspect(): Promise<void> {
 			b.css && "css",
 			b.model && "UE model",
 			b.preview && "preview",
+			b.variants.length && `variants: ${b.variants.join(", ")}`,
 		].filter(Boolean);
 		logger.info(ui.accentLine(b.name, chalk.dim(has.join(" · ")), 20));
 	}
