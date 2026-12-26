@@ -57,7 +57,7 @@ function sampleFragment(raw: string): string {
 }
 
 /** The import map in a page's head, which its scripts need to find bare names such as `@dropins/tools/`. */
-export function importMapOf(head: string): string {
+function importMapOf(head: string): string {
 	return (
 		head.match(/<script\b[^>]*\btype\s*=\s*["']?importmap\b[^>]*>[\s\S]*?<\/script>/i)?.[0] ?? ""
 	);
