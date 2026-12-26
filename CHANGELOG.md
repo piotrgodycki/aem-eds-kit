@@ -11,6 +11,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - A block that imports only `@dropins/tools` or helpers from `scripts/commerce.js` is shown in the preview, instead of being reported as needing the store (EDS-330)
 - The height the preview reports to a tool that frames it has the section's margins, and the tool can give the device's height with an `eds-viewport` message, so a block sized in `vh` keeps its height (EDS-330)
 
+## [0.4.154] - 2026-12-26
+
+### Fixed
+- Codex no longer reads `.env` files, keys, `.npmrc` or `.git` in the project and its linked repositories. Its sandbox on macOS and Linux now hides what Claude Code was already kept from (EDS-331)
+
 ## [0.4.152] - 2026-12-26
 
 ### Added
@@ -662,6 +667,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/aem-eds-kit/commits/main
+[0.4.154]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.154
 [0.4.152]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.152
 [0.4.151]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.151
 [0.4.150]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.150
