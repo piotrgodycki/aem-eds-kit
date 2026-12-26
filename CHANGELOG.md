@@ -6,6 +6,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+- Codex no longer reads `.env` files, keys, `.npmrc` or `.git` in the project and its linked repositories. Its sandbox on macOS and Linux now hides what Claude Code was already kept from (EDS-331)
+
 ## [0.4.152] - 2026-12-26
 
 ### Added
