@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.151] - 2026-12-26
+
 ### Added
 - `eds ask --input` takes `linked`, the other repositories a project works with (`[{ "name", "path", "note" }]`). The agent may read them to say which repository a change belongs in, and writes to none of them. Secrets and `.git` stay out of reach there as in the project. A local model gets their names and notes only (EDS-324)
 
@@ -649,6 +651,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/aem-eds-kit/commits/main
+[0.4.151]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.151
 [0.4.150]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.150
 [0.4.149]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.149
 [0.4.148]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.148
