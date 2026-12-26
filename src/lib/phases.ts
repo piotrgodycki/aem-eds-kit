@@ -121,15 +121,20 @@ function lineOf(js: string, pattern: RegExp): number {
 	return m ? js.slice(0, m.index).split("\n").length : 0;
 }
 
+/** A name as a pattern that matches only itself: `$` is allowed in a name. */
+function literal(name: string): string {
+	return name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 /** The line that defines `name` as a function or a variable, or 0 when the file doesn't. */
 function definitionLine(js: string, name: string): number {
-	const n = name.replace(/\$/g, "\\$");
+	const n = literal(name);
 	return lineOf(js, new RegExp(`\\bfunction\\s+${n}\\s*\\(|\\b(?:const|let|var)\\s+${n}\\s*=`));
 }
 
 /** The first line that runs `name`, or 0. */
 function callLine(js: string, name: string): number {
-	const n = name.replace(/\$/g, "\\$");
+	const n = literal(name);
 	return lineOf(js, new RegExp(`(?<![.\\w$])${n}\\s*\\(|\\.then\\(\\s*${n}\\s*\\)`));
 }
 
