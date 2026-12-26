@@ -11,6 +11,7 @@ import {
 	validAction,
 } from "../lib/agents/ask.js";
 import { detectAgent } from "../lib/agents/detect.js";
+import { readLinked } from "../lib/agents/linked.js";
 import { isLocalAgent } from "../lib/agents/local.js";
 import { loadConfig } from "../lib/config.js";
 import { listDrafts } from "../lib/draft.js";
@@ -29,6 +30,8 @@ async function readInput(
 	if (!input) return { message: message ?? "", actions: ["change"] };
 	const raw = input === "-" ? await text(process.stdin) : await readFile(input, "utf-8");
 	const parsed = JSON.parse(raw) as Partial<AskInput>;
+	const { linked, problems } = readLinked(parsed.linked);
+	for (const problem of problems) logger.warn(problem);
 	return {
 		message: String(parsed.message ?? message ?? ""),
 		history: parsed.history?.filter(
@@ -39,6 +42,7 @@ async function readInput(
 		),
 		pending: parsed.pending ? validAction(parsed.pending) : undefined,
 		actions: Array.isArray(parsed.actions) ? parsed.actions.map(String) : [],
+		linked,
 	};
 }
 
@@ -88,12 +92,13 @@ export async function ask(
 		existsSync(path.join(root, ".git"));
 	const reply = await askAgent(
 		agent,
-		buildAskPrompt(input, changeable, contentPages, anyFile),
+		buildAskPrompt(input, changeable, contentPages, anyFile, !isLocalAgent(agent.type)),
 		root,
 		model,
 		{
 			contextTokens: config.local?.contextTokens,
 			apiKey: config.local?.apiKey,
+			linked: input.linked,
 		},
 	);
 	if (reply === null) {

@@ -29,6 +29,22 @@ describe("eds ask: the prompt", () => {
 	});
 });
 
+describe("eds ask: linked repositories", () => {
+	const linked = [{ name: "acme/blocks", path: "/work/blocks", note: "The shared blocks" }];
+
+	it("tells the agent where they are and that actions stay in the project", () => {
+		const prompt = buildAskPrompt({ message: "hi", linked });
+		expect(prompt).toContain("- acme/blocks in /work/blocks: The shared blocks");
+		expect(prompt).toContain("changes only the project in the current folder");
+	});
+
+	it("tells a local model it can't read them", () => {
+		const prompt = buildAskPrompt({ message: "hi", linked }, [], false, false, false);
+		expect(prompt).not.toContain("/work/blocks");
+		expect(prompt).toContain("You can't read their files.");
+	});
+});
+
 describe("eds ask: a proposed action", () => {
 	const fence = (json: string) => `Sure.\n\n\`\`\`eds-action\n${json}\n\`\`\``;
 

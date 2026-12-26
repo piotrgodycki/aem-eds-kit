@@ -6,6 +6,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- `eds ask --input` takes `linked`, the other repositories a project works with (`[{ "name", "path", "note" }]`). The agent may read them to say which repository a change belongs in, and writes to none of them. Secrets and `.git` stay out of reach there as in the project. A local model gets their names and notes only (EDS-324)
+
 ## [0.4.150] - 2026-12-25
 
 ### Added
