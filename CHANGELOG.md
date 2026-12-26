@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.157] - 2026-12-26
+
 ### Added
 - `eds inspect --json` says where each function of a loading phase is: `path`, the file in the project, and `line`, where it is defined. A function the project does not define points at the line that calls it, so a tool can open it (EDS-334)
 
@@ -672,6 +674,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/aem-eds-kit/commits/main
+[0.4.157]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.157
 [0.4.155]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.155
 [0.4.154]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.154
 [0.4.152]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.152
