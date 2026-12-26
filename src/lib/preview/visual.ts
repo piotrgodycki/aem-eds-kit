@@ -86,7 +86,7 @@ export async function screenshotTop(url: string): Promise<Buffer> {
 	}
 }
 
-async function openBrowser() {
+export async function openBrowser() {
 	// biome-ignore lint/suspicious/noExplicitAny: optional dep, no types installed
 	const pw = await loadOptional<{ chromium: any }>("playwright");
 	if (!pw) throw new Error(INSTALL_HINT);

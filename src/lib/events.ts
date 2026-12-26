@@ -12,6 +12,7 @@ import type { DoctorCheckResult } from "../types/index.js";
 import type { PageText } from "./aem/page-texts.js";
 import type { AskAction } from "./agents/ask.js";
 import type { ChangedFile } from "./change.js";
+import type { LivePage } from "./live-check.js";
 
 const EVENTS_VERSION = 1;
 
@@ -202,6 +203,12 @@ type EdsEvent =
 				detail: string;
 				fix?: string;
 			}>;
+	  }
+	| {
+			/** Live pages opened as a phone would (eds audit live). */
+			type: "live-check";
+			origin: string;
+			pages: LivePage[];
 	  }
 	| {
 			/** The Universal Editor's address for a page (eds ue open). */
