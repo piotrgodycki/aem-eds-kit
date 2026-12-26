@@ -16,6 +16,10 @@ interface PhaseCall {
 	name: string;
 	/** Where it comes from: the file that defines it, e.g. aem.js. */
 	file: string;
+	/** The file in the project to open for it, e.g. scripts/aem.js. */
+	path: string;
+	/** The line in `path` that defines it, or that calls it when the project doesn't define it. */
+	line: number;
 	warn?: string;
 }
 
@@ -87,11 +91,10 @@ export function callsIn(code: string): string[] {
 	return out;
 }
 
-/** Which file each imported name comes from, e.g. { loadHeader: "aem.js" }. */
-export function importsOf(js: string): Record<string, string> {
+/** What each imported name is imported from, as written, e.g. { loadHeader: "./aem.js" }. */
+function importSources(js: string): Record<string, string> {
 	const from: Record<string, string> = {};
 	for (const m of js.matchAll(/import\s+([^'"]+?)\s+from\s+['"]([^'"]+)['"]/g)) {
-		const file = path.posix.basename(m[2]);
 		const names = m[1].replace(/[{}]/g, ",").split(",");
 		for (const n of names) {
 			const local = n
@@ -99,10 +102,40 @@ export function importsOf(js: string): Record<string, string> {
 				.split(/\s+as\s+/)
 				.pop()
 				?.trim();
-			if (local && /^[A-Za-z_$][\w$]*$/.test(local)) from[local] = file;
+			if (local && /^[A-Za-z_$][\w$]*$/.test(local)) from[local] = m[2];
 		}
 	}
 	return from;
+}
+
+/** Which file each imported name comes from, e.g. { loadHeader: "aem.js" }. */
+export function importsOf(js: string): Record<string, string> {
+	return Object.fromEntries(
+		Object.entries(importSources(js)).map(([name, source]) => [name, path.posix.basename(source)]),
+	);
+}
+
+/** The line of the first match, counted from 1, or 0 when there is none. */
+function lineOf(js: string, pattern: RegExp): number {
+	const m = pattern.exec(js);
+	return m ? js.slice(0, m.index).split("\n").length : 0;
+}
+
+/** A name as a pattern that matches only itself: `$` is allowed in a name. */
+function literal(name: string): string {
+	return name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** The line that defines `name` as a function or a variable, or 0 when the file doesn't. */
+function definitionLine(js: string, name: string): number {
+	const n = literal(name);
+	return lineOf(js, new RegExp(`\\bfunction\\s+${n}\\s*\\(|\\b(?:const|let|var)\\s+${n}\\s*=`));
+}
+
+/** The first line that runs `name`, or 0. */
+function callLine(js: string, name: string): number {
+	const n = literal(name);
+	return lineOf(js, new RegExp(`(?<![.\\w$])${n}\\s*\\(|\\.then\\(\\s*${n}\\s*\\)`));
 }
 
 /** Top-level code: the file without its function declarations, which only run when called. */
@@ -117,37 +150,67 @@ function topLevel(js: string): string {
 	}
 }
 
-function describe(calls: string[], from: Record<string, string>, own: string, phase: keyof Phases) {
-	return calls.map((name): PhaseCall => {
-		const file = from[name] ?? own;
-		const third = THIRD_PARTY.test(name) || THIRD_PARTY.test(file);
-		const warn =
-			third && phase === "eager"
-				? "A third party here slows LCP: move it to Delayed."
-				: third && phase === "lazy"
-					? "Third parties belong in Delayed, after the page has loaded."
-					: undefined;
-		return { name, file, ...(warn ? { warn } : {}) };
-	});
+/** One file of the project as the phases read it. */
+interface Source {
+	/** Its path in the project, e.g. scripts/scripts.js. */
+	path: string;
+	js: string;
+}
+
+type Read = (rel: string) => Promise<string>;
+
+/**
+ * Where to open `name`: the line that defines it, in the file it is imported from or in
+ * the calling file. What the project doesn't define (a global, a package, a default
+ * import under another name) points at the line that calls it.
+ */
+async function placeOf(name: string, own: Source, read: Read) {
+	const source = importSources(own.js)[name];
+	if (source?.startsWith(".")) {
+		const target = path.posix.join(path.posix.dirname(own.path), source);
+		const line = definitionLine(await read(target), name);
+		if (line) return { path: target, line };
+	}
+	const line = definitionLine(own.js, name) || callLine(own.js, name) || 1;
+	return { path: own.path, line };
+}
+
+function describe(calls: string[], own: Source, phase: keyof Phases, read: Read) {
+	const from = importsOf(own.js);
+	return Promise.all(
+		calls.map(async (name): Promise<PhaseCall> => {
+			const file = from[name] ?? path.posix.basename(own.path);
+			const third = THIRD_PARTY.test(name) || THIRD_PARTY.test(file);
+			const warn =
+				third && phase === "eager"
+					? "A third party here slows LCP: move it to Delayed."
+					: third && phase === "lazy"
+						? "Third parties belong in Delayed, after the page has loaded."
+						: undefined;
+			return { name, file, ...(await placeOf(name, own, read)), ...(warn ? { warn } : {}) };
+		}),
+	);
 }
 
 /** The project's three phases; null when scripts/scripts.js has none of them. */
 export async function readPhases(root: string): Promise<Phases | null> {
-	const read = (rel: string) => readFile(path.join(root, rel), "utf-8").catch(() => "");
-	const scripts = await read("scripts/scripts.js");
-	const eager = functionBody(scripts, "loadEager");
-	const lazy = functionBody(scripts, "loadLazy");
-	const delayedFn = functionBody(scripts, "loadDelayed");
+	const read: Read = (rel) => readFile(path.join(root, rel), "utf-8").catch(() => "");
+	const scripts: Source = { path: "scripts/scripts.js", js: await read("scripts/scripts.js") };
+	const eager = functionBody(scripts.js, "loadEager");
+	const lazy = functionBody(scripts.js, "loadLazy");
+	const delayedFn = functionBody(scripts.js, "loadDelayed");
 	if (eager === null && lazy === null && delayedFn === null) return null;
-	const from = importsOf(scripts);
-	const delayedJs = /delayed\.js/.test(delayedFn ?? "") ? await read("scripts/delayed.js") : "";
+	const delayedJs: Source = {
+		path: "scripts/delayed.js",
+		js: /delayed\.js/.test(delayedFn ?? "") ? await read("scripts/delayed.js") : "",
+	};
 	const delayed = [
-		...describe(callsIn(delayedFn ?? ""), from, "scripts.js", "delayed"),
-		...describe(callsIn(topLevel(delayedJs)), importsOf(delayedJs), "delayed.js", "delayed"),
+		...(await describe(callsIn(delayedFn ?? ""), scripts, "delayed", read)),
+		...(await describe(callsIn(topLevel(delayedJs.js)), delayedJs, "delayed", read)),
 	];
 	return {
-		eager: describe(callsIn(eager ?? ""), from, "scripts.js", "eager"),
-		lazy: describe(callsIn(lazy ?? ""), from, "scripts.js", "lazy"),
+		eager: await describe(callsIn(eager ?? ""), scripts, "eager", read),
+		lazy: await describe(callsIn(lazy ?? ""), scripts, "lazy", read),
 		delayed: delayed.filter((c, i) => delayed.findIndex((d) => d.name === c.name) === i),
 	};
 }

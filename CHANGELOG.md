@@ -6,6 +6,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- `eds inspect --json` says where each function of a loading phase is: `path`, the file in the project, and `line`, where it is defined. A function the project does not define points at the line that calls it, so a tool can open it (EDS-334)
+
 ## [0.4.155] - 2026-12-26
 
 ### Fixed

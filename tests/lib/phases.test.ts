@@ -87,6 +87,28 @@ describe("loading phases", () => {
 		expect(phases?.delayed.every((c) => !c.warn)).toBe(true);
 	});
 
+	it("says where each step is: its definition, or the call when the project doesn't define it", async () => {
+		await writeFile(path.join(root, "scripts", "scripts.js"), SCRIPTS);
+		await writeFile(path.join(root, "scripts", "delayed.js"), DELAYED);
+		await writeFile(
+			path.join(root, "scripts", "aem.js"),
+			"// helpers\nexport async function loadHeader(header) {}\n\nexport const loadCSS = async (href) => {};\n",
+		);
+		const phases = await readPhases(root);
+		const place = (phase: "eager" | "lazy" | "delayed", name: string) => {
+			const step = phases?.[phase].find((c) => c.name === name);
+			return `${step?.path}:${step?.line}`;
+		};
+		// Defined in the calling file.
+		expect(place("eager", "decorateMain")).toBe("scripts/scripts.js:28");
+		// Defined in the file it is imported from.
+		expect(place("lazy", "loadHeader")).toBe("scripts/aem.js:2");
+		// Imported, but its file doesn't define it under that name: the line that calls it.
+		expect(place("lazy", "loadStyles")).toBe("scripts/scripts.js:21");
+		expect(place("lazy", "loadFooter")).toBe("scripts/scripts.js:19");
+		expect(place("delayed", "loadGTM")).toBe("scripts/delayed.js:6");
+	});
+
 	it("is null for a project without the three phases", async () => {
 		await writeFile(path.join(root, "scripts", "scripts.js"), "export default 1;\n");
 		expect(await readPhases(root)).toBeNull();
