@@ -1,5 +1,13 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	realpathSync,
+	rmSync,
+	symlinkSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
@@ -104,6 +112,73 @@ describe("agent sandbox", () => {
 		};
 		expect(run("/bin/cat", path.join(linked, "hero.js"))).toBe("hero");
 		expect(run("/usr/bin/touch", path.join(linked, "new.js"))).toBe("denied");
+	});
+
+	/** A project and a linked repository, each with the same secrets in it. */
+	const withSecrets = (name: string) => {
+		const home = path.join(root, name);
+		const [project, linked] = ["site", "service"].map((repo) => path.join(home, repo));
+		const secrets = [".env", "api/.env.local", "certs/tls.pem", "certs/tls.key", ".npmrc"];
+		for (const repo of [project, linked]) {
+			for (const dir of ["api", "certs", ".git", "config", "node_modules/tls"])
+				mkdirSync(path.join(repo, dir), { recursive: true });
+			for (const file of [...secrets, ".git/config", "config/prod", "node_modules/tls/ca.pem"])
+				writeFileSync(path.join(repo, file), "secret");
+			writeFileSync(path.join(repo, "env.js"), "code");
+			// A link to a file in the project, and one to nowhere.
+			symlinkSync("../config/prod", path.join(repo, "api", ".env"));
+			symlinkSync("gone", path.join(repo, ".env.gone"));
+		}
+		return { home, project, linked, secrets: [...secrets, ".git/config", "config/prod"] };
+	};
+
+	it.skipIf(process.platform === "win32")("names the secrets to hide on macOS and Linux", () => {
+		const { home, project, linked } = withSecrets("home4");
+		const args = (platform: NodeJS.Platform) =>
+			sandboxed("codex", ["exec"], {
+				project,
+				linked: [linked],
+				writable: [project],
+				agentDirs: [],
+				home,
+				platform,
+				exists: () => true,
+			})?.args ?? [];
+		const linux = args("linux").join(" ");
+		const denied = args("darwin")[1].split("\n").at(-1) ?? "";
+		expect(denied).toMatch(/^\(deny file-read-data file-write\* /);
+		for (const repo of [project, linked].map((dir) => realpathSync(dir))) {
+			for (const file of [".env", "api/.env.local", "certs/tls.key", "config/prod"]) {
+				expect(linux).toContain(`--ro-bind /dev/null ${repo}/${file}`);
+				expect(denied).toContain(`(subpath "${repo}/${file}")`);
+			}
+			expect(linux).toContain(`--tmpfs ${repo}/.git`);
+			expect(denied).toContain(`(subpath "${repo}/.git")`);
+		}
+		expect(linux + denied).not.toMatch(/node_modules|\.env\.gone|env\.js/);
+	});
+
+	it.runIf(canSandbox())("keeps .env files, keys and .git from the agent", () => {
+		const { home, project, linked, secrets } = withSecrets("home5");
+		const read = (file: string) => {
+			const run = sandboxed("/bin/cat", [file], {
+				project,
+				linked: [linked],
+				writable: [project],
+				agentDirs: [],
+				home,
+			});
+			if (!run) throw new Error("no sandbox");
+			try {
+				return execFileSync(run.file, run.args, { encoding: "utf-8", stdio: "pipe" });
+			} catch {
+				return "";
+			}
+		};
+		for (const repo of [project, linked]) {
+			for (const file of [...secrets, "api/.env"]) expect(read(path.join(repo, file))).toBe("");
+			expect(read(path.join(repo, "env.js"))).toBe("code");
+		}
 	});
 
 	it.runIf(canSandbox())("lets the agent read the project and nothing else in home", () => {

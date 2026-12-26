@@ -1,4 +1,4 @@
-import { existsSync, realpathSync } from "node:fs";
+import { existsSync, readdirSync, realpathSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 // The sandbox exists only on macOS and Linux, so its paths are always POSIX.
 import { posix as path } from "node:path";
@@ -6,7 +6,8 @@ import { posix as path } from "node:path";
 /**
  * An OS sandbox for agents that have no confinement of their own (Codex): the
  * agent reads the project, its own settings folder and the system, but not the
- * rest of the user's home, and writes only the project folders it is given.
+ * project's secrets or the rest of the user's home, and writes only the project
+ * folders it is given.
  * macOS uses its built-in `sandbox-exec`, Linux bubblewrap (`bwrap`); Windows has
  * no equivalent, so there is no sandbox.
  */
@@ -60,12 +61,13 @@ export function sandboxed(
 	const writable = opts.writable.map(real);
 	const agentDirs = opts.agentDirs.map((d) => path.join(home, d));
 	const readable = toolDirs(home, [opts.binary, process.execPath]);
+	const secrets = findSecrets([project, ...linked]);
 	if (platform === "darwin")
 		return {
 			file: "/usr/bin/sandbox-exec",
 			args: [
 				"-p",
-				macProfile({ home, project, linked, writable, agentDirs, readable }),
+				macProfile({ home, project, linked, writable, agentDirs, readable, secrets }),
 				command,
 				...args,
 			],
@@ -88,6 +90,9 @@ export function sandboxed(
 			project,
 			project,
 			...writable.filter(exists).flatMap((d) => ["--bind", d, d]),
+			// Last, so a writable folder doesn't bring them back.
+			...secrets.files.flatMap((f) => ["--ro-bind", "/dev/null", f]),
+			...secrets.dirs.flatMap((d) => ["--tmpfs", d]),
 			"--chdir",
 			opts.project,
 			"--die-with-parent",
@@ -103,6 +108,50 @@ function real(file: string): string {
 		return realpathSync(file);
 	} catch {
 		return file;
+	}
+}
+
+interface Secrets {
+	files: string[];
+	dirs: string[];
+}
+
+/** The files NEVER_FOR_CLAUDE (invoke.ts) keeps from Claude Code, by name. */
+const SECRET_NAME = /^(\.env.*|.+\.(pem|key)|\.npmrc)$/;
+
+/**
+ * The secrets in these folders: `.env` files, keys and `.git`, whose config can
+ * hold a token. `node_modules` is skipped: its packages are public, and large.
+ */
+function findSecrets(roots: string[]): Secrets {
+	const found = { files: new Set<string>(), dirs: new Set<string>() };
+	const add = (file: string) => {
+		// A link is hidden by what it points to. One that leaves these folders is left
+		// alone: home is hidden already, and a sandbox can't cover a missing file.
+		const target = real(file);
+		if (!roots.some((root) => target.startsWith(`${root}/`))) return;
+		const stat = statSync(target, { throwIfNoEntry: false });
+		if (stat) (stat.isDirectory() ? found.dirs : found.files).add(target);
+	};
+	const walk = (dir: string) => {
+		for (const entry of entriesOf(dir)) {
+			const file = path.join(dir, entry.name);
+			if (SECRET_NAME.test(entry.name)) add(file);
+			else if (!entry.isDirectory() || entry.name === "node_modules") continue;
+			else if (entry.name === ".git") add(file);
+			else walk(file);
+		}
+	};
+	for (const root of roots) walk(root);
+	return { files: [...found.files], dirs: [...found.dirs] };
+}
+
+/** What is in a folder, or nothing when this user can't read it: then the agent can't either. */
+function entriesOf(dir: string) {
+	try {
+		return readdirSync(dir, { withFileTypes: true });
+	} catch {
+		return [];
 	}
 }
 
@@ -123,7 +172,8 @@ function toolDirs(home: string, files: Array<string | undefined>): string[] {
 
 /**
  * A sandbox-exec profile: everything is allowed except home, other volumes and
- * writing to the project, with these folders as the exceptions.
+ * writing to the project, with these folders as the exceptions. The project's
+ * secrets stay visible by name only.
  */
 function macProfile(dirs: {
 	home: string;
@@ -132,8 +182,9 @@ function macProfile(dirs: {
 	writable: string[];
 	agentDirs: string[];
 	readable: string[];
+	secrets: Secrets;
 }): string {
-	const { home, project, linked, writable, agentDirs, readable } = dirs;
+	const { home, project, linked, writable, agentDirs, readable, secrets } = dirs;
 	const q = (p: string) => `"${p.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
 	const subpaths = (list: string[]) => list.map((p) => `(subpath ${q(p)})`).join(" ");
 	// Resolving a path stats every folder on the way, so those stay visible (names only).
@@ -141,6 +192,7 @@ function macProfile(dirs: {
 	for (const dir of [project, ...linked, ...agentDirs, ...readable])
 		for (let d = path.dirname(dir); d !== path.dirname(d); d = path.dirname(d)) ancestors.add(d);
 	const literals = [...ancestors].map((d) => `(literal ${q(d)})`).join(" ");
+	const hidden = [...secrets.files, ...secrets.dirs];
 	return [
 		"(version 1)",
 		"(allow default)",
@@ -152,5 +204,6 @@ function macProfile(dirs: {
 		`(allow file-read* ${subpaths([project, ...linked])})`,
 		`(deny file-write* ${subpaths([project, ...linked])})`,
 		...(writable.length ? [`(allow file-write* ${subpaths(writable)})`] : []),
+		...(hidden.length ? [`(deny file-read-data file-write* ${subpaths(hidden)})`] : []),
 	].join("\n");
 }
