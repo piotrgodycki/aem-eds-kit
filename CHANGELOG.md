@@ -6,6 +6,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+- `eds block preview` uses the import map in the project's `head.html`, so a block whose scripts reach a commerce drop-in no longer stops with "Failed to resolve module specifier" (EDS-330)
+- A block that imports only `@dropins/tools` or helpers from `scripts/commerce.js` is shown in the preview, instead of being reported as needing the store (EDS-330)
+- The height the preview reports to a tool that frames it has the section's margins, and the tool can give the device's height with an `eds-viewport` message, so a block sized in `vh` keeps its height (EDS-330)
+
 ## [0.4.152] - 2026-12-26
 
 ### Added
