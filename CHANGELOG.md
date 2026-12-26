@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.152] - 2026-12-26
+
 ### Added
 - `eds audit live [paths...]`: check the live pages after a merge or a publish. It opens them as a phone on a slow connection and names pages that don't open, blocks that don't load, missing files and script errors, with the time until the largest element shows. `--blocks` adds a page for each block you changed (EDS-326)
 
@@ -654,6 +656,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/aem-eds-kit/commits/main
+[0.4.152]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.152
 [0.4.151]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.151
 [0.4.150]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.150
 [0.4.149]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.149
