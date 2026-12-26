@@ -241,12 +241,15 @@ export function withVariant(html: string, name: string, variant: string): string
 	);
 }
 
-/** Why a block can't be shown on its own: it asks the store, or belongs to the whole page. */
+/**
+ * Why a block can't be shown on its own: it asks the store, or belongs to the whole page.
+ * `@dropins/tools` and scripts/commerce.js hold helpers any block may use, so they don't count.
+ */
 export type PreviewNeeds = "store" | "page";
 
 export function previewNeeds(name: string, js: string): PreviewNeeds | undefined {
 	if (name === "header" || name === "footer") return "page";
-	if (/@dropins\/|__dropins__|\/(?:initializers|commerce)(?:\/|\.js)/.test(js)) return "store";
+	if (/(?:@dropins|__dropins__)\/(?!tools\/)|\/initializers\//.test(js)) return "store";
 	return undefined;
 }
 

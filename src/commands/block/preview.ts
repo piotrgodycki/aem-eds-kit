@@ -95,6 +95,8 @@ const readIf = async (file: string) => (existsSync(file) ? readFile(file, "utf-8
 
 interface LoadedBlock {
 	name: string;
+	/** The project's head.html, or nothing. */
+	head: string;
 	sampleContent: string;
 	breakpoints: Breakpoint[];
 	figmaUrl?: string;
@@ -136,7 +138,8 @@ export async function loadBlockForPreview(
 		}
 	}
 
-	const [authored, css, js, components] = await Promise.all([
+	const [head, authored, css, js, components] = await Promise.all([
+		readIf(path.join(projectRoot, "head.html")),
 		readIf(path.join(blockDir, `_${name}.preview.html`)),
 		readIf(path.join(blockDir, `${name}.css`)),
 		readIf(path.join(blockDir, `${name}.js`)),
@@ -145,6 +148,7 @@ export async function loadBlockForPreview(
 
 	return {
 		name,
+		head,
 		sampleContent: authored || sampleBlock(name, components),
 		breakpoints: resolveBreakpoints(widths, meta),
 		figmaUrl: figmaUrlFromMeta(meta),
@@ -171,6 +175,7 @@ const innerPage = (block: LoadedBlock, variant?: string) =>
 		buildInner(
 			block.name,
 			variant ? withVariant(block.sampleContent, block.name, variant) : block.sampleContent,
+			block.head,
 		),
 	);
 

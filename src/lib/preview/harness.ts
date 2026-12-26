@@ -56,20 +56,32 @@ function sampleFragment(raw: string): string {
 		.trim();
 }
 
-/** The page inside the frame. `content` is the block's markup (`<div class="<name> block">…</div>`). */
-export function buildInner(blockName: string, content: string): string {
+/** The import map in a page's head, which its scripts need to find bare names such as `@dropins/tools/`. */
+function importMapOf(head: string): string {
+	return (
+		head.match(/<script\b[^>]*\btype\s*=\s*["']?importmap\b[^>]*>[\s\S]*?<\/script>/i)?.[0] ?? ""
+	);
+}
+
+/**
+ * The page inside the frame. `content` is the block's markup (`<div class="<name> block">…</div>`),
+ * `head` the project's head.html, for its import map.
+ */
+export function buildInner(blockName: string, content: string, head = ""): string {
 	const sampleContent = sampleFragment(content);
 	return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+${importMapOf(head)}
 <link rel="stylesheet" href="/styles/styles.css" />
 <link rel="stylesheet" href="/blocks/${blockName}/${blockName}.css" />
 <!-- Project styles.css gates visibility on body.appear (added by scripts.js on a
      real page). The preview doesn't run scripts.js, so set it here and force the
-     body visible, else the whole frame stays display:none → blank. -->
-<style>*{box-sizing:border-box}html,body{margin:0;padding:0}body{display:block!important}</style>
+     body visible, else the whole frame stays display:none → blank. main is a flow
+     root so its height has the section's margins. -->
+<style>*{box-sizing:border-box}html,body{margin:0;padding:0}body{display:block!important}main{display:flow-root}</style>
 <script>
   // A picture that doesn't load shows the placeholder, whether or not the block handles it.
   addEventListener('error', (e) => {
@@ -122,6 +134,32 @@ ${sampleContent}
     if ('ResizeObserver' in window) new ResizeObserver(post).observe(main);
     addEventListener('load', post);
     addEventListener('eds-block-done', post);
+
+    // A frame as tall as its block can't be what vh is measured by: the block would
+    // follow the frame. The parent says how high the device is with
+    // {type:'eds-viewport', height}, and vh is taken from that.
+    let deviceHeight = 0;
+    const fixVh = (rules) => {
+      for (const rule of rules) {
+        if (rule.style && /\\d[dsl]?vh\\b/.test(rule.style.cssText))
+          rule.style.cssText = rule.style.cssText.replace(/(-?[\\d.]+)[dsl]?vh\\b/g, 'calc($1 * var(--eds-vh))');
+        if (rule.cssRules) fixVh(rule.cssRules);
+      }
+    };
+    const applyViewport = () => {
+      if (!deviceHeight) return;
+      document.documentElement.style.setProperty('--eds-vh', deviceHeight / 100 + 'px');
+      for (const sheet of document.styleSheets) {
+        try { fixVh(sheet.cssRules); } catch { /* another site's stylesheet can't be read */ }
+      }
+      post();
+    };
+    addEventListener('eds-block-done', applyViewport);
+    addEventListener('message', (e) => {
+      if (e.source !== window.parent || e.data?.type !== 'eds-viewport' || !(e.data.height > 0)) return;
+      deviceHeight = e.data.height;
+      applyViewport();
+    });
   })();
 </script>
 <script>

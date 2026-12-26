@@ -122,8 +122,18 @@ describe("previewNeeds", () => {
 		expect(previewNeeds("commerce-cart", "import x from '@dropins/storefront-cart/api.js'")).toBe(
 			"store",
 		);
+		expect(previewNeeds("commerce-login", "import '../../scripts/initializers/auth.js'")).toBe(
+			"store",
+		);
 		expect(previewNeeds("header", "")).toBe("page");
 		expect(previewNeeds("hero", "import { a } from '../../scripts/aem.js'")).toBeUndefined();
+	});
+
+	it("doesn't take a block that only imports helpers for one that needs the store", () => {
+		expect(previewNeeds("article", "import { h } from '@dropins/tools/preact.js'")).toBeUndefined();
+		expect(
+			previewNeeds("cards", "import { rootLink } from '../../scripts/commerce.js'"),
+		).toBeUndefined();
 	});
 });
 

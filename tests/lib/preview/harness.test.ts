@@ -52,6 +52,17 @@ describe("preview harness: sample fragment sanitising", () => {
 		expect(html).toContain('<link rel="stylesheet" href="/blocks/hero/hero.css" />');
 	});
 
+	it("takes the import map from head.html, and nothing else of it", () => {
+		const map =
+			'<script nonce="aem" type="importmap">{"imports":{"@dropins/tools/":"/x/"}}</script>';
+		const head = `<script src="/scripts/scripts.js" type="module"></script>\n${map}\n<link rel="preload" href="/y">`;
+		const html = buildInner("hero", "", head);
+		expect(html).toContain(map);
+		expect(html.indexOf(map)).toBeLessThan(html.indexOf('type="module"'));
+		expect(html).not.toContain("/scripts/scripts.js");
+		expect(html).not.toContain("preload");
+	});
+
 	it("reveals the body past the EDS body.appear visibility gate", () => {
 		// styles.css hides the body until scripts.js adds .appear; the preview
 		// doesn't run scripts.js, so the harness must reveal it itself.
