@@ -18,6 +18,37 @@ describe("what a project already has", () => {
 		await rm(root, { recursive: true, force: true });
 	});
 
+	it("lists a block's variants from its model's options, else from its CSS", async () => {
+		await put("blocks/hero/hero.css", ".hero{} .hero.dark{} .hero.is-open{}");
+		await put("blocks/hero/hero.js", "block.classList.add('is-open');");
+		await put("blocks/cards/cards.css", ".cards{} .cards.wide{}");
+		await put(
+			"blocks/cards/_cards.json",
+			JSON.stringify({
+				models: [
+					{
+						id: "cards",
+						fields: [
+							{
+								component: "select",
+								name: "classes",
+								options: [
+									{ name: "Default", value: "" },
+									{ name: "Compact", value: "compact" },
+								],
+							},
+						],
+					},
+				],
+			}),
+		);
+		await put("blocks/quote/quote.css", ".quote{}");
+		const variants = Object.fromEntries(
+			(await inspectProject(root)).blocks.map((b) => [b.name, b.variants]),
+		);
+		expect(variants).toEqual({ cards: ["compact"], hero: ["dark"], quote: [] });
+	});
+
 	it("finds the content source, blocks, third parties, data layer, metadata and events", async () => {
 		await put(
 			"fstab.yaml",
@@ -56,7 +87,7 @@ describe("what a project already has", () => {
 		expect(inv.kind).toBe("universal-editor");
 		expect(inv.content?.source).toBe("SharePoint");
 		expect(inv.blocks).toEqual([
-			{ name: "hero", js: true, css: true, model: true, preview: false },
+			{ name: "hero", js: true, css: true, model: true, preview: false, variants: [] },
 		]);
 		expect(inv.components).toEqual({ definitions: 2, models: 3, filters: 0 });
 		expect(inv.thirdParties.map((t) => t.name)).toEqual(["Google Tag Manager", "OneTrust"]);
