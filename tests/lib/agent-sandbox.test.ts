@@ -80,6 +80,32 @@ describe("agent sandbox", () => {
 		expect(touch(path.join(project, "node_modules", "eslint"))).toBe(false);
 	});
 
+	it.runIf(canSandbox())("lets the agent read a linked repository, not write it", () => {
+		const home = path.join(root, "home3");
+		const project = path.join(home, "site");
+		const linked = path.join(home, "blocks");
+		mkdirSync(project, { recursive: true });
+		mkdirSync(linked);
+		writeFileSync(path.join(linked, "hero.js"), "hero");
+		const run = (command: string, file: string) => {
+			const r = sandboxed(command, [file], {
+				project,
+				linked: [linked],
+				writable: [],
+				agentDirs: [],
+				home,
+			});
+			if (!r) throw new Error("no sandbox");
+			try {
+				return execFileSync(r.file, r.args, { encoding: "utf-8", stdio: "pipe" });
+			} catch {
+				return "denied";
+			}
+		};
+		expect(run("/bin/cat", path.join(linked, "hero.js"))).toBe("hero");
+		expect(run("/usr/bin/touch", path.join(linked, "new.js"))).toBe("denied");
+	});
+
 	it.runIf(canSandbox())("lets the agent read the project and nothing else in home", () => {
 		const home = path.join(root, "home");
 		const project = path.join(home, "site");

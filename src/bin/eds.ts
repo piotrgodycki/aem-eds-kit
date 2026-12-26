@@ -444,7 +444,7 @@ program
 	.option("--model <name>", "Model for that agent")
 	.option(
 		"--input <file>",
-		'JSON with { message, history?, attachments? }, or "-" for stdin (for tools like aem-eds-studio)',
+		'JSON with { message, history?, attachments?, linked? }, or "-" for stdin (for tools like aem-eds-studio)',
 	)
 	.action(async (message: string | undefined, options) => {
 		await withEvents("ask", async () => {

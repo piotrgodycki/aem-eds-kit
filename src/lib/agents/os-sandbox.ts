@@ -14,6 +14,8 @@ import { posix as path } from "node:path";
 interface SandboxOptions {
 	/** The project folder: readable, and writable only where `writable` says. */
 	project: string;
+	/** Other repositories the agent may read, never write (see linked.ts). */
+	linked?: string[];
 	/** Existing folders in the project the agent may write. */
 	writable: string[];
 	/** Folders under home the agent needs for its sign-in and settings, e.g. `.codex`. */
@@ -54,13 +56,19 @@ export function sandboxed(
 	// Sandboxes match real paths (on macOS /var is /private/var), so resolve links first.
 	const home = real(opts.home ?? homedir());
 	const project = real(opts.project);
+	const linked = (opts.linked ?? []).map(real);
 	const writable = opts.writable.map(real);
 	const agentDirs = opts.agentDirs.map((d) => path.join(home, d));
 	const readable = toolDirs(home, [opts.binary, process.execPath]);
 	if (platform === "darwin")
 		return {
 			file: "/usr/bin/sandbox-exec",
-			args: ["-p", macProfile({ home, project, writable, agentDirs, readable }), command, ...args],
+			args: [
+				"-p",
+				macProfile({ home, project, linked, writable, agentDirs, readable }),
+				command,
+				...args,
+			],
 		};
 	const bwrap = BWRAP_PATHS.find(exists) as string;
 	return {
@@ -74,7 +82,8 @@ export function sandboxed(
 			home,
 			...agentDirs.filter(exists).flatMap((d) => ["--bind", d, d]),
 			...readable.filter(exists).flatMap((d) => ["--ro-bind", d, d]),
-			// The project after the tool folders, since it may be inside one of them.
+			...linked.flatMap((d) => ["--ro-bind", d, d]),
+			// The project after the other folders, since it may be inside one of them.
 			"--ro-bind",
 			project,
 			project,
@@ -119,16 +128,17 @@ function toolDirs(home: string, files: Array<string | undefined>): string[] {
 function macProfile(dirs: {
 	home: string;
 	project: string;
+	linked: string[];
 	writable: string[];
 	agentDirs: string[];
 	readable: string[];
 }): string {
-	const { home, project, writable, agentDirs, readable } = dirs;
+	const { home, project, linked, writable, agentDirs, readable } = dirs;
 	const q = (p: string) => `"${p.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
 	const subpaths = (list: string[]) => list.map((p) => `(subpath ${q(p)})`).join(" ");
 	// Resolving a path stats every folder on the way, so those stay visible (names only).
 	const ancestors = new Set<string>();
-	for (const dir of [project, ...agentDirs, ...readable])
+	for (const dir of [project, ...linked, ...agentDirs, ...readable])
 		for (let d = path.dirname(dir); d !== path.dirname(d); d = path.dirname(d)) ancestors.add(d);
 	const literals = [...ancestors].map((d) => `(literal ${q(d)})`).join(" ");
 	return [
@@ -139,8 +149,8 @@ function macProfile(dirs: {
 		...(readable.length ? [`(allow file-read* ${subpaths(readable)})`] : []),
 		...(agentDirs.length ? [`(allow file-read* file-write* ${subpaths(agentDirs)})`] : []),
 		// The last matching rule wins, so the project's writable folders come after it.
-		`(allow file-read* ${subpaths([project])})`,
-		`(deny file-write* ${subpaths([project])})`,
+		`(allow file-read* ${subpaths([project, ...linked])})`,
+		`(deny file-write* ${subpaths([project, ...linked])})`,
 		...(writable.length ? [`(allow file-write* ${subpaths(writable)})`] : []),
 	].join("\n");
 }

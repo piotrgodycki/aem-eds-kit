@@ -6,6 +6,7 @@ import { logger } from "../logger.js";
 import { claudeCanConfine, confinedOnly, confinedToProject } from "./confine.js";
 import { withoutTokens } from "./env.js";
 import { BLOCK_NAME, NEVER_FOR_CLAUDE, renderClaudeStream } from "./invoke.js";
+import { type LinkedRepo, linkedToolRules } from "./linked.js";
 import { chatLocal, isLocalAgent, LOCAL_DEFAULT_URLS, type LocalAgentType } from "./local.js";
 import { sandboxed } from "./os-sandbox.js";
 
@@ -24,6 +25,8 @@ export interface AskInput {
 	pending?: AskAction;
 	/** Actions the caller can run beyond the first ones, so an older caller never gets one it can't. */
 	actions?: string[];
+	/** Other repositories the project works with. */
+	linked?: LinkedRepo[];
 }
 
 export type AskAction =
@@ -47,6 +50,8 @@ export function buildAskPrompt(
 	contentPages = false,
 	/** The caller and the agent can change any project file (eds change propose). */
 	anyFile = false,
+	/** The agent reads files itself, so it can open the linked repositories too (a local model can't). */
+	readsLinked = true,
 ): string {
 	const parts = [
 		"You help a developer with the AEM Edge Delivery Services project in the current folder.",
@@ -75,6 +80,18 @@ export function buildAskPrompt(
 				]
 			: []),
 	];
+	if (input.linked?.length)
+		parts.push(
+			"",
+			"## Repositories this project works with",
+			...input.linked.map(
+				(l) => `- ${l.name}${readsLinked ? ` in ${l.path}` : ""}${l.note ? `: ${l.note}` : ""}`,
+			),
+			readsLinked
+				? "You may read them; look there when the question reaches beyond this project, and name the repository with every file you mention from it."
+				: "You can't read their files. Say so when an answer depends on them.",
+			"An action you propose changes only the project in the current folder. When another repository needs a change, say which one and what to change there.",
+		);
 	if (input.pending)
 		parts.push(
 			"",
@@ -160,7 +177,12 @@ export async function askAgent(
 	prompt: string,
 	cwd: string,
 	model: string | undefined,
-	options: { contextTokens?: number; apiKey?: string; write?: boolean } = {},
+	options: {
+		contextTokens?: number;
+		apiKey?: string;
+		write?: boolean;
+		linked?: LinkedRepo[];
+	} = {},
 ): Promise<string | null> {
 	const { execa } = await import("execa");
 	if (confinedOnly() && !(await confinedToProject(agent.type))) {
@@ -200,8 +222,10 @@ export async function askAgent(
 		return reply.text;
 	}
 
+	const linked = options.linked ?? [];
 	switch (agent.type) {
 		case "claude": {
+			const rules = linkedToolRules(linked);
 			const sub = execa(
 				agent.path,
 				[
@@ -212,12 +236,21 @@ export async function askAgent(
 					"stream-json",
 					"--verbose",
 					...((await claudeCanConfine()) ? ["--restricted"] : []),
+					...(linked.length ? ["--add-dir", ...linked.map((l) => l.path)] : []),
 					"--allowedTools",
-					`Read(./**),Glob,Grep${options.write ? ",Edit(./**)" : ""}`,
+					[
+						"Read(./**)",
+						...rules.allow,
+						"Glob",
+						"Grep",
+						...(options.write ? ["Edit(./**)"] : []),
+					].join(","),
 					"--disallowedTools",
-					[...NEVER_FOR_CLAUDE, ...(options.write ? [] : ["Edit", "Write", "NotebookEdit"])].join(
-						",",
-					),
+					[
+						...NEVER_FOR_CLAUDE,
+						...rules.deny,
+						...(options.write ? [] : ["Edit", "Write", "NotebookEdit"]),
+					].join(","),
 				],
 				{ cwd, buffer: false, input: prompt, stdio: ["pipe", "pipe", "inherit"] },
 			);
@@ -239,6 +272,7 @@ export async function askAgent(
 			];
 			const run = sandboxed(agent.path, args, {
 				project: cwd,
+				linked: linked.map((l) => l.path),
 				writable: [options.write ? cwd : path.dirname(out)],
 				agentDirs: [".codex"],
 				binary: agent.path,
