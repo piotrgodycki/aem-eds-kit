@@ -127,6 +127,7 @@
       <a href="#template">template new</a>
       <a href="#template-preview">template preview</a>
       <a href="#template-shot">template shot</a>
+      <a href="#template-page">template page</a>
       <span class="toc-group">Blocks</span>
       <a href="#from-design">block from-design</a>
       <a href="#draft">draft</a>
@@ -375,6 +376,18 @@
         </table>
       </section>
 
+      <section class="cmd" id="template-page">
+        <h2>eds template page <span class="accent">&lt;spec&gt;</span></h2>
+        <p><strong>A new page that starts as a template</strong>, in DA (da.live). It takes the same spec as <code>eds template preview</code> and writes the page's document: the sections in order, a section's style in a <code>section-metadata</code> block, each block with its variants and starting content, and the title and description in a <code>metadata</code> block. A block with no starting content gets the text of its own sample, with "[Add your image here]" in place of each image. The page is previewed on aem.page and not published. <strong>It never writes over a page</strong>: when there is one at that address, it stops. The token comes from <code>DA_TOKEN</code>. Pages in AEM (the Universal Editor) aren't supported yet. With <code>--json</code> the page's DA editor and preview addresses are in a <code>page-created</code> event. aem-eds-studio's New page runs it.</p>
+        <pre><span class="c">$</span> eds template page templates/campaign.json --path /campaigns/summer-sale --title "Summer sale"</pre>
+        <table class="flags">
+          <tr><td>--path &lt;path&gt;</td><td>The new page's address: lower case letters, digits and dashes</td></tr>
+          <tr><td>--title &lt;title&gt;</td><td>The page's title</td></tr>
+          <tr><td>--description &lt;text&gt;</td><td>The page's description, for search results</td></tr>
+          <tr><td>--org / --site</td><td>The DA org and site (else from <code>.edsrc.json</code> or <code>fstab.yaml</code>)</td></tr>
+        </table>
+      </section>
+
       <section class="cmd" id="from-design">
         <h2>eds block from-design <span class="accent">[design-url]</span></h2>
         <p>Turn a design - a Figma URL, a Framer / Google Stitch page or any other web page (scraped with headless Chromium), or a <strong>local SVG/PNG export</strong> - into an EDS block. Run with no URL for a step-by-step wizard (design source, name, link, content source, UE model, screenshot, run mode). <strong>eds fetches the design once into a cached snapshot, then the agent generates from it</strong> - so retries and refine passes never re-fetch. You see a live, colour-coded log with per-phase timings; on success you get a menu to <strong>refine</strong> the block with another pass, open the live preview, or finish (preview is opt-in, never auto-launched).</p>
@@ -444,7 +457,7 @@
       </section>
 
       <section class="cmd" id="draft">
-        <h2>eds draft <span class="accent">list | preview | refine | push | shot | describe | accept | reopen | update | discard</span></h2>
+        <h2>eds draft <span class="accent">list | preview | refine | push | check | shot | describe | accept | reopen | update | discard</span></h2>
         <p>Review a block before it reaches the repository. With <code>--draft</code>, <code>block from-design</code> keeps its result as a <strong>draft version</strong> under <code>tmp/eds-cli/drafts/&lt;name&gt;/v1/</code>, and <code>blocks/&lt;name&gt;/</code> stays as it was: an existing block is set aside while the agent works and always put back. Each review round adds a version; nothing is written to <code>blocks/</code> until the draft is accepted, either right away or after a few rounds.</p>
         <p>A draft can also live on a git branch, so it has a live preview on aem.page that anyone can open. With <code>--push</code> (or <code>eds draft push hero</code>) each version becomes a commit on <code>draft/hero</code>, pushed to the GitHub <code>origin</code>, at <code>https://draft-hero--&lt;repo&gt;--&lt;owner&gt;.aem.page/</code>. The working tree and your current branch are never touched. <code>eds draft accept hero --on-branch</code> then makes the chosen version the branch's tip, ready for a pull request. Without <code>--push</code> the versions stay local, and the branch gets the accepted one as a single commit with the accept message.</p>
         <p>A block already in <code>blocks/</code> can be changed without a design: <code>eds draft refine footer "…"</code> with no draft for it starts one from the block as it is (v1) and makes the change as v2.</p>
@@ -466,6 +479,7 @@
           <tr><td>push &lt;name&gt; [n]</td><td>Commit a version (default: the latest) on <code>draft/&lt;name&gt;</code> and push it to a GitHub <code>origin</code>, for its aem.page preview</td></tr>
           <tr><td>describe &lt;name&gt; [n]</td><td>The agent writes the pull request's title and description in English from the version's files and the review rounds, without quoting the reviewers' notes</td></tr>
           <tr><td>fidelity &lt;name&gt; [n]</td><td>How far a version is from its design: the block rendered at the design image's width (and scale, <code>--scale 2</code> for a 2x export) against the image, as the share of the content (pixels that aren't background in either) that differs, so a block too tall or too short counts and a mostly empty design can't flatter it. The image is the export it came from, the cached Figma render or page scrape, or <code>--design &lt;file&gt;</code>; <code>--target</code> sets the goal (default 3%). The design, render and diff go to <code>tmp/eds-cli/fidelity/</code>. <code>--fix</code> lets the agent work towards the target: each round gets the %, the three images and the height gap, makes a new version and is measured again, up to <code>--rounds</code> (default 3, at most 5); when a round makes it worse, the closest version is named for <code>accept</code></td></tr>
+          <tr><td>check &lt;name&gt; [n]</td><td>Check a version (default: the accepted, else the latest) before its pull request: the content, links and accessibility as <a href="#block-check">eds block check</a> does, then the project's own stylelint and eslint. It reports the problems, changes nothing and exits 1 on an error; <code>--port</code></td></tr>
           <tr><td>shot &lt;name&gt; [n]</td><td>Screenshot a version at each breakpoint with headless Chromium into its <code>__snapshots__/</code> (the baselines <code>eds block test</code> uses); <code>--push</code> commits them on <code>draft/&lt;name&gt;</code> for its pull request. <code>--element &lt;selector&gt;</code> (with <code>--width &lt;px&gt;</code>, default 1280) takes one element instead, its margin, padding, size, font, colours and spacing drawn on as the preview's Select shows them, into <code>tmp/eds-cli/qa/</code> for a bug report. Uses <code>EDS_CHROMIUM</code>, else Playwright's Chromium, else the installed Chrome or Edge</td></tr>
           <tr><td>accept &lt;name&gt; [n]</td><td>Accept a given version (default: the latest)</td></tr>
           <tr><td>reopen &lt;name&gt;</td><td>Take an accepted draft back into review, with its versions and branch</td></tr>
@@ -489,6 +503,7 @@
           <tr><td>draft</td><td>A version was stored: <code>name</code>, <code>version</code>, <code>ok</code> (checks passed), <code>dir</code>, <code>files</code>, <code>feedback</code></td></tr>
           <tr><td>drafts</td><td><code>draft list</code>: every draft with its versions</td></tr>
           <tr><td>preview</td><td><code>draft preview</code>: the server is up at <code>url</code> (no browser is opened)</td></tr>
+          <tr><td>draft-check</td><td><code>draft check</code>: <code>findings</code> (<code>level</code>, <code>rule</code>, <code>detail</code>) and <code>lint</code> (<code>tool</code>, <code>ok</code>, <code>output</code>), empty when the project has no linters</td></tr>
           <tr><td>accepted · discarded</td><td><code>draft accept</code> (with <code>commit</code>, <code>branch</code>) / <code>draft discard</code></td></tr>
           <tr><td>prompt</td><td><code>--dry-run</code>: where the prompt was saved</td></tr>
           <tr><td>result</td><td>Last line: <code>ok</code> and <code>exitCode</code></td></tr>

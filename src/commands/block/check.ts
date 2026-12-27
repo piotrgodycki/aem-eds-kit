@@ -1,12 +1,13 @@
 import chalk from "chalk";
 import { logger } from "../../lib/logger.js";
-import { auditRoute } from "../../lib/preview/content-check.js";
+import { auditRoute, type Finding } from "../../lib/preview/content-check.js";
 import { findProjectRoot } from "../../lib/project.js";
 import * as ui from "../../lib/ui.js";
 import {
 	FRAME_PREFIX,
 	listPreviewableBlocks,
 	loadBlockForPreview,
+	startBlockFrameServer,
 	startFrameServer,
 } from "./preview.js";
 
@@ -15,6 +16,39 @@ interface CheckOptions {
 	port?: string;
 	/** Fail (exit non-zero) on warnings too, not just errors. */
 	strict?: boolean;
+}
+
+/** The widest breakpoint is enough for content / a11y / CLS checks. */
+const widest = (breakpoints: Array<{ width: number }>) =>
+	Math.max(...breakpoints.map((b) => b.width));
+
+function printFindings(name: string, width: number, findings: Finding[]): void {
+	logger.info(ui.heading(name, `${width}px`));
+	if (!findings.length) logger.info(ui.statusLine("pass", "clean", "no issues"));
+	for (const f of findings)
+		logger.info(ui.statusLine(f.level === "error" ? "fail" : "warn", f.rule, f.detail));
+}
+
+/** The same check on a block whose files sit in `dir` (a draft version). */
+export async function checkBlockIn(
+	projectRoot: string,
+	name: string,
+	dir: string,
+	port: number,
+): Promise<Finding[]> {
+	const { server, frame, block } = await startBlockFrameServer(projectRoot, name, dir, port);
+	try {
+		const width = widest(block.breakpoints);
+		const findings = await auditRoute(
+			`${server.url}${frame.slice(1)}`,
+			width,
+			block.placeholder ? undefined : block.sampleContent,
+		);
+		printFindings(name, width, findings);
+		return findings;
+	} finally {
+		await server.close();
+	}
 }
 
 /**
@@ -56,27 +90,18 @@ export async function blockCheck(
 		for (const n of names) {
 			const b = await loadBlockForPreview(projectRoot, n, options.widths);
 			if (!b) continue;
-			// The widest breakpoint is enough for content / a11y / CLS checks.
-			const width = b.breakpoints.reduce(
-				(m, x) => (x.width > m.width ? x : m),
-				b.breakpoints[0],
-			).width;
+			const width = widest(b.breakpoints);
 			const findings = await auditRoute(
 				`${server.url}${FRAME_PREFIX.slice(1)}${n}`,
 				width,
 				b.placeholder ? undefined : b.sampleContent,
 			);
 
-			logger.info(ui.heading(n, `${width}px`));
-			if (!findings.length) {
-				clean++;
-				logger.info(ui.statusLine("pass", "clean", "no issues"));
-				continue;
-			}
+			printFindings(n, width, findings);
+			if (!findings.length) clean++;
 			for (const f of findings) {
 				if (f.level === "error") errors++;
 				else warnings++;
-				logger.info(ui.statusLine(f.level === "error" ? "fail" : "warn", f.rule, f.detail));
 			}
 		}
 	} catch (err) {

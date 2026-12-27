@@ -13,6 +13,8 @@ import type { PageText } from "./aem/page-texts.js";
 import type { AskAction } from "./agents/ask.js";
 import type { ChangedFile } from "./change.js";
 import type { LivePage } from "./live-check.js";
+import type { Finding } from "./preview/content-check.js";
+import type { LintResult } from "./project-lint.js";
 
 const EVENTS_VERSION = 1;
 
@@ -138,6 +140,16 @@ type EdsEvent =
 			widths: number[];
 	  }
 	| {
+			/** What the checks say about a draft version (eds draft check). */
+			type: "draft-check";
+			name: string;
+			version: number;
+			/** The content, link and accessibility problems in the rendered block; empty when clean. */
+			findings: Finding[];
+			/** The project's own linters; empty when it has none set up. */
+			lint: LintResult[];
+	  }
+	| {
 			/** A picture of a template's page (eds template shot). */
 			type: "template-shot";
 			name: string;
@@ -244,6 +256,15 @@ type EdsEvent =
 			/** An accepted change written to DA or AEM, and the page's preview when it ran (eds content put). */
 			type: "content-saved";
 			path: string;
+			preview: string | null;
+	  }
+	| {
+			/** A new page in DA made from a template (eds template page). */
+			type: "page-created";
+			path: string;
+			/** The page's address in the DA editor. */
+			editor: string;
+			/** Its aem.page preview, or null when the preview didn't run. */
 			preview: string | null;
 	  }
 	| {

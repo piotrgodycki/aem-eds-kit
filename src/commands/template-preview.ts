@@ -53,7 +53,7 @@ async function fromSite(site: string | null, urlPath: string) {
 }
 
 /** The project and the checked spec, or null after saying what is wrong. */
-async function openSpec(specFile: string) {
+export async function openSpec(specFile: string) {
 	const root = findProjectRoot();
 	const file = path.resolve(specFile);
 	if (!root) {

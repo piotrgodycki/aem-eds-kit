@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import chalk from "chalk";
 import { detectAgent } from "../lib/agents/detect.js";
@@ -17,6 +17,7 @@ import {
 	readDraft,
 	recordCommit,
 	reopenDraft,
+	stageBlock,
 	undoVersion,
 	versionDir,
 	writeDraft,
@@ -346,7 +347,7 @@ export async function draftContent(
 	const dir = versionDir(root, name, v);
 	const file = path.join(dir, `_${name}.preview.html`);
 	const css = path.join(dir, `${name}.css`);
-	const { blockTable, blockVariants } = await import("../lib/block-table.js");
+	const { blockTable, blockVariants, IMAGE_TEXT } = await import("../lib/block-table.js");
 	const variants = existsSync(css) ? blockVariants(await readFile(css, "utf-8"), name) : [];
 	// A draft made from a block already in blocks/ may have no sample content: the agent
 	// writes it from the block's code, and it stays with the draft (its preview shows it too).
@@ -356,7 +357,7 @@ export async function draftContent(
 		sample ? await readFile(file, "utf-8") : `<div class="${name}"><div><div></div></div></div>`,
 		{
 			base: draft.preview,
-			imageText: "[Add your image here]",
+			imageText: IMAGE_TEXT,
 			// --variant "" copies the block with no style; without the flag, the sample's own.
 			variants:
 				options.variant === undefined
@@ -486,6 +487,58 @@ export async function draftShot(
 			logger.error(`Couldn't push: ${(e.stderr || e.message).trim().split("\n").pop()}`);
 			process.exitCode = 1;
 		}
+	}
+}
+
+/**
+ * `eds draft check <name> [version]`: what a developer asks before merging.
+ * The content, link and accessibility check of `eds block check`, then the
+ * project's own linters. It reports and changes nothing. The linters see the
+ * files at blocks/<name>/, where the project's rules and ignore files expect them.
+ */
+export async function draftCheck(
+	name: string,
+	options: { version?: string; port?: string },
+): Promise<void> {
+	const root = projectOrExit();
+	if (!root) return;
+	const draft = await draftOrExit(root, name);
+	if (!draft) return;
+	const v =
+		parseVersion(options.version) ?? draft.accepted?.version ?? draft.versions.at(-1)?.version;
+	if (!v || !draft.versions.some((x) => x.version === v)) {
+		logger.error(`Draft "${name}" has no version ${options.version ?? ""}.`.trim());
+		process.exitCode = 1;
+		return;
+	}
+	const { checkBlockIn } = await import("./block/check.js");
+	const { lintBlock } = await import("../lib/project-lint.js");
+	const port = Number.parseInt(options.port ?? "8789", 10) || 8789;
+	try {
+		const findings = await checkBlockIn(root, name, versionDir(root, name, v), port);
+		const restore = await stageBlock(root, name, v);
+		let lint: Awaited<ReturnType<typeof lintBlock>>;
+		try {
+			const dir = blockDir(root, name);
+			lint = await lintBlock(root, dir, await readdir(dir), { fix: false });
+		} finally {
+			restore();
+		}
+		if (!lint.length)
+			logger.info(ui.statusLine("warn", "linters", "no stylelint or eslint set up in the project"));
+		for (const r of lint)
+			logger.info(
+				ui.statusLine(
+					r.ok ? "pass" : "fail",
+					r.tool,
+					r.ok ? "passes the project's rules" : r.output,
+				),
+			);
+		events.emit({ type: "draft-check", name, version: v, findings, lint });
+		if (findings.some((f) => f.level === "error") || lint.some((r) => !r.ok)) process.exitCode = 1;
+	} catch (err) {
+		logger.error((err as Error).message);
+		process.exitCode = 1;
 	}
 }
 
