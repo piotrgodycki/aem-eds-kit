@@ -6,6 +6,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- `eds draft check <name> [version]` says whether a draft version is ready for its pull request: the content, link and accessibility check of `eds block check`, then the project's own stylelint and eslint. It reports and changes nothing. With `--json` it is a `draft-check` event (EDS-347)
+
+### Fixed
+- `eds block check` uses the Chrome or Edge already on the computer when Playwright's own Chromium is not installed, as the screenshots do (EDS-347)
+
 ## [0.4.159] - 2026-12-27
 
 ### Added

@@ -13,6 +13,8 @@ import type { PageText } from "./aem/page-texts.js";
 import type { AskAction } from "./agents/ask.js";
 import type { ChangedFile } from "./change.js";
 import type { LivePage } from "./live-check.js";
+import type { Finding } from "./preview/content-check.js";
+import type { LintResult } from "./project-lint.js";
 
 const EVENTS_VERSION = 1;
 
@@ -136,6 +138,16 @@ type EdsEvent =
 			/** Paths in the block's folder, e.g. __snapshots__/hero-1440.png. */
 			files: string[];
 			widths: number[];
+	  }
+	| {
+			/** What the checks say about a draft version (eds draft check). */
+			type: "draft-check";
+			name: string;
+			version: number;
+			/** The content, link and accessibility problems in the rendered block; empty when clean. */
+			findings: Finding[];
+			/** The project's own linters; empty when it has none set up. */
+			lint: LintResult[];
 	  }
 	| {
 			/** A picture of a template's page (eds template shot). */

@@ -642,6 +642,18 @@ draft
 		});
 	});
 draft
+	.command("check <name> [version]")
+	.description(
+		"Check a draft version (default: the accepted, else the latest) as eds block check does, and with the project's own stylelint and eslint; it changes nothing",
+	)
+	.option("--port <port>", "Port for the preview it checks (default 8789)")
+	.action(async (name: string, version: string | undefined, options) => {
+		await withEvents("draft check", async () => {
+			const { draftCheck } = await import("../commands/draft.js");
+			await draftCheck(name, { ...options, version });
+		});
+	});
+draft
 	.command("fidelity <name> [version]")
 	.description(
 		"How far a draft version is from its design: the share of pixels that differ between the design's image and the block rendered at its width",

@@ -11,7 +11,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { withoutTokens } from "./agents/env.js";
 
-interface LintResult {
+export interface LintResult {
 	tool: "stylelint" | "eslint" | "linters";
 	ok: boolean;
 	/** What is wrong: the problems the linter left, or why it did not run. */
@@ -42,6 +42,7 @@ async function run(
 	root: string,
 	tool: "stylelint" | "eslint",
 	files: string[],
+	fix: boolean,
 ): Promise<LintResult | null> {
 	const { execa } = await import("execa");
 	const exe = bin(root, tool);
@@ -53,22 +54,24 @@ async function run(
 		all: true,
 		...withoutTokens(),
 	} as const;
-	await execa(exe, ["--fix", ...files], opts);
+	if (fix) await execa(exe, ["--fix", ...files], opts);
 	const r = await execa(exe, files, opts);
 	const output = String(r.all ?? "").trim();
 	if (r.exitCode !== 0 && NO_CONFIG.test(output)) return null;
+	const problems = output.slice(0, 2000);
 	return {
 		tool,
 		ok: r.exitCode === 0,
-		output: r.exitCode === 0 ? "" : `problems left after --fix:\n${output.slice(0, 2000)}`,
+		output: r.exitCode === 0 ? "" : fix ? `problems left after --fix:\n${problems}` : problems,
 	};
 }
 
-/** Lint (and fix) a block's files with the project's own stylelint and eslint. */
+/** Lint a block's files with the project's own stylelint and eslint, fixing what they can unless `fix` is false. */
 export async function lintBlock(
 	root: string,
 	blockDir: string,
 	files: string[],
+	{ fix = true }: { fix?: boolean } = {},
 ): Promise<LintResult[]> {
 	const configs = files.filter(isToolConfig);
 	if (configs.length)
@@ -83,6 +86,9 @@ export async function lintBlock(
 	const safe = files.filter((f) => SAFE_NAME.test(f));
 	const css = safe.filter((f) => f.endsWith(".css")).map(rel);
 	const js = safe.filter((f) => /\.(m?js|json)$/.test(f)).map(rel);
-	const results = await Promise.all([run(root, "stylelint", css), run(root, "eslint", js)]);
+	const results = await Promise.all([
+		run(root, "stylelint", css, fix),
+		run(root, "eslint", js, fix),
+	]);
 	return results.filter((r): r is LintResult => r !== null);
 }
