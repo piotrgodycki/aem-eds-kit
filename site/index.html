@@ -63,7 +63,9 @@
           "Create and tear down disposable GitHub sandbox repos",
           "Check Universal Editor readiness and open a page in the editor",
           "Generate a local-dev .env and xwalk.json for local development",
-          "Project setup, health audits (loading, security) and CI scaffolding"
+          "Change any project file or a page's texts in DA or AEM from a request in words",
+          "Read Core Web Vitals from the site's RUM data, and block usage per page",
+          "Project setup, health audits (loading, security, live pages) and CI scaffolding"
         ]
       },
       {
@@ -87,7 +89,7 @@
           {
             "@type": "Question",
             "name": "Do I need a Figma API token?",
-            "acceptedAnswer": { "@type": "Answer", "text": "No - by default your AI agent reads the design through its Figma MCP connection: one call per block, then cached. Optionally set a Figma Personal Access Token to use the REST API instead, on its own limit. On Starter or with a View or Collab seat both allow up to 20 calls a month (Figma may allow fewer when demand is high); with a Dev or Full seat on a paid plan REST allows 10-20 a minute. A local PNG or SVG export makes no API call at all."" }
+            "acceptedAnswer": { "@type": "Answer", "text": "No - by default your AI agent reads the design through its Figma MCP connection: one call per block, then cached. Optionally set a Figma Personal Access Token to use the REST API instead, on its own limit. On Starter or with a View or Collab seat both allow up to 20 calls a month (Figma may allow fewer when demand is high); with a Dev or Full seat on a paid plan REST allows 10-20 a minute. A local PNG or SVG export makes no API call at all." }
           },
           {
             "@type": "Question",
@@ -252,7 +254,7 @@
   <div class="facts-band tone tone-raised">
     <div class="container facts">
       <div class="fact"><span class="fact-value">0 bytes</span><span class="fact-label">shipped to your site bundle</span></div>
-      <div class="fact"><span class="fact-value">~112 kB</span><span class="fact-label">published package</span></div>
+      <div class="fact"><span class="fact-value">~185 kB</span><span class="fact-label">published package</span></div>
       <div class="fact"><span class="fact-value">17</span><span class="fact-label">Universal Editor field types mapped</span></div>
       <div class="fact"><span class="fact-value">3 agents + local</span><span class="fact-label">Claude Code · Cursor · Codex · Ollama / oMLX</span></div>
     </div>
@@ -523,11 +525,20 @@
         <div class="cmd-row"><span class="cmd-name">block test [name]</span><span class="cmd-desc">Visual regression vs committed baselines; <code>--design</code> diffs the render against the Figma image.</span></div>
         <div class="cmd-row"><span class="cmd-name">block check [name]</span><span class="cmd-desc">Content, link and a11y check on the rendered DOM (alt, CLS, accessible names).</span></div>
         <div class="cmd-row"><span class="cmd-name">draft preview · refine · accept</span><span class="cmd-desc">Review a block in rounds before it reaches the repository; accept commits it with the rounds in the message. <code>--json</code> streams events for tools.</span></div>
+        <div class="cmd-row"><span class="cmd-name">change propose · accept</span><span class="cmd-desc">Any project file changed from a request in words, on a copy. You read the diff before it is committed on a branch.</span></div>
+        <div class="cmd-row"><span class="cmd-name">content propose · put</span><span class="cmd-desc">A page's texts in DA or AEM, changed from a request in words and saved after your yes.</span></div>
+        <div class="cmd-row"><span class="cmd-name">ask [message]</span><span class="cmd-desc">Ask your agent about the project in one read-only turn.</span></div>
+        <div class="cmd-row"><span class="cmd-name">issue write · tests</span><span class="cmd-desc">An issue written from a few notes, in your team's template, and what to test once a bug is fixed.</span></div>
         <div class="cmd-row"><span class="cmd-name">block list</span><span class="cmd-desc">Every block, its files and Figma source.</span></div>
+        <div class="cmd-row"><span class="cmd-name">block usage</span><span class="cmd-desc">The pages that use each block, and how often people see and click it.</span></div>
+        <div class="cmd-row"><span class="cmd-name">inspect</span><span class="cmd-desc">What a project already has: blocks and variants, third parties, analytics, and what runs in each loading phase.</span></div>
+        <div class="cmd-row"><span class="cmd-name">rum</span><span class="cmd-desc">Core Web Vitals of real visitors, and the pages to look at.</span></div>
+        <div class="cmd-row"><span class="cmd-name">cdn setup · check</span><span class="cmd-desc">Your own CDN in front of the site, then a go-live check of the domain.</span></div>
+        <div class="cmd-row"><span class="cmd-name">pr scope · repo check</span><span class="cmd-desc">What to test in a pull request, and who can merge it.</span></div>
         <div class="cmd-row"><span class="cmd-name">integrate [type]</span><span class="cmd-desc">GTM, GA4, chat, Cookiebot or custom - in the delayed phase.</span></div>
         <div class="cmd-row"><span class="cmd-name">figma setup</span><span class="cmd-desc">Detect agents and local model servers, check Figma MCP, save prefs.</span></div>
         <div class="cmd-row"><span class="cmd-name">preview · publish [paths]</span><span class="cmd-desc">Pages via the AEM Admin API (a wizard with no paths), config from .edsrc.json.</span></div>
-        <div class="cmd-row"><span class="cmd-name">doctor · audit</span><span class="cmd-desc">Project health, loading strategy, security.</span></div>
+        <div class="cmd-row"><span class="cmd-name">doctor · audit</span><span class="cmd-desc">Project health, loading strategy, security, and the live pages after a release (<code>audit live</code>).</span></div>
       </div>
     </div>
   </section>
@@ -673,15 +684,16 @@
         <div class="section-header">
           <span class="eyebrow">05 / Desktop app</span>
           <h2 class="h2">The same EDS, in a window.</h2>
-          <p class="studio-lede">AEM EDS Studio is the desktop app built on aem-eds-kit. Anyone on the team takes a feature from idea to pull request: paste a design link or describe a block, review it on desktop, tablet and mobile, click what to change, apply the changes or undo them. Developers review and merge.</p>
+          <p class="studio-lede">AEM EDS Studio is the desktop app built on aem-eds-kit. Anyone on the team takes a feature from idea to pull request: paste a design link or describe a block, review it on desktop, tablet and mobile, and click what to change. Developers review it, and it goes live from the same window.</p>
         </div>
         <ul class="studio-points">
-          <li>Runs the bundled <code>eds</code> for every step; no Node to install.</li>
+          <li>Runs the bundled <code>eds</code> for every step, with no Node to install.</li>
           <li>Uses the agent you already have, signed in with your own account.</li>
-          <li>A Home and a short tour for each role: developer, manager, QA and content author.</li>
+          <li>A Home and a short tour for each role: Manager, DEV, QA, DevOps and Author.</li>
+          <li>Changes blocks, any project file, and page texts in DA or AEM. You accept each change first.</li>
           <li>A draft is one working copy. Nothing reaches GitHub until its pull request.</li>
-          <li>Copies a block as a table to paste into Document Authoring (da.live).</li>
-          <li>Every agent run numbered and kept. A palette shows them while the app is in the background.</li>
+          <li>Issues and QA reports with screenshots go to GitHub, Jira or Azure DevOps.</li>
+          <li>Releases merges what is ready, publishes the pages and checks the live site.</li>
           <li>Updates itself.</li>
         </ul>
         <div class="studio-dl" data-studio-dl>
@@ -700,6 +712,20 @@
       <figure class="studio-shot">
         <img src="studio/review.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="AEM EDS Studio: a draft under review next to the side menu, with the device switch, Select, Undo and Accept over the preview and the box for changes under it">
       </figure>
+      <div class="studio-tour">
+        <figure>
+          <img src="studio/board.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="The Work board: issues and pull requests in six columns from To do to Done, with who each card waits for and the time against the estimate">
+          <figcaption><strong>Work board</strong>GitHub issues and pull requests from To do to Done, with who each one waits for, its estimate and the time spent.</figcaption>
+        </figure>
+        <figure>
+          <img src="studio/code.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="The Code screen: the file tree, cards.js with three lines selected, and the chat's answer about them with a proposed change">
+          <figcaption><strong>Code</strong>The project's files in VS Code's editor. Select code to ask about it, switch branches, commit and open a pull request.</figcaption>
+        </figure>
+        <figure>
+          <img src="studio/performance.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="The Performance screen: LCP, INP and CLS of real visitors on a scale, and what to fix with the biggest win first">
+          <figcaption><strong>Performance</strong>Core Web Vitals of real visitors and what to fix, the biggest win first.</figcaption>
+        </figure>
+      </div>
     </div>
   </section>
 
@@ -758,11 +784,11 @@ Ensure Node.js v22 or newer is installed, then install the aem-eds-kit CLI and v
 Check first:
 Run `node --version`.
 
-If Node.js is already installed and the major version is 20 or higher:
+If Node.js is already installed and the major version is 22 or higher:
 Do not install or modify Node.js. Continue to the aem-eds-kit install.
 
 If Node.js is missing or older than v22:
-Install an official Node.js release with major version 20 or higher.
+Install an official Node.js release with major version 22 or higher.
 
 Install policy:
 Use an existing package manager only if it is already installed.
@@ -786,7 +812,7 @@ https://nodejs.org/download/release/latest/
 
 Verify Node:
 After installing, run `node --version` again.
-Only continue if the major version is 20 or higher.
+Only continue if the major version is 22 or higher.
 
 Install the CLI:
 Use the package manager the user already works with. Check `pnpm --version` and `yarn --version`; if neither is installed, use npm (it ships with Node.js). Do not install pnpm or yarn just for this task.
@@ -821,7 +847,6 @@ If everything completes, tell the user they are set up and what to do next:
           <span class="road-ver">Next</span>
           <ul class="road-list">
             <li><strong>Previews that look like the design.</strong> The preview gets the design's real copy and images, so it matches 1:1 - the block itself still reads authored content.</li>
-            <li><strong>A self-check against the design.</strong> Render the block, compare it with the Figma frame or the page, and fix what differs in a second pass.</li>
             <li><strong>Every breakpoint.</strong> Read the design at mobile, tablet and desktop widths, not just one.</li>
           </ul>
         </div>

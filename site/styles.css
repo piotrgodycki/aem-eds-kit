@@ -742,8 +742,14 @@ table.flags { display: block; max-width: 100%; overflow-x: auto; }
 .studio-meta a:hover { color: var(--accent); }
 .studio-shot { margin: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.9); }
 .studio-shot img { display: block; width: 100%; height: auto; }
+/* Three more screens under the text and the main picture. */
+.studio-tour { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.studio-tour figure { margin: 0; }
+.studio-tour img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; }
+.studio-tour figcaption { margin-top: 14px; font-size: 15px; line-height: 1.55; color: var(--muted); }
+.studio-tour strong { display: block; color: var(--paper); font-weight: 600; }
 @media (max-width: 960px) {
-  .studio { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .studio, .studio-tour { grid-template-columns: minmax(0, 1fr); gap: 32px; }
 }
 @media (max-width: 560px) {
   .studio-dl { align-self: stretch; }
