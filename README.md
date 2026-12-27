@@ -73,10 +73,13 @@ Every command has `--help`; the full reference is on the **[docs page](https://p
 ## Desktop app
 
 **[AEM EDS Studio](https://github.com/piotrgodycki/aem-eds-studio)** is the desktop app on top of this CLI (macOS), for the whole team.
-- **Home for each role:** developer, manager, QA and content author, with a short tour of the parts that role uses.
+- **Home for each role:** Manager, DEV, QA, DevOps and Author, with a short tour of the parts that role uses.
 - **Chat:** describe a block in plain words or bring a design, a screenshot or a pull request.
 - **Review:** on desktop, tablet and phone, in rounds of changes.
 - **Accept:** a developer accepts the block onto a branch.
+- **Code:** the project's files in VS Code's editor, with branches, commits and a chat about the selected code.
+- **Work board and Releases:** issues and pull requests from To do to Done, with estimates and time, then merged, published and checked on the live site.
+- **Performance:** Core Web Vitals of real visitors and what to fix first.
 - **Phone:** pair it to follow the work from your phone.
 
 It runs `eds` for every step, so new capabilities land in this CLI first. Download it from the [site](https://piotrgodycki.github.io/aem-eds-kit/#studio).
