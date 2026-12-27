@@ -5,13 +5,9 @@
  * returns a list of findings.
  */
 
-import { loadOptional } from "../optional-dep.js";
+import { openBrowser } from "./visual.js";
 
-const INSTALL_HINT =
-	"Content checks need Playwright. Install it with:\n" +
-	"  npm i -D playwright && npx playwright install chromium";
-
-interface Finding {
+export interface Finding {
 	level: "error" | "warn";
 	rule: string;
 	detail: string;
@@ -103,10 +99,7 @@ export async function auditRoute(
 	width: number,
 	mockHtml?: string,
 ): Promise<Finding[]> {
-	// biome-ignore lint/suspicious/noExplicitAny: optional dep, no types installed
-	const pw = await loadOptional<{ chromium: any }>("playwright");
-	if (!pw) throw new Error(INSTALL_HINT);
-	const browser = await pw.chromium.launch();
+	const browser = await openBrowser();
 	try {
 		const page = await browser.newPage({ viewport: { width, height: 900 } });
 		await page.goto(url, { waitUntil: "networkidle" });
