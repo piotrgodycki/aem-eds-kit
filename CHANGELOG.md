@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.158] - 2026-12-27
+
 ### Added
 - `eds issue write` writes epics (`--kind epic`): Goal, In scope, Out of scope and Done when (EDS-341)
 - `eds issue write` writes to a team's own template: pass `template: {sections, rules}` in `--input`, the headings with a hint under each and the team's rules, and the agent keeps those headings in that order. Notes that already use them are improved, not replaced (EDS-341)
@@ -678,6 +680,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/aem-eds-kit/commits/main
+[0.4.158]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.158
 [0.4.157]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.157
 [0.4.155]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.155
 [0.4.154]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.154
