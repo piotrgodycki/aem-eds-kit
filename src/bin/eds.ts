@@ -1102,7 +1102,8 @@ program
 	.description(
 		"Core Web Vitals (LCP, INP, CLS at the 75th percentile) and the pages to look at, from the site's RUM data; the domain key comes from EDS_RUM_DOMAINKEY",
 	)
-	.requiredOption("--domain <host>", "The site's domain, as RUM records it, e.g. www.example.com")
+	.option("--domain <host>", "The site's domain, as RUM records it, e.g. www.example.com")
+	.option("--sites", "List the domains the project is known by, to pick --domain from")
 	.option("--days <n>", "How many days back, 1 to 31 (default 7)")
 	.option("--device <device>", "mobile, desktop or all (default mobile)")
 	.action(async (options) => {
