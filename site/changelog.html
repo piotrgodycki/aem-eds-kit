@@ -55,6 +55,13 @@
     <p class="lead">All notable changes to this project are documented here. The format is based on <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>, and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
     <p>Each fix links to its issue; the issue links to the pull request that closed it. Source: <a href="https://github.com/piotrgodycki/aem-eds-kit/blob/main/CHANGELOG.md" style="color:var(--accent)">CHANGELOG.md</a>.</p>
 
+    <section class="cl-version" id="unreleased">
+      <h2><a href="https://github.com/piotrgodycki/aem-eds-kit/commits/main">Unreleased</a> <span class="cl-date">on main, not yet on npm</span></h2>
+      <h3>Added</h3>
+      <ul>
+        <li><code>eds template page &lt;spec&gt; --path /campaigns/summer-sale --title "Summer sale"</code> starts a new page in DA (da.live) from a template spec: its sections with their style, its blocks with their variants and starting content, and the page's title and description. It previews the page, never writes over one that exists, and doesn't publish. With <code>--json</code> it is a <code>page-created</code> event with the DA editor's and the preview's addresses (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/349">EDS-349</a>)</li>
+      </ul>
+    </section>
     <section class="cl-version" id="v0-4-160">
       <h2><a href="https://www.npmjs.com/package/aem-eds-kit/v/0.4.160">v0.4.160</a> <span class="cl-date">2026-12-27</span></h2>
       <h3>Added</h3>

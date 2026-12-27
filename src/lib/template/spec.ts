@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { IMAGE_TEXT, imagesAs } from "../block-table.js";
 
 /**
  * A page template as aem-eds-studio's template builder edits it: sections in
@@ -102,6 +103,40 @@ async function blockHtml(
 	return `<div class="${classes}">${rows.join("")}</div>`;
 }
 
+/** A section's blocks, one after another. */
+const sectionBlocks = async (root: string, section: TemplateSpec["sections"][number]) =>
+	(await Promise.all(section.blocks.map((b) => blockHtml(root, b)))).join("\n");
+
+/** A block of settings as authors write it: a name and a value per row. */
+const settingsBlock = (name: string, rows: Array<[string, string]>) =>
+	`<div class="${name}">${rows
+		.map(([key, value]) => `<div><div>${key}</div><div>${esc(value)}</div></div>`)
+		.join("")}</div>`;
+
+/**
+ * The template as a new page's document, as an author keeps it in DA: a section's
+ * style in a section-metadata block, and the page's title and description in a
+ * metadata block. A sample's images belong to the project's code, so a line of
+ * text stands in for each one.
+ */
+export async function templateDocument(
+	root: string,
+	spec: TemplateSpec,
+	page: { title: string; description?: string },
+): Promise<string> {
+	const sections: string[] = [];
+	for (const s of spec.sections) {
+		const style = s.style?.length
+			? `\n${settingsBlock("section-metadata", [["Style", s.style.join(", ")]])}`
+			: "";
+		sections.push(`<div>${imagesAs(await sectionBlocks(root, s), IMAGE_TEXT)}${style}</div>`);
+	}
+	const metadata: Array<[string, string]> = [["Title", page.title]];
+	if (page.description) metadata.push(["Description", page.description]);
+	sections.push(`<div>${settingsBlock("metadata", metadata)}</div>`);
+	return `<body>\n<header></header>\n<main>\n${sections.join("\n")}\n</main>\n<footer></footer>\n</body>\n`;
+}
+
 /**
  * The page's `<main>`: a div per section with its blocks. EDS applies a section's
  * style before it delivers the page, as classes on the section div, so the
@@ -110,9 +145,8 @@ async function blockHtml(
 export async function templateMain(root: string, spec: TemplateSpec): Promise<string> {
 	const sections: string[] = [];
 	for (const s of spec.sections) {
-		const blocks = await Promise.all(s.blocks.map((b) => blockHtml(root, b)));
 		const style = s.style?.length ? ` class="${esc(s.style.join(" "))}"` : "";
-		sections.push(`<div${style}>${blocks.join("\n")}</div>`);
+		sections.push(`<div${style}>${await sectionBlocks(root, s)}</div>`);
 	}
 	return `<main>\n${sections.join("\n")}\n</main>`;
 }

@@ -259,6 +259,15 @@ type EdsEvent =
 			preview: string | null;
 	  }
 	| {
+			/** A new page in DA made from a template (eds template page). */
+			type: "page-created";
+			path: string;
+			/** The page's address in the DA editor. */
+			editor: string;
+			/** Its aem.page preview, or null when the preview didn't run. */
+			preview: string | null;
+	  }
+	| {
 			/** An issue the agent wrote from a person's notes, for them to edit and accept (eds issue write). */
 			type: "issue-draft";
 			kind: "epic" | "feature" | "bug" | "task";

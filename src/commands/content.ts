@@ -59,7 +59,7 @@ function projectPage(p: string) {
 }
 
 /** Whether the pages are in AEM: named by --author, or an AEM mountpoint, or no DA to go to. */
-async function inAem(root: string, options: ContentOptions): Promise<boolean> {
+export async function inAem(root: string, options: ContentOptions): Promise<boolean> {
 	if (options.author) return true;
 	if (options.org && options.site) return false;
 	const { model, mountpoint } = await detectAuthoring(root);
@@ -69,7 +69,11 @@ async function inAem(root: string, options: ContentOptions): Promise<boolean> {
 }
 
 /** The page's DA org and site: the flags, else .edsrc.json, else fstab.yaml. */
-async function inDa(root: string, page: string, options: ContentOptions) {
+export async function inDa(
+	root: string,
+	page: string,
+	options: Pick<ContentOptions, "org" | "site">,
+) {
 	const detected = await detectAuthoring(root);
 	const rc = path.join(root, ".edsrc.json");
 	const admin = existsSync(rc)
@@ -170,6 +174,13 @@ export async function contentPropose(p: string, options: ContentOptions): Promis
 	}
 }
 
+/** Write a page's document to DA and preview it. The preview's result is null without a GitHub repository. */
+export async function saveToDa(w: NonNullable<Awaited<ReturnType<typeof inDa>>>, html: string) {
+	await pushToDa(w.org, w.site, w.page, html, w.token);
+	const repo = await originRepo(w.root);
+	return repo ? previewPage({ org: repo.owner, site: repo.repo }, w.page) : null;
+}
+
 /** `eds content put <path> --file <file>`: write the accepted document to DA and preview the page. */
 export async function contentPut(p: string, options: ContentOptions): Promise<void> {
 	const at = projectPage(p);
@@ -188,9 +199,7 @@ export async function contentPut(p: string, options: ContentOptions): Promise<vo
 	}
 	const w = await inDa(at.root, at.page, options);
 	if (!w) return;
-	await pushToDa(w.org, w.site, w.page, await readFile(file, "utf-8"), w.token);
-	const repo = await originRepo(w.root);
-	const preview = repo ? await previewPage({ org: repo.owner, site: repo.repo }, w.page) : null;
+	const preview = await saveToDa(w, await readFile(file, "utf-8"));
 	events.emit({
 		type: "content-saved",
 		path: w.page,

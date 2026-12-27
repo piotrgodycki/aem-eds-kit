@@ -347,7 +347,7 @@ export async function draftContent(
 	const dir = versionDir(root, name, v);
 	const file = path.join(dir, `_${name}.preview.html`);
 	const css = path.join(dir, `${name}.css`);
-	const { blockTable, blockVariants } = await import("../lib/block-table.js");
+	const { blockTable, blockVariants, IMAGE_TEXT } = await import("../lib/block-table.js");
 	const variants = existsSync(css) ? blockVariants(await readFile(css, "utf-8"), name) : [];
 	// A draft made from a block already in blocks/ may have no sample content: the agent
 	// writes it from the block's code, and it stays with the draft (its preview shows it too).
@@ -357,7 +357,7 @@ export async function draftContent(
 		sample ? await readFile(file, "utf-8") : `<div class="${name}"><div><div></div></div></div>`,
 		{
 			base: draft.preview,
-			imageText: "[Add your image here]",
+			imageText: IMAGE_TEXT,
 			// --variant "" copies the block with no style; without the flag, the sample's own.
 			variants:
 				options.variant === undefined
