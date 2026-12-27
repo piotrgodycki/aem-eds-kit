@@ -17,6 +17,38 @@ describe("issue writing", () => {
 		);
 	});
 
+	it("writes an epic in its own sections", () => {
+		const epic = buildIssuePrompt({ kind: "epic", title: "Checkout", notes: "" });
+		expect(epic).toContain("## Out of scope");
+		expect(epic).toContain("It is an epic");
+	});
+
+	it("writes to the team's template and rules instead of the kind's sections", () => {
+		const prompt = buildIssuePrompt({
+			kind: "bug",
+			title: "Price missing",
+			notes: "## Seen\nNo price on phones",
+			template: {
+				sections: "## Seen\nWhat the visitor sees.\n\n## Wanted",
+				rules: "Name the device.",
+			},
+		});
+		expect(prompt).toContain("## Seen\nWhat the visitor sees.\n\n## Wanted");
+		expect(prompt).toContain("The team's rules for this kind of issue:\nName the device.");
+		expect(prompt).not.toContain("## Steps to reproduce");
+		expect(prompt).toContain("Keep what the person wrote under each");
+	});
+
+	it("falls back to the kind's sections when the template has no heading", () => {
+		const prompt = buildIssuePrompt({
+			kind: "task",
+			title: "t",
+			notes: "",
+			template: { sections: "just words" },
+		});
+		expect(prompt).toContain("## Done when");
+	});
+
 	it("changes a written issue as asked, keeping the rest", () => {
 		const prompt = buildIssuePrompt({
 			kind: "task",

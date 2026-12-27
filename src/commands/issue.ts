@@ -9,7 +9,7 @@ import { loadConfig } from "../lib/config.js";
 import { blockDir, readDraft, versionDir } from "../lib/draft.js";
 import { events } from "../lib/events.js";
 import { buildTestsPrompt, parseTestCases } from "../lib/issue-tests.js";
-import { buildIssuePrompt, type IssueNotes, parseIssue } from "../lib/issue-write.js";
+import { buildIssuePrompt, ISSUE_KINDS, type IssueNotes, parseIssue } from "../lib/issue-write.js";
 import { logger } from "../lib/logger.js";
 import { findProjectRoot } from "../lib/project.js";
 import type { AgentType } from "../types/index.js";
@@ -64,15 +64,23 @@ function insideProject(paths: unknown[]): string[] {
 /** The notes from `--input` (a JSON file) or the flags. */
 async function readNotes(o: IssueOptions): Promise<IssueNotes | null> {
 	const raw = o.input ? (JSON.parse(await readFile(o.input, "utf-8")) as Partial<IssueNotes>) : o;
-	const kind = (["feature", "bug", "task"] as const).find((k) => k === raw.kind) ?? null;
+	const kind = ISSUE_KINDS.find((k) => k === raw.kind) ?? null;
 	const title = typeof raw.title === "string" ? raw.title.trim() : "";
 	if (!kind || !title) return null;
 	const notes = typeof (raw as IssueNotes).notes === "string" ? (raw as IssueNotes).notes : "";
-	const { block, current, change, attachments } = raw as IssueNotes;
+	const { block, current, change, attachments, template } = raw as IssueNotes;
 	return {
 		kind,
 		title,
 		notes,
+		...(typeof template?.sections === "string"
+			? {
+					template: {
+						sections: template.sections.slice(0, 4000),
+						...(typeof template.rules === "string" ? { rules: template.rules.slice(0, 2000) } : {}),
+					},
+				}
+			: {}),
 		...(block && /^[a-z0-9-]+$/.test(block.name) ? { block } : {}),
 		...(current && typeof current.title === "string" && typeof current.body === "string" && change
 			? { current, change: String(change).slice(0, 2000) }
@@ -87,7 +95,7 @@ export async function issueWrite(options: IssueOptions): Promise<void> {
 	const notes = await readNotes(options);
 	if (!notes) {
 		logger.error(
-			'Give a kind and a title: eds issue write --kind feature|bug|task --title "..." --notes "..."',
+			'Give a kind and a title: eds issue write --kind epic|feature|bug|task --title "..." --notes "..."',
 		);
 		process.exitCode = 1;
 		return;

@@ -249,7 +249,7 @@ type EdsEvent =
 	| {
 			/** An issue the agent wrote from a person's notes, for them to edit and accept (eds issue write). */
 			type: "issue-draft";
-			kind: "feature" | "bug" | "task";
+			kind: "epic" | "feature" | "bug" | "task";
 			title: string;
 			/** Markdown. */
 			body: string;
