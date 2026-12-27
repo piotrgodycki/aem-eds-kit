@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.161] - 2026-12-27
+
 ### Added
 - `eds template page <spec> --path /campaigns/summer-sale --title "Summer sale"` starts a new page in DA (da.live) from a template spec: its sections with their style, its blocks with their variants and starting content, and the page's title and description. It previews the page, never writes over one that exists, and doesn't publish. With `--json` it is a `page-created` event with the DA editor's and the preview's addresses (EDS-349)
 
@@ -696,6 +698,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/aem-eds-kit/commits/main
+[0.4.161]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.161
 [0.4.160]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.160
 [0.4.159]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.159
 [0.4.158]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.158
