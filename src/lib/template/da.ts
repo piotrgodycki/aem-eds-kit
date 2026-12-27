@@ -15,6 +15,24 @@ export function daEditUrl(org: string, site: string, path: string): string {
 	return `https://da.live/edit#/${org}/${site}/${clean}`;
 }
 
+/** Whether DA has a page at this path. Throws when DA won't say, so a page is never written blind. */
+export async function daPageExists(
+	org: string,
+	site: string,
+	path: string,
+	token?: string,
+): Promise<boolean> {
+	const res = await fetch(daSourceUrl(org, site, path), {
+		headers: token ? { Authorization: `Bearer ${token}` } : {},
+		signal: AbortSignal.timeout(20_000),
+	});
+	if (res.status === 404) return false;
+	if (res.ok) return true;
+	if (res.status === 401 || res.status === 403)
+		throw new Error("DA refused access. Set DA_TOKEN to a token with access to the site.");
+	throw new Error(`DA answered ${res.status} for ${path}.`);
+}
+
 /**
  * Push HTML to a DA source path. Open projects accept anonymous writes; others
  * need an IMS token (pass it in, e.g. from a `DA_TOKEN` env var).

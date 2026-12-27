@@ -127,6 +127,7 @@
       <a href="#template">template new</a>
       <a href="#template-preview">template preview</a>
       <a href="#template-shot">template shot</a>
+      <a href="#template-page">template page</a>
       <span class="toc-group">Blocks</span>
       <a href="#from-design">block from-design</a>
       <a href="#draft">draft</a>
@@ -372,6 +373,18 @@
         <table class="flags">
           <tr><td>--site &lt;url&gt;</td><td>The site for /nav, /footer and their images (default: the main branch's aem.page preview)</td></tr>
           <tr><td>--port &lt;port&gt;</td><td>Port for the page while the picture is taken (default 8790)</td></tr>
+        </table>
+      </section>
+
+      <section class="cmd" id="template-page">
+        <h2>eds template page <span class="accent">&lt;spec&gt;</span></h2>
+        <p><strong>A new page that starts as a template</strong>, in DA (da.live). It takes the same spec as <code>eds template preview</code> and writes the page's document: the sections in order, a section's style in a <code>section-metadata</code> block, each block with its variants and starting content, and the title and description in a <code>metadata</code> block. A block with no starting content gets the text of its own sample, with "[Add your image here]" in place of each image. The page is previewed on aem.page and not published. <strong>It never writes over a page</strong>: when there is one at that address, it stops. The token comes from <code>DA_TOKEN</code>. Pages in AEM (the Universal Editor) aren't supported yet. With <code>--json</code> the page's DA editor and preview addresses are in a <code>page-created</code> event. aem-eds-studio's New page runs it.</p>
+        <pre><span class="c">$</span> eds template page templates/campaign.json --path /campaigns/summer-sale --title "Summer sale"</pre>
+        <table class="flags">
+          <tr><td>--path &lt;path&gt;</td><td>The new page's address: lower case letters, digits and dashes</td></tr>
+          <tr><td>--title &lt;title&gt;</td><td>The page's title</td></tr>
+          <tr><td>--description &lt;text&gt;</td><td>The page's description, for search results</td></tr>
+          <tr><td>--org / --site</td><td>The DA org and site (else from <code>.edsrc.json</code> or <code>fstab.yaml</code>)</td></tr>
         </table>
       </section>
 

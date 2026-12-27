@@ -59,6 +59,10 @@
       <h2><a href="https://github.com/piotrgodycki/aem-eds-kit/commits/main">Unreleased</a> <span class="cl-date">on main, not yet on npm</span></h2>
       <h3>Added</h3>
       <ul>
+        <li><code>eds template page &lt;spec&gt; --path /campaigns/summer-sale --title "Summer sale"</code> starts a new page in DA (da.live) from a template spec: its sections with their style, its blocks with their variants and starting content, and the page's title and description. It previews the page, never writes over one that exists, and doesn't publish. With <code>--json</code> it is a <code>page-created</code> event with the DA editor's and the preview's addresses (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/349">EDS-349</a>)</li>
+      </ul>
+      <h3>Added</h3>
+      <ul>
         <li><code>eds draft check &lt;name&gt; [version]</code> says whether a draft version is ready for its pull request: the content, link and accessibility check of <code>eds block check</code>, then the project's own stylelint and eslint. It reports and changes nothing. With <code>--json</code> it is a <code>draft-check</code> event (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/347">EDS-347</a>)</li>
       </ul>
       <h3>Fixed</h3>

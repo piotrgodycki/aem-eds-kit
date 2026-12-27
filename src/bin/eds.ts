@@ -149,6 +149,22 @@ template
 		});
 	});
 template
+	.command("page <spec>")
+	.description(
+		"A new page in DA that starts as a template (its blocks, variants and starting content), and its preview. It never writes over a page and doesn't publish",
+	)
+	.requiredOption("--path <path>", "The new page's address, e.g. /campaigns/summer-sale")
+	.requiredOption("--title <title>", "The page's title")
+	.option("--description <text>", "The page's description, for search results")
+	.option("--org <org>", "DA org (else from .edsrc.json or fstab.yaml)")
+	.option("--site <site>", "DA site (else from .edsrc.json or fstab.yaml)")
+	.action(async (spec: string, options) => {
+		await withEvents("template page", async () => {
+			const { templatePageNew } = await import("../commands/template-page.js");
+			await templatePageNew(spec, options);
+		});
+	});
+template
 	.command("shot <spec>")
 	.description("A small picture of the top of a template's page, saved as a PNG next to the spec")
 	.option("--port <port>", "Port for the page while the picture is taken (default: 8790)")

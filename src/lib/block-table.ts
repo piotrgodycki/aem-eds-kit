@@ -80,8 +80,11 @@ const plain = (html: string) =>
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-/** A cell's pictures (and bare images) as a line of text the author replaces with their own. */
-const imagesAs = (html: string, text: string) =>
+/** What stands in for a sample's image, for the author's own. */
+export const IMAGE_TEXT = "[Add your image here]";
+
+/** Pictures (and bare images) as a line of text the author replaces with their own. */
+export const imagesAs = (html: string, text: string) =>
 	html
 		.replace(/<picture\b[\s\S]*?<\/picture>/gi, `<p>${esc(text)}</p>`)
 		.replace(/<img\b[^>]*>/gi, `<p>${esc(text)}</p>`);
