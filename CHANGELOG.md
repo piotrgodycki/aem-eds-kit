@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.160] - 2026-12-27
+
 ### Added
 - `eds draft check <name> [version]` says whether a draft version is ready for its pull request: the content, link and accessibility check of `eds block check`, then the project's own stylelint and eslint. It reports and changes nothing. With `--json` it is a `draft-check` event (EDS-347)
 
@@ -691,6 +693,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/aem-eds-kit/commits/main
+[0.4.160]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.160
 [0.4.159]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.159
 [0.4.158]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.158
 [0.4.157]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.157
