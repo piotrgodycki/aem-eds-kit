@@ -57,7 +57,7 @@
     "@inquirer/prompts": "^8.8.0",
     "chalk": "^6.0.1",
     "commander": "^13.0.0",
-    "execa": "^9.5.0",
+    "execa": "^10.2.1",
     "fast-xml-parser": "^5.11.2",
     "ora": "^10.0.0",
     "yaml": "^2.6.0",
