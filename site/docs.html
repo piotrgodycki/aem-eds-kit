@@ -865,12 +865,15 @@
       <section class="cmd" id="rum">
         <h2>eds rum</h2>
         <p>Core Web Vitals from the site's RUM data (Operational Telemetry), counted as the RUM Explorer does: LCP, INP and CLS at the 75th percentile weighted by page views, the share of page views that are good, need work or are poor, and the pages to look at first. The domain key Adobe gives for the site comes from <code>EDS_RUM_DOMAINKEY</code>, never a flag, so it doesn't show in the list of running processes. <code>EDS_RUM_HOST</code> overrides the bundles API's address. iOS doesn't report Core Web Vitals, so mobile counts Android.</p>
+        <p>Not sure which domain RUM records the site under? <code>--sites</code> lists the ones the project is known by: the production domain read from the live site (its canonical link and sitemap), then the repository on <code>aem.live</code> and <code>aem.page</code>. Adobe has no list of domains with data that can be read without a key, so these are the ones to try. With <code>--json</code> it emits a <code>rum-sites</code> event.</p>
         <pre><span class="c">$</span> EDS_RUM_DOMAINKEY=… eds rum --domain www.example.com
-<span class="c">$</span> eds rum --domain www.example.com --days 30 --device desktop</pre>
+<span class="c">$</span> eds rum --domain www.example.com --days 30 --device desktop
+<span class="c">$</span> eds rum --sites</pre>
         <table class="flags">
           <tr><td>--domain &lt;host&gt;</td><td>The site's domain as RUM records it, e.g. <code>www.example.com</code></td></tr>
           <tr><td>--days &lt;n&gt;</td><td>How many days back, 1 to 31 (default 7)</td></tr>
           <tr><td>--device &lt;device&gt;</td><td><code>mobile</code> (default), <code>desktop</code> or <code>all</code></td></tr>
+          <tr><td>--sites</td><td>List the domains the project is known by, to pick <code>--domain</code> from</td></tr>
         </table>
       </section>
 

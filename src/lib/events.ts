@@ -312,6 +312,11 @@ type EdsEvent =
 			}>;
 	  }
 	| {
+			/** The domains the project is known by, which may have RUM data (eds rum --sites). */
+			type: "rum-sites";
+			sites: Array<{ host: string; from: string }>;
+	  }
+	| {
 			/** Core Web Vitals from the site's RUM data (eds rum). */
 			type: "rum";
 			domain: string;

@@ -1,11 +1,14 @@
 import chalk from "chalk";
 import { events } from "../lib/events.js";
 import { logger } from "../lib/logger.js";
+import { findProjectRoot } from "../lib/project.js";
 import { type Device, fetchBundles, summarizeRum, THRESHOLDS } from "../lib/rum.js";
+import { rumSites } from "../lib/rum-sites.js";
 import * as ui from "../lib/ui.js";
 
 interface RumOptions {
 	domain?: string;
+	sites?: boolean;
 	days?: string;
 	device?: string;
 }
@@ -17,11 +20,12 @@ const fmt = {
 };
 
 /**
- * `eds rum --domain <host>`: Core Web Vitals from the site's RUM data. The domain
- * key is read from EDS_RUM_DOMAINKEY only, never a flag, so it doesn't show in the
- * list of running processes.
+ * `eds rum --domain <host>`: Core Web Vitals from the site's RUM data, or with
+ * `--sites` the domains to pick from. The domain key is read from EDS_RUM_DOMAINKEY
+ * only, never a flag, so it doesn't show in the list of running processes.
  */
 export async function rum(options: RumOptions): Promise<void> {
+	if (options.sites) return listSites();
 	const domain = options.domain?.trim().toLowerCase();
 	const key = process.env.EDS_RUM_DOMAINKEY;
 	const days = Math.min(31, Math.max(1, Number.parseInt(options.days ?? "7", 10) || 7));
@@ -71,4 +75,22 @@ export async function rum(options: RumOptions): Promise<void> {
 				`  ${p.path.padEnd(40)} LCP ${rate("lcp", p.lcp)}  INP ${rate("inp", p.inp)}  CLS ${rate("cls", p.cls)}  ${chalk.dim(String(Math.round(p.views)))}`,
 			);
 	}
+}
+
+/** `eds rum --sites`: the domains the project is known by, to pick the one RUM records. */
+async function listSites(): Promise<void> {
+	const root = findProjectRoot();
+	if (!root) {
+		logger.error("Not inside an EDS project (no EDS project markers found).");
+		process.exitCode = 1;
+		return;
+	}
+	const sites = await rumSites(root);
+	events.emit({ type: "rum-sites", sites });
+	if (!sites.length) {
+		logger.info("No domains found: the project has no GitHub remote. Name one with --domain.");
+		return;
+	}
+	logger.info(ui.heading("Domains that may have RUM data", "pick one for --domain"));
+	for (const site of sites) logger.info(`  ${site.host}  ${chalk.dim(site.from)}`);
 }

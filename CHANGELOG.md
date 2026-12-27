@@ -6,6 +6,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- `eds rum --sites` lists the domains a project may have RUM data for: the production domain read from the live site (its canonical link and sitemap), then the repository on `aem.live` and `aem.page`, each with where it comes from. With `--json` it is a `rum-sites` event, so a tool can offer them instead of asking to type one (EDS-343)
+
 ## [0.4.158] - 2026-12-27
 
 ### Added
