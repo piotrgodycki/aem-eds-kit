@@ -150,6 +150,7 @@
       <a href="#ue">ue check / open</a>
       <a href="#model">model add</a>
       <span class="toc-group">Migrate</span>
+      <a href="#migrate-scan">migrate scan</a>
       <a href="#migrate">migrate component</a>
       <span class="toc-group">Scaffold</span>
       <a href="#scaffold-ue">scaffold ue</a>
@@ -758,6 +759,23 @@
         <pre><span class="c">$</span> eds model add hero teaser
 <span class="c">$</span> eds model add cards card cta-group
 <span class="c">$</span> eds model add hero            <span class="d"># interactive picker</span></pre>
+      </section>
+
+      <section class="cmd" id="migrate-scan">
+        <h2>eds migrate scan <span class="accent">[dir]</span></h2>
+        <p>Read an AEM project before migrating it: an AEM 6.5 or AEM as a Cloud Service repository with its <code>ui.apps</code>, <code>ui.content</code> and dispatcher folders. No agent and no network, it reads the source on disk (every <code>jcr_root</code>, the Java and the dispatcher configuration) and reports what each part becomes on Edge Delivery. Run it in the AEM project, or pass its folder. It doesn't need an EDS project.</p>
+        <p>Every component gets one of four kinds:</p>
+        <ul>
+          <li><strong>Nothing to build</strong>: it becomes plain content, such as a heading, a text, a picture or a section (Title, Text, Image, Container).</li>
+          <li><strong>A standard block</strong>: a Core Component with a block in Adobe's block collection (Carousel, Tabs, Accordion, Teaser, forms, navigation). Only the styling is yours.</li>
+          <li><strong>The agent ports it</strong>: it has its own HTL, JSP, Sling Model or dialog, or builds its markup on the server. The line says what it has.</li>
+          <li><strong>Needs a decision</strong>: Edge Delivery has no match (Content Fragments, social sharing, the PDF viewer, a component whose own form posts to AEM). The line says why.</li>
+        </ul>
+        <p>A proxy component is followed to the component it is built on, and each component comes with how often the content uses it, so the ones on no page can stay behind. The report ends with the rest of the project: pages and Experience Fragments, editable and static templates, policies and Style System styles, SCSS and LESS files, dispatcher redirects, Sling Models, servlets and OSGi configurations.</p>
+        <pre><span class="c">$</span> eds migrate scan                       <span class="d"># in the AEM project</span>
+<span class="c">$</span> eds migrate scan ../aem-guides-wknd
+<span class="c">$</span> eds --json migrate scan ../aem-guides-wknd   <span class="d"># a migration-scan event, for tools</span></pre>
+        <p>With <code>--json</code> the whole result is one <code>migration-scan</code> event: <code>platform</code> (<code>cloud</code>, <code>6.5</code> or <code>unknown</code>), <code>components</code> (each with <code>resourceType</code>, <code>path</code>, <code>builtOn</code>, <code>dialog</code>, <code>htl</code>, <code>jsp</code>, <code>slingModel</code>, <code>uses</code>, <code>pages</code>, <code>kind</code>, <code>becomes</code> and <code>why</code>) and the counts. A component's <code>path</code> is what <code>eds migrate component</code> takes.</p>
       </section>
 
       <section class="cmd" id="migrate">

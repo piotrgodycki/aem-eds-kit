@@ -102,6 +102,16 @@
     </g>
   </g>
 </svg></figure>
+    <h2>Start with a scan</h2>
+    <p>Before any block is written, read the whole AEM project. <code>eds migrate scan</code> takes an AEM 6.5 or AEM as a Cloud Service repository and, with no agent and no network, sorts every component into one of four kinds. That list is the scope of the migration, and the base of its estimate.</p>
+    <pre><span class="c">$</span> eds migrate scan ../aem-guides-wknd</pre>
+    <ul>
+      <li><strong>Nothing to build</strong>: Title, Text, Image and Container become plain content and sections.</li>
+      <li><strong>A standard block</strong>: Carousel, Tabs, Accordion, Teaser and forms have a block in Adobe's block collection.</li>
+      <li><strong>The agent ports it</strong>: a component with its own HTL, JSP, Sling Model or dialog.</li>
+      <li><strong>Needs a decision</strong>: Content Fragments, social sharing and other parts with no match on Edge Delivery.</li>
+    </ul>
+    <p>On Adobe's WKND project it finds 40 components, 28 of them on a page: 8 need nothing built, 8 are standard blocks, 8 go to the agent and 4 need a decision. It also counts the pages, templates, Style System styles, dispatcher redirects and backend code. See <a href="docs.html#migrate-scan">the reference</a>.</p>
     <h2>Two migrations, not one</h2>
     <p>Components and content move <em>differently</em> - and from different best sources. Keep them on separate tracks:</p>
     <div class="split">

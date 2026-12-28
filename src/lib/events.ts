@@ -13,6 +13,7 @@ import type { PageText } from "./aem/page-texts.js";
 import type { AskAction } from "./agents/ask.js";
 import type { ChangedFile } from "./change.js";
 import type { LivePage } from "./live-check.js";
+import type { MigrationScan } from "./migrate/scan.js";
 import type { Finding } from "./preview/content-check.js";
 import type { LintResult } from "./project-lint.js";
 
@@ -63,6 +64,7 @@ type EdsEvent =
 	  }
 	| { type: "drafts"; drafts: unknown[] }
 	| { type: "inventory"; inventory: unknown }
+	| { type: "migration-scan"; scan: MigrationScan }
 	| { type: "agents"; agents: unknown[] }
 	| {
 			type: "preview";

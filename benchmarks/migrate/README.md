@@ -1,0 +1,14 @@
+# The migration benchmark
+
+`pnpm run bench:migrate` scans Adobe's public AEM projects and compares the result with what a person decided after reading each component. It is how a change to the migration is measured: the score may go up, never down.
+
+Each `*.json` here is one project:
+
+- `repository` and `commit`: the project, pinned. It is fetched once into `tmp/benchmarks/`.
+- `platform`: `cloud` or `6.5`.
+- `kinds`: for every component, the kind a person gave it (`none`, `standard`, `agent` or `decision`). Where the scan disagrees, the run lists it.
+- `baseline`: how many components the scan gets right today. Raise it in the pull request that improves the score.
+
+The benchmark needs the network, so it is not part of the tests or the pre-push hook. Run it before a pull request that changes `src/lib/migrate/`.
+
+Only public projects belong here. A client's project is never added.

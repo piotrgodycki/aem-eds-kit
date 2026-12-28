@@ -197,8 +197,19 @@ program
 		await initProject(options);
 	});
 
-// eds migrate component <dir>
+// eds migrate scan | component
 const migrate = program.command("migrate").description("Migrate from classic AEM to EDS");
+migrate
+	.command("scan [dir]")
+	.description(
+		"Read an AEM project (6.5 or Cloud Service) and say what each component and the rest of it becomes on EDS",
+	)
+	.action(async (dir: string | undefined) => {
+		await withEvents("migrate scan", async () => {
+			const { migrateScan } = await import("../commands/migrate-scan.js");
+			await migrateScan(dir);
+		});
+	});
 migrate
 	.command("component [dir]")
 	.description("Migrate a classic AEM component's dialog into an EDS block + UE model")
