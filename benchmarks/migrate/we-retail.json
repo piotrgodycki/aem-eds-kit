@@ -3,7 +3,7 @@
 	"repository": "https://github.com/Adobe-Marketing-Cloud/aem-sample-we-retail.git",
 	"commit": "fb38f38c8c67608b8a16700fd97108bf00892e67",
 	"platform": "6.5",
-	"baseline": 42,
+	"baseline": 43,
 	"kinds": {
 		"content/breadcrumb": "agent",
 		"content/button": "agent",

@@ -3,7 +3,7 @@
 	"repository": "https://github.com/adobe/aem-cif-guides-venia.git",
 	"commit": "ad3e03b8d892fb0c53d45a9bb8775c73ee00e2ca",
 	"platform": "cloud",
-	"baseline": 56,
+	"baseline": 58,
 	"kinds": {
 		"accordion": "standard",
 		"breadcrumb": "agent",

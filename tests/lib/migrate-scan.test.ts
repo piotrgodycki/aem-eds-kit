@@ -173,7 +173,7 @@ describe("scanAemProject", () => {
 		);
 		await put(
 			"core/src/main/java/com/site/core/models/impl/ProductListing.java",
-			'import com.adobe.cq.commerce.api.Product;\nimport com.site.core.models.Listing;\n@Model(adaptables = Resource.class, resourceType = "site/components/products")\npublic class ProductListing implements Listing {}',
+			'import com.adobe.cq.commerce.api.Product;\nimport com.site.core.models.Listing;\n@Model(adaptables = Resource.class, resourceType = ProductListing.TYPE)\npublic class ProductListing implements Listing { static final String TYPE = "site/components/products"; }',
 		);
 
 		const scan = await scanAemProject(root);
@@ -186,6 +186,44 @@ describe("scanAemProject", () => {
 		expect(of("cart")?.kind).toBe("decision");
 		expect(of("orders")?.why).toContain("commerce");
 		expect(of("list")?.kind).toBe("agent");
+	});
+
+	it("reads where a form is sent, and which CIF models read the store", async () => {
+		await put(
+			`${apps}/form/.content.xml`,
+			component('sling:resourceSuperType="core/wcm/components/form/container/v2/container"'),
+		);
+		await put(
+			`${apps}/checkout/.content.xml`,
+			component('sling:resourceSuperType="core/wcm/components/form/container/v2/container"'),
+		);
+		await put(
+			`${content}/content/site/en/contact/.content.xml`,
+			page(
+				`<a sling:resourceType="site/components/form"\n actionType="core/wcm/components/form/actions/mail"/>` +
+					`<b actionType="commerce/components/actions/submitorder"\n sling:resourceType="site/components/checkout"/>`,
+			),
+		);
+		await put(`${apps}/hero/.content.xml`, component('jcr:title="Hero"'));
+		await put(
+			`${apps}/hero/hero.html`,
+			'<div data-sly-use.hero="com.adobe.cq.commerce.core.components.models.HeroImage"></div>',
+		);
+		await put(`${apps}/price/.content.xml`, component('jcr:title="Price"'));
+		await put(
+			`${apps}/price/price.html`,
+			'<div data-sly-use.p="com.adobe.cq.commerce.core.components.models.product.Product"></div>',
+		);
+
+		const scan = await scanAemProject(root);
+		const of = (name: string) => scan?.components.find((c) => c.name === name);
+		expect(of("form")).toMatchObject({ kind: "standard", becomes: "form" });
+		expect(of("checkout")).toMatchObject({
+			kind: "decision",
+			why: "Its forms are sent to commerce/components/actions/submitorder, which runs in AEM.",
+		});
+		expect(of("hero")?.kind).toBe("agent");
+		expect(of("price")?.kind).toBe("decision");
 	});
 
 	it("keeps a proxy that only changes the dialog as what it is built on", async () => {

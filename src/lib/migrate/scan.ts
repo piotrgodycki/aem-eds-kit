@@ -98,18 +98,33 @@ const AEM_ONLY: Record<AemOnly, string> = {
 	communities: "AEM Communities: ratings, reviews and comments have no place on Edge Delivery.",
 };
 
+/**
+ * AEM's commerce API and the CIF models that read the store. CIF's models for
+ * the header, the page, a button, a teaser and the hero image only give links
+ * and pictures, so a component that uses one of those is still a plain block.
+ */
+const COMMERCE_API =
+	/com\.(adobe|day)\.cq\.commerce\.(?!core\.components\.models\.(?:(?:header|page|common|button|teaser)\.|[A-Z]))/;
+
 /** What a Java source or an HTL file takes from AEM's commerce or Communities. */
 function aemOnly(source: string): AemOnly | undefined {
-	if (/com\.(adobe|day)\.cq\.commerce\./.test(source)) return "commerce";
+	if (COMMERCE_API.test(source)) return "commerce";
 	if (/com\.adobe\.cq\.social\.|resourceType\s*=\s*'social\//.test(source)) return "communities";
 	return undefined;
 }
 
-/** A Sling Model bound to other components (`@Model(resourceType = "…")`) is not this one's. */
+/**
+ * A Sling Model bound to other components (`@Model(resourceType = …)`) is not
+ * this one's. The types are read as written, or from a constant of the same file.
+ */
 function boundElsewhere(source: string, resourceType: string): boolean {
-	const bound = /@Model\s*\([^)]*resourceType\s*=\s*(\{[^}]*\}|"[^"]*")/.exec(source)?.[1] ?? "";
-	// Bound through a constant, it can't be read here, so it counts as this component's.
-	return bound.includes('"') && !bound.includes(`"${resourceType}"`);
+	const bound = /@Model\s*\([^)]*resourceType\s*=\s*(\{[^}]*\}|[^,)]+)/.exec(source)?.[1] ?? "";
+	const types = [...bound.matchAll(/"([^"]+)"|([A-Za-z_][\w.]*)/g)].map(
+		([, text, constant]) =>
+			text ?? new RegExp(`\\b${constant.split(".").pop()}\\s*=\\s*"([^"]+)"`).exec(source)?.[1],
+	);
+	// A type that can't be read might be this component's, so the model counts.
+	return types.length > 0 && types.every((t) => t !== undefined && t !== resourceType);
 }
 
 /**
@@ -206,7 +221,7 @@ const blockName = (name: string): string =>
 		.toLowerCase()
 		.replace(/[^a-z0-9]+/g, "-");
 
-function verdict(name: string, steps: RawComponent[], builtOn?: string): Verdict {
+function verdict(name: string, steps: RawComponent[], builtOn?: string, action?: string): Verdict {
 	const own = steps.find(hasMarkup);
 	if (builtOn && isPage(builtOn)) {
 		if (steps.some(isSinglePageApp))
@@ -222,6 +237,8 @@ function verdict(name: string, steps: RawComponent[], builtOn?: string): Verdict
 	if (known?.kind === "decision") return known;
 	const needs = steps.find((c) => c.needs)?.needs;
 	if (needs) return { kind: "decision", why: AEM_ONLY[needs] };
+	if (action)
+		return { kind: "decision", why: `Its forms are sent to ${action}, which runs in AEM.` };
 	if (steps.some((c) => c.form))
 		return {
 			kind: "decision",
@@ -258,7 +275,12 @@ const isPlaceholder = (c: RawComponent): boolean =>
 interface Usage {
 	uses: Map<string, number>;
 	pages: Map<string, number>;
+	/** A form action of the project's or AEM's own that a component's forms are sent to. */
+	actions: Map<string, string>;
 }
+
+/** The form actions an Edge Delivery form replaces as it is: mail and store, of Core and foundation. */
+const PLAIN_ACTION = /^(core\/wcm|foundation)\/components\/form\/actions\//;
 
 function countUses(xml: string, usage: Usage): void {
 	const seen = new Set<string>();
@@ -268,6 +290,11 @@ function countUses(xml: string, usage: Usage): void {
 		seen.add(type);
 	}
 	for (const type of seen) usage.pages.set(type, (usage.pages.get(type) ?? 0) + 1);
+	for (const [node] of xml.matchAll(/<[^<>]*\sactionType="[^<>]*>/g)) {
+		const type = attr(node, "sling:resourceType");
+		const action = relative(attr(node, "actionType") ?? "");
+		if (type && action && !PLAIN_ACTION.test(action)) usage.actions.set(relative(type), action);
+	}
 }
 
 async function platformOf(root: string, all: string[]): Promise<MigrationScan["platform"]> {
@@ -293,7 +320,7 @@ export async function scanAemProject(root: string): Promise<MigrationScan | null
 	const read = (file: string) => readFile(path.join(root, file), "utf-8");
 
 	const raw: RawComponent[] = [];
-	const usage: Usage = { uses: new Map(), pages: new Map() };
+	const usage: Usage = { uses: new Map(), pages: new Map(), actions: new Map() };
 	const scan: MigrationScan = {
 		platform: await platformOf(root, all),
 		components: [],
@@ -366,7 +393,7 @@ export async function scanAemProject(root: string): Promise<MigrationScan | null
 				slingModel: c.models.length > 0,
 				uses: usage.uses.get(c.resourceType) ?? 0,
 				pages: usage.pages.get(c.resourceType) ?? 0,
-				...verdict(name, steps, builtOn),
+				...verdict(name, steps, builtOn, usage.actions.get(c.resourceType)),
 			};
 		})
 		.sort((a, b) => b.uses - a.uses || a.name.localeCompare(b.name));
