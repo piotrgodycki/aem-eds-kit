@@ -7,6 +7,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Changed
+- The Desktop app section of the site is shorter and links to the studio's own site, https://piotrgodycki.github.io/aem-eds-studio/. The guide for teams moved there, and its old address redirects (EDS-351)
 - The site and README show AEM EDS Studio 0.4.14 (five roles, Work board, Code, Performance and Releases), and the front page lists `eds change`, `content`, `ask`, `issue`, `block usage`, `inspect`, `rum`, `cdn`, `pr scope` and `repo check` (EDS-345)
 
 ## [0.4.161] - 2026-12-27
