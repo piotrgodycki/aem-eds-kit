@@ -2,6 +2,8 @@
 
 `pnpm run bench:migrate` scans Adobe's public AEM projects and compares the result with what a person decided after reading each component. It is how a change to the migration is measured: the score may go up, never down.
 
+The projects: WKND (AEM as a Cloud Service, Core Components), We.Retail (AEM 6.5, with AEM's own commerce and Communities) and Venia (commerce through CIF).
+
 Each `*.json` here is one project:
 
 - `repository` and `commit`: the project, pinned. It is fetched once into `tmp/benchmarks/`.

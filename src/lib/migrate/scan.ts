@@ -80,13 +80,70 @@ interface RawComponent {
 	dialog: "touch" | "classic" | null;
 	htl: number;
 	jsp: number;
-	slingModel: boolean;
+	/** The Java classes its HTL uses. */
+	models: string[];
 	/** Its own HTL holds a form, which posts to AEM. */
 	form: boolean;
+	/** An address in AEM its markup calls from the browser, e.g. `/libs/granite/security/currentuser.json`. */
+	calls?: string;
+	/** The part of AEM its markup or Sling Model depends on, which Edge Delivery doesn't have. */
+	needs?: AemOnly;
 }
 
+type AemOnly = "commerce" | "communities";
+
+const AEM_ONLY: Record<AemOnly, string> = {
+	commerce:
+		"Reads AEM's commerce. On Edge Delivery the store comes from the commerce drop-ins or another service.",
+	communities: "AEM Communities: ratings, reviews and comments have no place on Edge Delivery.",
+};
+
+/** What a Java source or an HTL file takes from AEM's commerce or Communities. */
+function aemOnly(source: string): AemOnly | undefined {
+	if (/com\.(adobe|day)\.cq\.commerce\./.test(source)) return "commerce";
+	if (/com\.adobe\.cq\.social\.|resourceType\s*=\s*'social\//.test(source)) return "communities";
+	return undefined;
+}
+
+/** A Sling Model bound to other components (`@Model(resourceType = "…")`) is not this one's. */
+function boundElsewhere(source: string, resourceType: string): boolean {
+	const bound = /@Model\s*\([^)]*resourceType\s*=\s*(\{[^}]*\}|"[^"]*")/.exec(source)?.[1] ?? "";
+	// Bound through a constant, it can't be read here, so it counts as this component's.
+	return bound.includes('"') && !bound.includes(`"${resourceType}"`);
+}
+
+/**
+ * The same for a component's Sling Models: the class itself and the classes
+ * that implement it, which import it or sit in its package.
+ */
+function modelNeeds(c: RawComponent, java: Map<string, string>): AemOnly | undefined {
+	for (const model of c.models) {
+		const [, pkg, name] = /^(.*)\.(\w+)$/.exec(model) ?? [];
+		const implemented = new RegExp(`implements[^{]*\\b${name}\\b`);
+		const folder = `/${pkg.replaceAll(".", "/")}/`;
+		for (const [file, source] of java) {
+			const itself = file.endsWith(`${folder}${name}.java`);
+			const knows = source.includes(`import ${model};`) || file.includes(folder);
+			const implementsIt =
+				knows && implemented.test(source) && !boundElsewhere(source, c.resourceType);
+			if (itself || implementsIt) {
+				const needs = aemOnly(source);
+				if (needs) return needs;
+			}
+		}
+	}
+	return undefined;
+}
+
+/**
+ * An AEM address a page calls once it is in the browser: the signed-in user,
+ * the CSRF token, a servlet under /bin, the login. Edge Delivery serves none of them.
+ */
+const AEM_ENDPOINT =
+	/["'](\/libs\/granite\/(?:security|csrf)\/[^"'?]+|\/bin\/[\w./-]+|\/system\/sling\/(?:login|logout)|[^"']*j_security_check)/;
+
 /** A Java class named in `data-sly-use`, as against another HTL file or a script. */
-const USES_JAVA = /data-sly-use(?:\.\w+)?\s*=\s*"(?:\$\{\s*')?(?:[a-z_]\w*\.)+[A-Z]\w*/;
+const USES_JAVA = /data-sly-use(?:\.\w+)?\s*=\s*"(?:\$\{\s*')?((?:[a-z_]\w*\.)+[A-Z]\w*)/g;
 
 async function readComponent(root: string, file: string, all: string[]): Promise<RawComponent> {
 	const dir = path.posix.dirname(file);
@@ -105,20 +162,22 @@ async function readComponent(root: string, file: string, all: string[]): Promise
 		dialog: touch ? "touch" : classic ? "classic" : null,
 		htl: htl.length,
 		jsp: scripts.filter((f) => f.endsWith(".jsp")).length,
-		slingModel: sources.some((s) => USES_JAVA.test(s)),
+		models: sources.flatMap((s) => [...s.matchAll(USES_JAVA)].map((m) => m[1])),
 		form: sources.some((s) => /<form[\s>]/i.test(s)),
+		calls: sources.map((s) => AEM_ENDPOINT.exec(s)?.[1]).find(Boolean),
+		needs: sources.map(aemOnly).find(Boolean),
 	};
 }
 
-const hasOwn = (c: RawComponent): boolean =>
-	c.htl > 0 || c.jsp > 0 || c.slingModel || c.dialog !== null;
+/** Markup or logic of its own. A dialog alone only changes what an author fills in. */
+const hasMarkup = (c: RawComponent): boolean => c.htl > 0 || c.jsp > 0;
 
 /** What the component adds itself, for the line that says why the agent ports it. */
 function ownParts(c: RawComponent): string {
 	const parts = [
 		c.htl && `${c.htl} HTL ${c.htl === 1 ? "file" : "files"}`,
 		c.jsp && `${c.jsp} JSP ${c.jsp === 1 ? "file" : "files"}`,
-		c.slingModel && "a Sling Model",
+		c.models.length > 0 && "a Sling Model",
 		c.dialog === "touch" && "its own dialog",
 		c.dialog === "classic" && "a Classic UI dialog",
 	].filter(Boolean);
@@ -148,18 +207,32 @@ const blockName = (name: string): string =>
 		.replace(/[^a-z0-9]+/g, "-");
 
 function verdict(name: string, steps: RawComponent[], builtOn?: string): Verdict {
-	const own = steps.find(hasOwn);
+	const own = steps.find(hasMarkup);
+	if (builtOn && isPage(builtOn)) {
+		if (steps.some(isSinglePageApp))
+			return {
+				kind: "decision",
+				why: "The page of a single page app, which is a build of its own.",
+			};
+		return own
+			? { kind: "agent", becomes: "head.html and scripts.js", why: ownParts(own) }
+			: { kind: "none", becomes: "head.html" };
+	}
 	const known = builtOn ? verdictFor(builtOn) : undefined;
 	if (known?.kind === "decision") return known;
+	const needs = steps.find((c) => c.needs)?.needs;
+	if (needs) return { kind: "decision", why: AEM_ONLY[needs] };
 	if (steps.some((c) => c.form))
 		return {
 			kind: "decision",
 			why: "Its form posts to AEM. On Edge Delivery it needs somewhere else to send it.",
 		};
-	if (builtOn && isPage(builtOn))
-		return own
-			? { kind: "agent", becomes: "head.html and scripts.js", why: ownParts(own) }
-			: { kind: "none", becomes: "head.html" };
+	const calls = steps.find((c) => c.calls)?.calls;
+	if (calls)
+		return {
+			kind: "decision",
+			why: `Calls AEM from the browser (${calls}). Edge Delivery has no such address.`,
+		};
 	if (own) return { kind: "agent", becomes: blockName(name), why: ownParts(own) };
 	if (known) return known.kind === "agent" ? { ...known, becomes: blockName(name) } : known;
 	return {
@@ -168,6 +241,15 @@ function verdict(name: string, steps: RawComponent[], builtOn?: string): Verdict
 		why: builtOn ? `Built on ${builtOn}, which has no standard block.` : "Has no markup to read.",
 	};
 }
+
+/**
+ * A page component for a single page app, by what it is built on or by the
+ * names the AEM archetype gives them (`spa`, `remotepage`).
+ */
+const isSinglePageApp = (c: RawComponent): boolean =>
+	/^(spa-project-core\/|core\/wcm\/components\/spa\/)/.test(relative(c.superType ?? "")) ||
+	/(^|\/)(spa|remotepage)[^/]*$/i.test(c.resourceType) ||
+	/\b(SPA|single page app)/i.test(c.title ?? "");
 
 /** Editing placeholders (`tabs/new`): AEM's own, never on a page. */
 const isPlaceholder = (c: RawComponent): boolean =>
@@ -191,7 +273,7 @@ function countUses(xml: string, usage: Usage): void {
 async function platformOf(root: string, all: string[]): Promise<MigrationScan["platform"]> {
 	const poms = all.filter((f) => /^([^/]+\/)?pom\.xml$/.test(f));
 	const text = (await Promise.all(poms.map((f) => readFile(path.join(root, f), "utf-8")))).join();
-	if (text.includes("aem-sdk-api")) return "cloud";
+	if (/aem[-.]sdk[-.]api/.test(text)) return "cloud";
 	if (text.includes("uber-jar")) return "6.5";
 	return "unknown";
 }
@@ -253,14 +335,18 @@ export async function scanAemProject(root: string): Promise<MigrationScan | null
 	}
 	scan.templates.editable = templates.size;
 
+	const sources = new Map<string, string>();
 	for (const file of all) {
 		if (file.endsWith(".java") && !file.includes("/test/")) {
 			const java = await read(file);
+			sources.set(file, java);
 			if (/@Model\s*\(/.test(java)) scan.backend.slingModels += 1;
 			if (/extends\s+Sling\w*Servlet|@SlingServlet/.test(java)) scan.backend.servlets += 1;
 		} else if (!file.includes("jcr_root/") && /\.(rules|vhost|conf)$/.test(file))
 			scan.redirects += count(await read(file), /^\s*(RewriteRule|Redirect(Match)?)\s/gm);
 	}
+
+	for (const c of raw) c.needs ??= modelNeeds(c, sources);
 
 	const byType = new Map(raw.map((c) => [c.resourceType, c]));
 	scan.components = raw
@@ -277,7 +363,7 @@ export async function scanAemProject(root: string): Promise<MigrationScan | null
 				dialog: c.dialog,
 				htl: c.htl,
 				jsp: c.jsp,
-				slingModel: c.slingModel,
+				slingModel: c.models.length > 0,
 				uses: usage.uses.get(c.resourceType) ?? 0,
 				pages: usage.pages.get(c.resourceType) ?? 0,
 				...verdict(name, steps, builtOn),

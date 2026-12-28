@@ -136,6 +136,67 @@ describe("scanAemProject", () => {
 		});
 	});
 
+	it("sends to a person what depends on AEM at run time", async () => {
+		await put(`${apps}/account/.content.xml`, component('jcr:title="Account"'));
+		await put(
+			`${apps}/account/account.html`,
+			'<div data-user="/libs/granite/security/currentuser.json"></div>',
+		);
+		await put(
+			`${apps}/spa/.content.xml`,
+			component('jcr:title="Site SPA" sling:resourceSuperType="core/wcm/components/page/v3/page"'),
+		);
+		await put(
+			`${apps}/cart/.content.xml`,
+			component('sling:resourceSuperType="core/cif/components/commerce/minicart/v2/minicart"'),
+		);
+		// Its model is an interface: the class that implements it is the one that reads commerce.
+		await put(`${apps}/orders/.content.xml`, component('jcr:title="Orders"'));
+		await put(
+			`${apps}/orders/orders.html`,
+			'<div data-sly-use.orders="com.site.core.models.Orders"></div>',
+		);
+		await put("core/src/main/java/com/site/core/models/Orders.java", "public interface Orders {}");
+		await put(
+			"core/src/main/java/com/site/core/models/impl/OrdersImpl.java",
+			"import com.adobe.cq.commerce.api.CommerceSession;\nimport com.site.core.models.Orders;\npublic class OrdersImpl implements Orders {}",
+		);
+		// The same interface for another component: not this one's.
+		await put(`${apps}/list/.content.xml`, component('jcr:title="List"'));
+		await put(
+			`${apps}/list/list.html`,
+			'<ul data-sly-use.list="com.site.core.models.Listing"></ul>',
+		);
+		await put(
+			"core/src/main/java/com/site/core/models/Listing.java",
+			"public interface Listing {}",
+		);
+		await put(
+			"core/src/main/java/com/site/core/models/impl/ProductListing.java",
+			'import com.adobe.cq.commerce.api.Product;\nimport com.site.core.models.Listing;\n@Model(adaptables = Resource.class, resourceType = "site/components/products")\npublic class ProductListing implements Listing {}',
+		);
+
+		const scan = await scanAemProject(root);
+		const of = (name: string) => scan?.components.find((c) => c.name === name);
+		expect(of("account")).toMatchObject({
+			kind: "decision",
+			why: "Calls AEM from the browser (/libs/granite/security/currentuser.json). Edge Delivery has no such address.",
+		});
+		expect(of("spa")?.why).toContain("single page app");
+		expect(of("cart")?.kind).toBe("decision");
+		expect(of("orders")?.why).toContain("commerce");
+		expect(of("list")?.kind).toBe("agent");
+	});
+
+	it("keeps a proxy that only changes the dialog as what it is built on", async () => {
+		await put(`${apps}/title/_cq_dialog/.content.xml`, `<jcr:root ${NS}/>`);
+		const scan = await scanAemProject(root);
+		expect(scan?.components.find((c) => c.name === "title")).toMatchObject({
+			kind: "none",
+			dialog: "touch",
+		});
+	});
+
 	it("leaves out AEM's editing placeholders and sorts the most used first", async () => {
 		const scan = await scanAemProject(root);
 		expect(scan?.components.map((c) => c.name)).not.toContain("tabs/new");

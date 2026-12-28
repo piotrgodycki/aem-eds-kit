@@ -72,9 +72,19 @@ const FOUNDATION: Record<string, Verdict> = {
 	search: standard("search"),
 };
 
+const COMMERCE =
+	"Commerce. On Edge Delivery the store comes from the commerce drop-ins or another service.";
+
+/** The CIF Core Components that only link to a product: the rest of CIF is the store itself. */
+const CIF: Record<string, Verdict> = {
+	"content/button": none("Link as a button"),
+	"content/teaser": standard("cards"),
+	"structure/header": agent("No standard block for it."),
+};
+
 /** The page components: their markup is the site's head.html and scripts.js. */
 const PAGES =
-	/^(core\/wcm\/components\/page\/|cq\/experience-fragments\/components\/xfpage$|(wcm\/)?foundation\/components\/(basic)?page$)/;
+	/^(core\/wcm\/components\/page\/|core\/cif\/components\/structure\/(page|catalogpage|xfpage)\/|cq\/experience-fragments\/components\/xfpage$|(wcm\/)?foundation\/components\/(basic)?page$)/;
 
 export const isPage = (superType: string): boolean => PAGES.test(superType);
 
@@ -82,6 +92,17 @@ export const isPage = (superType: string): boolean => PAGES.test(superType);
 export function verdictFor(superType: string): Verdict | undefined {
 	const core = /^core\/wcm\/components\/(.+?)\/v\d+\//.exec(superType);
 	if (core) return CORE[core[1]] ?? agent("No standard block for it.");
+	const cif = /^core\/cif\/(?:components\/(.+?)\/v\d+\/)?/.exec(superType);
+	if (cif) return CIF[cif[1] ?? ""] ?? decision(COMMERCE);
+	if (superType.startsWith("commerce/components/")) return decision(COMMERCE);
+	if (superType.startsWith("social/"))
+		return decision(
+			"AEM Communities: ratings, reviews and comments have no place on Edge Delivery.",
+		);
+	if (/^cq\/experience-fragments\/components\/xf(?!page$)/.test(superType))
+		return decision(
+			"An Experience Fragment variation for a social network, not a page of the site.",
+		);
 	const foundation = /^(?:wcm\/)?foundation\/components\/(.+)$/.exec(superType);
 	if (foundation) return FOUNDATION[foundation[1]];
 	return undefined;
