@@ -48,7 +48,7 @@
 		"header": "agent",
 		"heroimage": "agent",
 		"image": "none",
-		"languagenavigation": "standard",
+		"languagenavigation": "agent",
 		"list": "decision",
 		"navigation": "standard",
 		"page": "agent",
@@ -62,6 +62,6 @@
 		"teaser": "standard",
 		"text": "none",
 		"title": "none",
-		"xfpage": "agent"
+		"xfpage": "none"
 	}
 }

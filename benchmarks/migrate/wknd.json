@@ -17,13 +17,13 @@
 		"download": "none",
 		"embed": "standard",
 		"experiencefragment": "none",
-		"form/button": "standard",
+		"form/button": "decision",
 		"form/container": "standard",
-		"form/hidden": "standard",
+		"form/hidden": "decision",
 		"form/options": "standard",
 		"form/sign-in-buttons": "decision",
 		"form/sign-in-form": "decision",
-		"form/text": "standard",
+		"form/text": "decision",
 		"helloworld": "agent",
 		"image": "none",
 		"image-list": "agent",
@@ -44,6 +44,6 @@
 		"teaser": "standard",
 		"text": "none",
 		"title": "none",
-		"xfpage": "agent"
+		"xfpage": "none"
 	}
 }

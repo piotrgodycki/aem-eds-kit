@@ -40,7 +40,7 @@ const CORE: Record<string, Verdict> = {
 	accordion: standard("accordion"),
 	embed: standard("embed"),
 	navigation: standard("header"),
-	languagenavigation: standard("header"),
+	languagenavigation: agent("The header block has no language switch."),
 	search: standard("search"),
 	"form/container": standard("form"),
 	"form/text": standard("form"),
@@ -87,6 +87,15 @@ const PAGES =
 	/^(core\/wcm\/components\/page\/|core\/cif\/components\/structure\/(page|catalogpage|xfpage)\/|cq\/experience-fragments\/components\/xfpage$|(wcm\/)?foundation\/components\/(basic)?page$)/;
 
 export const isPage = (superType: string): boolean => PAGES.test(superType);
+
+/** The page of an Experience Fragment: on Edge Delivery a fragment is a document a page loads. */
+export const isFragmentPage = (superType: string): boolean => /\/xfpage(\/|$)/.test(superType);
+
+/** A form field of Core or foundation: it means nothing without the form it sits in. */
+export const isFormField = (superType: string): boolean =>
+	/^(core\/wcm|foundation)\/components\/form\/(?!container\/|start$|end$|actions\/)/.test(
+		superType,
+	);
 
 /** The verdict for a component that adds nothing of its own to the one it is built on. */
 export function verdictFor(superType: string): Verdict | undefined {

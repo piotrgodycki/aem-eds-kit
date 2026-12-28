@@ -226,6 +226,61 @@ describe("scanAemProject", () => {
 		expect(of("price")?.kind).toBe("decision");
 	});
 
+	it("counts what a component in use includes, and reads its scripts", async () => {
+		await put(`${apps}/header/.content.xml`, component('jcr:title="Header"'));
+		await put(
+			`${apps}/header/header.html`,
+			`<div data-sly-resource="\${'cart' @ resourceType='site/components/cart'}"></div>`,
+		);
+		await put(`${apps}/header/clientlib/js/user.js`, 'fetch("/bin/site/cart");');
+		await put(`${apps}/cart/.content.xml`, component('jcr:title="Cart"'));
+		await put(`${apps}/cart/cart.html`, "<div></div>");
+		await put(`${apps}/unused/.content.xml`, component('jcr:title="Unused"'));
+		await put(
+			`${apps}/unused/unused.html`,
+			`<div data-sly-resource="\${'x' @ resourceType='site/components/orphan'}"></div>`,
+		);
+		await put(`${apps}/orphan/.content.xml`, component('jcr:title="Orphan"'));
+		await put(
+			`${content}/content/site/en/home/.content.xml`,
+			page('<header sling:resourceType="site/components/header"/>'),
+		);
+
+		const scan = await scanAemProject(root);
+		const of = (name: string) => scan?.components.find((c) => c.name === name);
+		expect(of("header")).toMatchObject({
+			kind: "decision",
+			why: "Calls AEM from the browser (/bin/site/cart). Edge Delivery has no such address.",
+		});
+		expect(of("cart")).toMatchObject({ uses: 0, includedBy: "header", kind: "agent" });
+		expect(of("orphan")?.includedBy).toBeUndefined();
+	});
+
+	it("counts content in two packages once, and a field with its form", async () => {
+		const login = page(
+			'<form sling:resourceType="site/components/login"><name sling:resourceType="site/components/field"/></form>',
+		);
+		await put(`${apps}/login/.content.xml`, component('jcr:title="Login"'));
+		await put(`${apps}/login/login.html`, '<form action="/system/sling/login"></form>');
+		await put(
+			`${apps}/field/.content.xml`,
+			component('sling:resourceSuperType="core/wcm/components/form/text/v2/text"'),
+		);
+		await put(`${content}/content/site/en/login/.content.xml`, login);
+		await put(
+			`ui.content.sample/src/main/content/jcr_root/content/site/en/login/.content.xml`,
+			login,
+		);
+
+		const scan = await scanAemProject(root);
+		const field = scan?.components.find((c) => c.name === "field");
+		expect(field).toMatchObject({
+			uses: 1,
+			kind: "decision",
+			why: "Only used in login, which needs a decision.",
+		});
+	});
+
 	it("keeps a proxy that only changes the dialog as what it is built on", async () => {
 		await put(`${apps}/title/_cq_dialog/.content.xml`, `<jcr:root ${NS}/>`);
 		const scan = await scanAemProject(root);

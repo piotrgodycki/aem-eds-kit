@@ -20,7 +20,9 @@ const PLATFORMS: Record<MigrationScan["platform"], string> = {
 };
 
 function componentLine(c: ScannedComponent, width: number): string {
-	const used = `${c.uses} on ${c.pages} ${c.pages === 1 ? "page" : "pages"}`;
+	const used = c.uses
+		? `${c.uses} on ${c.pages} ${c.pages === 1 ? "page" : "pages"}`
+		: `in ${c.includedBy}`;
 	const becomes = [c.becomes, c.why].filter(Boolean).join(". ");
 	return ui.accentLine(c.name, `${used.padEnd(18)} ${chalk.dim(becomes)}`, width);
 }
@@ -36,8 +38,9 @@ export async function migrateScan(dirArg: string | undefined): Promise<void> {
 	}
 	events.emit({ type: "migration-scan", scan });
 
-	const used = scan.components.filter((c) => c.uses > 0);
-	const unused = scan.components.filter((c) => c.uses === 0);
+	const inUse = (c: ScannedComponent) => c.uses > 0 || c.includedBy !== undefined;
+	const used = scan.components.filter(inUse);
+	const unused = scan.components.filter((c) => !inUse(c));
 	logger.info(ui.heading("AEM project", root));
 	logger.info(ui.accentLine("Platform", PLATFORMS[scan.platform], 12));
 	logger.info(

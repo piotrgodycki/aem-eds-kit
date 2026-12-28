@@ -1,6 +1,13 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import { type ComponentKind, isPage, type Verdict, verdictFor } from "./core-components.js";
+import {
+	type ComponentKind,
+	isFormField,
+	isFragmentPage,
+	isPage,
+	type Verdict,
+	verdictFor,
+} from "./core-components.js";
 
 export interface ScannedComponent {
 	/** Its sling:resourceType, e.g. `wknd/components/teaser`. */
@@ -19,6 +26,8 @@ export interface ScannedComponent {
 	/** How often the content uses it, and in how many pages, fragments and templates. */
 	uses: number;
 	pages: number;
+	/** A component in use whose markup includes this one, so it is in use without being in the content. */
+	includedBy?: string;
 	kind: ComponentKind;
 	becomes?: string;
 	why?: string;
@@ -82,9 +91,11 @@ interface RawComponent {
 	jsp: number;
 	/** The Java classes its HTL uses. */
 	models: string[];
+	/** The components its HTL includes (`data-sly-resource` with a `resourceType`). */
+	includes: string[];
 	/** Its own HTL holds a form, which posts to AEM. */
 	form: boolean;
-	/** An address in AEM its markup calls from the browser, e.g. `/libs/granite/security/currentuser.json`. */
+	/** An address in AEM its markup or its scripts call from the browser, e.g. `/libs/granite/security/currentuser.json`. */
 	calls?: string;
 	/** The part of AEM its markup or Sling Model depends on, which Edge Delivery doesn't have. */
 	needs?: AemOnly;
@@ -160,6 +171,31 @@ const AEM_ENDPOINT =
 /** A Java class named in `data-sly-use`, as against another HTL file or a script. */
 const USES_JAVA = /data-sly-use(?:\.\w+)?\s*=\s*"(?:\$\{\s*')?((?:[a-z_]\w*\.)+[A-Z]\w*)/g;
 
+/** A component another one's HTL includes: `data-sly-resource="${… @ resourceType='…'}"`. */
+const INCLUDES = /resourceType\s*=\s*'([^']+)'/g;
+
+/**
+ * The same call from a component's own scripts, its client library included.
+ * A folder inside it that is a component of its own keeps its scripts.
+ */
+async function scriptCalls(
+	root: string,
+	c: RawComponent,
+	all: string[],
+	dirs: string[],
+): Promise<string | undefined> {
+	const nested = dirs.filter((d) => d.startsWith(`${c.dir}/`));
+	const scripts = all.filter(
+		(f) =>
+			f.startsWith(`${c.dir}/`) && f.endsWith(".js") && !nested.some((d) => f.startsWith(`${d}/`)),
+	);
+	for (const file of scripts) {
+		const call = AEM_ENDPOINT.exec(await readFile(path.join(root, file), "utf-8"))?.[1];
+		if (call) return call;
+	}
+	return undefined;
+}
+
 async function readComponent(root: string, file: string, all: string[]): Promise<RawComponent> {
 	const dir = path.posix.dirname(file);
 	const xml = await readFile(path.join(root, file), "utf-8");
@@ -178,6 +214,7 @@ async function readComponent(root: string, file: string, all: string[]): Promise
 		htl: htl.length,
 		jsp: scripts.filter((f) => f.endsWith(".jsp")).length,
 		models: sources.flatMap((s) => [...s.matchAll(USES_JAVA)].map((m) => m[1])),
+		includes: sources.flatMap((s) => [...s.matchAll(INCLUDES)].map((m) => relative(m[1]))),
 		form: sources.some((s) => /<form[\s>]/i.test(s)),
 		calls: sources.map((s) => AEM_ENDPOINT.exec(s)?.[1]).find(Boolean),
 		needs: sources.map(aemOnly).find(Boolean),
@@ -223,6 +260,12 @@ const blockName = (name: string): string =>
 
 function verdict(name: string, steps: RawComponent[], builtOn?: string, action?: string): Verdict {
 	const own = steps.find(hasMarkup);
+	if (builtOn && isFragmentPage(builtOn))
+		return {
+			kind: "none",
+			becomes: "a fragment",
+			why: "A fragment is a document a page loads, with no page of its own.",
+		};
 	if (builtOn && isPage(builtOn)) {
 		if (steps.some(isSinglePageApp))
 			return {
@@ -277,23 +320,81 @@ interface Usage {
 	pages: Map<string, number>;
 	/** A form action of the project's or AEM's own that a component's forms are sent to. */
 	actions: Map<string, string>;
+	/** For a component, how many of its uses sit inside each other component. */
+	inside: Map<string, Map<string, number>>;
 }
 
 /** The form actions an Edge Delivery form replaces as it is: mail and store, of Core and foundation. */
 const PLAIN_ACTION = /^(core\/wcm|foundation)\/components\/form\/actions\//;
 
+/** An XML tag: closing, opening or both, with its attributes. */
+const TAG = /<(\/)?[\w:.-]+((?:\s+[\w:.-]+\s*=\s*"[^"]*")*)\s*(\/)?>/g;
+
+const add = (counts: Map<string, number>, key: string): void => {
+	counts.set(key, (counts.get(key) ?? 0) + 1);
+};
+
 function countUses(xml: string, usage: Usage): void {
 	const seen = new Set<string>();
-	for (const [, value] of xml.matchAll(/sling:resourceType="([^"]+)"/g)) {
-		const type = relative(value);
-		usage.uses.set(type, (usage.uses.get(type) ?? 0) + 1);
-		seen.add(type);
+	// The component of every open node, down to the one being read.
+	const open: Array<string | undefined> = [];
+	for (const [, closing, attributes, empty] of xml.matchAll(TAG)) {
+		if (closing) {
+			open.pop();
+			continue;
+		}
+		const value = attr(attributes, "sling:resourceType");
+		const type = value && relative(value);
+		if (type) {
+			add(usage.uses, type);
+			seen.add(type);
+			const around = usage.inside.get(type) ?? new Map<string, number>();
+			for (const outer of new Set(open)) if (outer && outer !== type) add(around, outer);
+			usage.inside.set(type, around);
+			const action = relative(attr(attributes, "actionType") ?? "");
+			if (action && !PLAIN_ACTION.test(action)) usage.actions.set(type, action);
+		}
+		if (!empty) open.push(type);
 	}
-	for (const type of seen) usage.pages.set(type, (usage.pages.get(type) ?? 0) + 1);
-	for (const [node] of xml.matchAll(/<[^<>]*\sactionType="[^<>]*>/g)) {
-		const type = attr(node, "sling:resourceType");
-		const action = relative(attr(node, "actionType") ?? "");
-		if (type && action && !PLAIN_ACTION.test(action)) usage.actions.set(relative(type), action);
+	for (const type of seen) add(usage.pages, type);
+}
+
+/**
+ * Give each component that isn't in the content the component in use that
+ * includes it: the cart a header's HTL puts on every page is in use too.
+ */
+function markIncluded(components: ScannedComponent[], raw: RawComponent[]): void {
+	const byType = new Map(components.map((c) => [c.resourceType, c]));
+	for (let changed = true; changed; ) {
+		changed = false;
+		for (const outer of raw) {
+			const from = byType.get(outer.resourceType);
+			if (!from || (from.uses === 0 && !from.includedBy)) continue;
+			for (const type of outer.includes) {
+				const inner = byType.get(type);
+				if (!inner || inner === from || inner.uses > 0 || inner.includedBy) continue;
+				inner.includedBy = from.name;
+				changed = true;
+			}
+		}
+	}
+}
+
+/**
+ * A form field that only ever sits inside forms that need a decision goes with
+ * them: it is part of that decision, not a block to style.
+ */
+function fieldsFollowForms(components: ScannedComponent[], usage: Usage): void {
+	const decisions = components.filter((c) => c.kind === "decision");
+	for (const field of components) {
+		if (field.kind !== "standard" || !field.builtOn || !isFormField(field.builtOn)) continue;
+		const around = usage.inside.get(field.resourceType);
+		const forms = decisions.filter((d) => around?.has(d.resourceType));
+		const covered = forms.reduce((sum, d) => sum + (around?.get(d.resourceType) ?? 0), 0);
+		if (field.uses === 0 || covered < field.uses) continue;
+		field.kind = "decision";
+		field.becomes = undefined;
+		field.why = `Only used in ${forms.map((d) => d.name).join(", ")}, which needs a decision.`;
 	}
 }
 
@@ -320,7 +421,7 @@ export async function scanAemProject(root: string): Promise<MigrationScan | null
 	const read = (file: string) => readFile(path.join(root, file), "utf-8");
 
 	const raw: RawComponent[] = [];
-	const usage: Usage = { uses: new Map(), pages: new Map(), actions: new Map() };
+	const usage: Usage = { uses: new Map(), pages: new Map(), actions: new Map(), inside: new Map() };
 	const scan: MigrationScan = {
 		platform: await platformOf(root, all),
 		components: [],
@@ -337,22 +438,29 @@ export async function scanAemProject(root: string): Promise<MigrationScan | null
 			osgiConfigs: new Set(all.map((f) => OSGI_CONFIG.exec(f)?.[1]).filter(Boolean)).size,
 		},
 	};
-	// The same template can sit in two content packages (WKND: ui.content and ui.content.sample).
-	const templates = new Set<string>();
+	// The same node can sit in two content packages (WKND: ui.content and ui.content.sample).
+	// It counts once, as the fuller of its copies.
+	const content = new Map<string, string>();
 
 	for (const file of nodes) {
 		const node = jcrPath(file) as string;
 		const xml = await read(file);
-		const type = attr(xml, "jcr:primaryType");
-		if (node.startsWith("/apps/")) {
-			if (type === "cq:Component") raw.push(await readComponent(root, file, all));
-			if (type === "cq:Template") scan.templates.static += 1;
+		if (!node.startsWith("/apps/")) {
+			if (xml.length > (content.get(node)?.length ?? 0)) content.set(node, xml);
 			continue;
 		}
+		const type = attr(xml, "jcr:primaryType");
+		if (type === "cq:Component") raw.push(await readComponent(root, file, all));
+		if (type === "cq:Template") scan.templates.static += 1;
+	}
+
+	for (const [node, xml] of content) {
+		const type = attr(xml, "jcr:primaryType");
 		if (!node.startsWith("/content/") && !node.startsWith("/conf/")) continue;
 		countUses(xml, usage);
 		if (node.startsWith("/conf/")) {
-			if (type === "cq:Template" && node.includes("/settings/wcm/templates/")) templates.add(node);
+			if (type === "cq:Template" && node.includes("/settings/wcm/templates/"))
+				scan.templates.editable += 1;
 			scan.policies += count(xml, /sling:resourceType="wcm\/core\/components\/policy\/policy"/g);
 			scan.styles += count(xml, /\scq:styleId="/g);
 		} else if (type === "cq:Page") {
@@ -360,7 +468,6 @@ export async function scanAemProject(root: string): Promise<MigrationScan | null
 			else if (xml.includes("cq:xfVariantType=")) scan.fragments += 1;
 		}
 	}
-	scan.templates.editable = templates.size;
 
 	const sources = new Map<string, string>();
 	for (const file of all) {
@@ -373,7 +480,11 @@ export async function scanAemProject(root: string): Promise<MigrationScan | null
 			scan.redirects += count(await read(file), /^\s*(RewriteRule|Redirect(Match)?)\s/gm);
 	}
 
-	for (const c of raw) c.needs ??= modelNeeds(c, sources);
+	const dirs = raw.map((c) => c.dir);
+	for (const c of raw) {
+		c.needs ??= modelNeeds(c, sources);
+		c.calls ??= await scriptCalls(root, c, all, dirs);
+	}
 
 	const byType = new Map(raw.map((c) => [c.resourceType, c]));
 	scan.components = raw
@@ -397,5 +508,7 @@ export async function scanAemProject(root: string): Promise<MigrationScan | null
 			};
 		})
 		.sort((a, b) => b.uses - a.uses || a.name.localeCompare(b.name));
+	markIncluded(scan.components, raw);
+	fieldsFollowForms(scan.components, usage);
 	return scan;
 }
