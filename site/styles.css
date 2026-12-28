@@ -716,10 +716,6 @@ table.flags { display: block; max-width: 100%; overflow-x: auto; }
 .studio-text { display: flex; flex-direction: column; gap: 22px; }
 .studio .h2 code { font-family: var(--mono); color: var(--accent); }
 .studio-lede { color: var(--muted); font-size: 16px; line-height: 1.65; margin: 0; }
-.studio-points { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
-.studio-points li { position: relative; padding-left: 22px; font-size: 15px; line-height: 1.55; }
-.studio-points li::before { content: ""; position: absolute; left: 0; top: 0.6em; width: 8px; height: 8px; border-radius: 2px; background: var(--accent); }
-.studio-points code { font-family: var(--mono); font-size: 0.92em; }
 .studio-dl { position: relative; display: inline-flex; align-self: flex-start; }
 .studio-dl-main { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .studio-dl-more { position: static; display: flex; }
@@ -742,14 +738,8 @@ table.flags { display: block; max-width: 100%; overflow-x: auto; }
 .studio-meta a:hover { color: var(--accent); }
 .studio-shot { margin: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.9); }
 .studio-shot img { display: block; width: 100%; height: auto; }
-/* Three more screens under the text and the main picture. */
-.studio-tour { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-.studio-tour figure { margin: 0; }
-.studio-tour img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; }
-.studio-tour figcaption { margin-top: 14px; font-size: 15px; line-height: 1.55; color: var(--muted); }
-.studio-tour strong { display: block; color: var(--paper); font-weight: 600; }
 @media (max-width: 960px) {
-  .studio, .studio-tour { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .studio { grid-template-columns: minmax(0, 1fr); gap: 32px; }
 }
 @media (max-width: 560px) {
   .studio-dl { align-self: stretch; }
