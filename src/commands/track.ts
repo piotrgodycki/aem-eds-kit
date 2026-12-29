@@ -253,6 +253,14 @@ export async function trackPage(options: TrackPageOptions = {}): Promise<void> {
 			);
 		}
 	}
+	// Read before anything is written: a config with a mistake in it stops the run with nothing half done.
+	const pm = await import("../lib/page-meta.js");
+	let pageMeta: Awaited<ReturnType<typeof pm.parsePageMeta>>;
+	try {
+		pageMeta = pm.parsePageMeta(await projectPageMeta(projectRoot));
+	} catch (err) {
+		return fail((err as Error).message);
+	}
 	const scripts = path.join(projectRoot, "scripts");
 	const rel = (f: string) => `scripts/${f}`;
 	const done: Array<[string, string]> = [];
@@ -263,13 +271,6 @@ export async function trackPage(options: TrackPageOptions = {}): Promise<void> {
 	done.push([rel("components.js"), "header, footer, sections, blocks: ids + view/click"]);
 
 	// page-meta.js is written from pageMeta in .edsrc.json; one a developer wrote by hand is kept.
-	const pm = await import("../lib/page-meta.js");
-	let pageMeta: Awaited<ReturnType<typeof pm.parsePageMeta>>;
-	try {
-		pageMeta = pm.parsePageMeta(await projectPageMeta(projectRoot));
-	} catch (err) {
-		return fail((err as Error).message);
-	}
 	const metaPath = path.join(scripts, "page-meta.js");
 	const meta = existsSync(metaPath) ? await readFile(metaPath, "utf-8") : "";
 	const ours =

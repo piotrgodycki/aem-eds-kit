@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -52,7 +52,7 @@ it("trackEvent saves the event and keeps the other keys", async () => {
 	expect(JSON.parse(readFileSync(rc(), "utf-8"))).toMatchObject({
 		agent: "codex",
 		pageMeta: { brand: "acme" },
-		events: { signup: {} },
+		events: { signup: { fields: [{ name: "plan", from: "text", value: "pro" }] } },
 	});
 });
 
@@ -71,10 +71,19 @@ it("trackPage saves pageMeta and keeps the other keys", async () => {
 	mkdirSync(path.join(root, "scripts"));
 	writeFileSync(rc(), JSON.stringify({ agent: "codex", events: { signup: { fields: [] } } }));
 	const { trackPage } = await import("../../src/commands/track.js");
-	await trackPage({ layer: ["dataLayer"], setPageMeta: "{}" });
-	expect(JSON.parse(readFileSync(rc(), "utf-8"))).toMatchObject({
-		agent: "codex",
-		events: { signup: { fields: [] } },
-		pageMeta: {},
-	});
+	await trackPage({ layer: ["dataLayer"], setPageMeta: JSON.stringify({ event: "page_view" }) });
+	const saved = JSON.parse(readFileSync(rc(), "utf-8"));
+	expect(saved).toMatchObject({ agent: "codex", events: { signup: { fields: [] } } });
+	expect(saved.pageMeta.event).toBe("page_view");
+});
+
+it("trackPage writes nothing when the config can't be read", async () => {
+	mkdirSync(path.join(root, "scripts"));
+	writeFileSync(rc(), '{ "agent": "codex", half');
+	const { trackPage } = await import("../../src/commands/track.js");
+	await trackPage({ layer: ["dataLayer"] });
+	expect(process.exitCode).toBe(1);
+	process.exitCode = 0;
+	expect(readdirSync(path.join(root, "scripts"))).toEqual([]);
+	expect(readFileSync(rc(), "utf-8")).toBe('{ "agent": "codex", half');
 });

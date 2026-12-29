@@ -116,6 +116,9 @@ export async function templateNew(nameArg: string, options: TemplateOptions = {}
 		area: options.area,
 	});
 
+	const admin =
+		model === "da" && !(options.org && options.site) ? await projectAdmin(projectRoot) : {};
+
 	// Always write a local copy (importable / reference).
 	const localRel = path.join("templates", `${name}.html`);
 	await mkdir(path.join(projectRoot, "templates"), { recursive: true });
@@ -126,7 +129,6 @@ export async function templateNew(nameArg: string, options: TemplateOptions = {}
 
 	// Route the content per authoring model.
 	if (model === "da") {
-		const admin = await projectAdmin(projectRoot);
 		const org = options.org ?? admin.org ?? detected.org;
 		const site = options.site ?? admin.site ?? detected.site;
 		const wantPush =

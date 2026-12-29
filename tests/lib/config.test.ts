@@ -79,10 +79,36 @@ describe("loadConfig", () => {
 		expect(warnings).toHaveLength(1);
 	});
 
-	it("reads only the global config without a project", async () => {
+	it("reads only the global config without a project, even from inside one", async () => {
 		globalConfig({ agent: "claude" });
 		projectConfig({ agent: "codex" });
+		vi.spyOn(process, "cwd").mockReturnValue(project);
 		expect(await config.loadConfig()).toEqual({ agent: "claude" });
+	});
+
+	it("goes on with the project's settings when the global file is broken, and names it", async () => {
+		writeFileSync(path.join(home, ".eds", "config.json"), "{ half");
+		projectConfig({ agent: "codex" });
+		expect(await config.loadConfig(project)).toEqual({ agent: "codex" });
+		expect(warnings).toHaveLength(1);
+		expect(warnings[0]).toContain(path.join(home, ".eds", "config.json"));
+	});
+
+	it("warns once for each file with a bad value", async () => {
+		globalConfig({ local: { baseUrl: "not a url" } });
+		projectConfig({ figma: { restPerMinute: 0 } });
+		expect(await config.loadConfig(project)).toEqual({});
+		expect(warnings).toEqual([
+			`Ignoring local in ${path.join(home, ".eds", "config.json")}: not what eds expects there.`,
+			`Ignoring figma in ${path.join(project, ".edsrc.json")}: not what eds expects there.`,
+		]);
+	});
+
+	it("counts an empty file as no config", async () => {
+		writeFileSync(path.join(project, ".edsrc.json"), "\n");
+		expect(await config.loadConfig(project)).toEqual({});
+		expect(await config.readProjectConfig(project)).toEqual({});
+		expect(warnings).toEqual([]);
 	});
 
 	it.each(["[1, 2]", '"text"', "null", "{ half"])(
@@ -133,7 +159,11 @@ describe("projectAdmin", () => {
 		globalConfig({ admin: { org: "global-org", site: "global-site" } });
 		expect(await config.projectAdmin(project)).toEqual({});
 		projectConfig({ admin: { org: "acme" } });
-		expect(await config.projectAdmin(project)).toMatchObject({ org: "acme" });
-		expect((await config.projectAdmin(project)).site).toBeUndefined();
+		expect(await config.projectAdmin(project)).toEqual({ org: "acme", site: undefined });
+	});
+
+	it("keeps the org and site when another key of admin is wrong", async () => {
+		projectConfig({ admin: { org: "rc-org", site: "rc-site", ref: 7 } });
+		expect(await config.projectAdmin(project)).toEqual({ org: "rc-org", site: "rc-site" });
 	});
 });

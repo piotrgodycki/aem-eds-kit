@@ -12,14 +12,16 @@ const PROJECT_CONFIG_NAME = ".edsrc.json";
 type Raw = Record<string, unknown>;
 const isObject = (v: unknown): v is Raw => typeof v === "object" && v !== null && !Array.isArray(v);
 
-/** {} when there is no file. A file that isn't a JSON object is an error, never an empty config. */
+/** {} when there is no file, or an empty one. Anything else that isn't a JSON object is an error, never an empty config. */
 async function loadJsonFile(filePath: string): Promise<Raw> {
 	let text: string;
 	try {
 		text = await readFile(filePath, "utf-8");
-	} catch {
-		return {};
+	} catch (err) {
+		if ((err as NodeJS.ErrnoException).code === "ENOENT") return {};
+		throw new Error(`Couldn't read ${filePath}: ${(err as Error).message}`);
 	}
+	if (!text.trim()) return {};
 	let parsed: unknown;
 	try {
 		parsed = JSON.parse(text);
@@ -43,13 +45,14 @@ export const saveProjectConfig = (projectRoot: string, config: Raw) =>
 	writeFile(path.join(projectRoot, PROJECT_CONFIG_NAME), `${JSON.stringify(config, null, 2)}\n`);
 
 /**
- * The project's own DA org and site. The global config is left out here: it
- * must not outrank the project's fstab.yaml.
+ * The project's own DA org and site, as written. The global config is left out
+ * here: it must not outrank the project's fstab.yaml.
  */
 export async function projectAdmin(projectRoot: string): Promise<{ org?: string; site?: string }> {
 	const { admin } = await readProjectConfig(projectRoot);
-	const parsed = edsConfigSchema.shape.admin.safeParse(admin);
-	return parsed.success ? (parsed.data ?? {}) : {};
+	if (!isObject(admin)) return {};
+	const text = (v: unknown) => (typeof v === "string" && v ? v : undefined);
+	return { org: text(admin.org), site: text(admin.site) };
 }
 
 const warned = new Set<string>();
