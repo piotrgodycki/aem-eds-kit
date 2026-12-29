@@ -4,7 +4,7 @@ import path from "node:path";
 import chalk from "chalk";
 import { loadConfig } from "../../lib/config.js";
 import { acquireRestSlot, restCallLogPath } from "../../lib/figma/pacer.js";
-import { fetchFigmaImage } from "../../lib/figma/rest.js";
+import { fetchFigmaImage, findFigmaToken } from "../../lib/figma/rest.js";
 import { logger } from "../../lib/logger.js";
 import {
 	baselineDir,
@@ -216,7 +216,7 @@ async function designDiff(
 	}
 
 	const config = await loadConfig(projectRoot);
-	const token = config.figma?.token ?? process.env.FIGMA_TOKEN ?? process.env.FIGMA_PAT;
+	const token = findFigmaToken(config.figma?.token);
 	if (!token) {
 		logger.error(
 			"Design diff needs a Figma token (FIGMA_TOKEN or figma.token) to render the node.",

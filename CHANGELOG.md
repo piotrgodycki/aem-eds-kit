@@ -6,6 +6,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- `FIGMA_OAUTH_TOKEN`: `eds` reads Figma through REST with the token of a sign-in through a Figma app, next to a personal access token. `figma.token` in the config comes first, then `FIGMA_OAUTH_TOKEN`, then `FIGMA_TOKEN` (EDS-359)
+
 ## [0.4.166] - 2026-12-29
 
 ### Added
