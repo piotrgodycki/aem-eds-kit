@@ -13,12 +13,15 @@ import {
 	parseContentAnswer,
 	readDaPage,
 } from "../lib/content.js";
+import { liveUrl } from "../lib/draft-branch.js";
 import { events } from "../lib/events.js";
 import { isInside } from "../lib/inside.js";
 import { logger } from "../lib/logger.js";
+import type { PageList } from "../lib/page-list.js";
 import { originRepo } from "../lib/site-pages.js";
 import { detectAuthoring } from "../lib/template/authoring.js";
 import { pushToDa } from "../lib/template/da.js";
+import { listDaPages, withLiveState } from "../lib/template/da-list.js";
 import { authorHost } from "../lib/ue/link.js";
 import type { AgentType } from "../types/index.js";
 
@@ -77,6 +80,33 @@ export async function inDa(
 		return null;
 	}
 	return { root, page, org, site, token: process.env.DA_TOKEN };
+}
+
+/** `eds content list`: the site's pages in DA or AEM, and which of them are published. */
+export async function contentList(options: ContentOptions): Promise<void> {
+	const root = requireProject();
+	if (!root) return;
+	const list = (await inAem(root, options))
+		? await (await import("./content-aem.js")).aemPageList(root, options)
+		: await daPageList(root, options);
+	if (!list) return;
+	events.emit({ type: "site-pages", ...list });
+	if (events.enabled) return;
+	for (const p of list.pages)
+		process.stdout.write(
+			`${(p.state ?? "unknown").padEnd(8)}${p.path ?? `(${p.at})`}${p.title ? `  ${p.title}` : ""}\n`,
+		);
+	if (list.more) logger.warn(`The site has more pages: these are the first ${list.pages.length}.`);
+}
+
+async function daPageList(root: string, options: ContentOptions): Promise<PageList | undefined> {
+	const w = await inDa(root, "/", options);
+	if (!w) return;
+	const { pages, more } = await listDaPages(w.org, w.site, w.token);
+	// The site `content put` previews on, unless the flags name another.
+	const named = options.org && options.site;
+	const repo = (named ? null : await originRepo(root)) ?? { owner: w.org, repo: w.site };
+	return { source: "da", pages: await withLiveState(pages, liveUrl(repo)), more };
 }
 
 /** `eds content get <path>`: a page's document from DA, or its texts from AEM. */
