@@ -9,6 +9,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Changed
 - Internal: `pngjs` and `pixelmatch` are loaded in one place, `FigmaUrlParts` has one definition and the logo is printed by one function (EDS-372)
 
+## [0.4.178] - 2026-12-29
+
+### Added
+- `eds content list`: the site's pages in DA or AEM, each with its place in the tree, whether it is published, changed since or never published, and its address in the editor (EDS-381)
 ## [0.4.177] - 2026-12-29
 
 ### Security
@@ -759,6 +763,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/aem-eds-kit/commits/main
+[0.4.178]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.178
 [0.4.177]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.177
 [0.4.175]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.175
 [0.4.173]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.173
