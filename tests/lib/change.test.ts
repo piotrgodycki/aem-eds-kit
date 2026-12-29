@@ -4,6 +4,7 @@ import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promis
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { writeBlockReadme } from "../../src/lib/block-docs.js";
 import {
 	acceptChange,
 	changeDiff,
@@ -89,6 +90,22 @@ describe("a change on a copy", { timeout: 30_000 }, () => {
 	});
 	afterEach(async () => {
 		await rm(path.dirname(root), { recursive: true, force: true });
+	});
+
+	it("brings a changed block's README up to date with its code", async () => {
+		await writeBlockReadme(root, "hero");
+		git(root, "add", ".");
+		git(root, "commit", "-q", "-m", "docs");
+		const change = await round({
+			"blocks/hero/hero.css": ".hero.dark { color: #fff; }\n",
+			"blocks/new/new.css": ".new { color: red; }\n",
+		});
+		expect(await paths(change)).toEqual([
+			"blocks/hero/README.md",
+			"blocks/hero/hero.css",
+			"blocks/new/new.css",
+		]);
+		expect((await changeDiff(root, change)).diff).toContain("+Styles: default, `dark`");
 	});
 
 	it("leaves the working tree alone and shows the change as a diff", async () => {

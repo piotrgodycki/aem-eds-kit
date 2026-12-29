@@ -242,7 +242,7 @@ Reply with **every file you create, complete**, each wrapped exactly like this (
 ...the whole file...
 === END FILE ===
 
-Write \`${dir}/${blockName}.js\`, \`${dir}/${blockName}.css\`, the Universal Editor model \`${dir}/_${blockName}.json\` (unless told to skip it), the preview mock \`${dir}/_${blockName}.preview.html\` and \`${dir}/.eds-meta.json\`. Only paths under \`${dir}/\` are saved. After the files, at most 3 lines of summary.`;
+Write \`${dir}/${blockName}.js\`, \`${dir}/${blockName}.css\`, the Universal Editor model \`${dir}/_${blockName}.json\` (unless told to skip it), the preview mock \`${dir}/_${blockName}.preview.html\`, \`${dir}/README.md\` and \`${dir}/.eds-meta.json\`. Only paths under \`${dir}/\` are saved. After the files, at most 3 lines of summary.`;
 }
 
 interface ParsedFile {
@@ -274,7 +274,7 @@ export function parseFiles(reply: string): ParsedFile[] {
 
 	// Fallback: ```js blocks/hero/hero.js  or a "blocks/hero/hero.js" line right before a fence.
 	const fence =
-		/(?:^|\n)(?:[#*`\s]*([\w./-]+\.(?:js|css|json|html))[`*:\s]*\n)?```[\w-]*[ \t]*([\w./-]+\.(?:js|css|json|html))?[^\n]*\n([\s\S]*?)\n```/g;
+		/(?:^|\n)(?:[#*`\s]*([\w./-]+\.(?:js|css|json|html|md))[`*:\s]*\n)?```[\w-]*[ \t]*([\w./-]+\.(?:js|css|json|html|md))?[^\n]*\n([\s\S]*?)\n```/g;
 	for (const m of reply.matchAll(fence)) {
 		const p = m[2] ?? m[1];
 		if (p) files.push({ path: p, content: m[3] });
@@ -325,7 +325,7 @@ export async function currentBlockFiles(projectRoot: string, blockName: string):
 	if (!existsSync(dir)) return "";
 	const parts: string[] = [];
 	for (const name of (await readdir(dir)).sort()) {
-		if (!/\.(js|css|json|html)$/.test(name)) continue;
+		if (!/\.(js|css|json|html|md)$/.test(name)) continue;
 		const body = await readFile(path.join(dir, name), "utf-8");
 		parts.push(`=== FILE: blocks/${blockName}/${name} ===\n${body.trimEnd()}\n=== END FILE ===`);
 	}

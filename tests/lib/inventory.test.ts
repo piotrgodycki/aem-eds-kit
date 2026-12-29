@@ -71,7 +71,7 @@ describe("what a project already has", () => {
 		);
 		await put(
 			"scripts/scripts.js",
-			"const t = getMetadata('template'); sampleRUM('cwv'); window.adobeDataLayer = [];",
+			"const t = getMetadata('template'); sampleRUM('cwv'); window.adobeDataLayer = []; adobeDataLayer.push({ event: 'page_view' });",
 		);
 		await put(
 			"scripts/delayed.js",
@@ -93,6 +93,7 @@ describe("what a project already has", () => {
 		expect(inv.thirdParties.map((t) => t.name)).toEqual(["Google Tag Manager", "OneTrust"]);
 		expect(inv.analytics.dataLayer.map((d) => d.name)).toEqual([
 			"adobeDataLayer (Adobe Client Data Layer)",
+			"adobeDataLayer: page_view",
 			"dataLayer (Google)",
 			"dataLayer: hero_click",
 		]);

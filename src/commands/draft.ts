@@ -5,6 +5,7 @@ import chalk from "chalk";
 import { detectAgent } from "../lib/agents/detect.js";
 import { invokeAgent, savePromptToFile } from "../lib/agents/invoke.js";
 import { isLocalAgent } from "../lib/agents/local.js";
+import { HLXIGNORE, keepReadmesOffSite } from "../lib/block-docs.js";
 import { fail, requireProject } from "../lib/command.js";
 import { loadConfig } from "../lib/config.js";
 import {
@@ -205,6 +206,9 @@ export async function draftAccept(
 	} catch (err) {
 		return fail((err as Error).message);
 	}
+	const files = [path.join("blocks", name)];
+	const hasReadme = existsSync(path.join(root, files[0], "README.md"));
+	if (hasReadme && (await keepReadmesOffSite(root))) files.push(HLXIGNORE);
 	logger.success(`Accepted "${name}" v${accepted.version} → blocks/${name}/`);
 	if (!options.commit && !options.branch) {
 		events.emit({ type: "accepted", name, version: accepted.version });
@@ -228,14 +232,8 @@ export async function draftAccept(
 			);
 			await git(exists ? ["switch", options.branch] : ["switch", "-c", options.branch]);
 		}
-		await git(["add", "--", path.join("blocks", name)]);
-		await git([
-			"commit",
-			"-m",
-			acceptMessage(accepted.draft, accepted.version),
-			"--",
-			path.join("blocks", name),
-		]);
+		await git(["add", "--", ...files]);
+		await git(["commit", "-m", acceptMessage(accepted.draft, accepted.version), "--", ...files]);
 		const sha = (await git(["rev-parse", "--short", "HEAD"])).stdout.trim();
 		await recordCommit(root, name, sha);
 		events.emit({

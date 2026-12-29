@@ -142,6 +142,7 @@
       <a href="#block-test">block test</a>
       <a href="#block-check">block check</a>
       <a href="#block-shot">block shot</a>
+      <a href="#block-docs">block docs</a>
       <a href="#block-usage">block usage</a>
       <a href="#pr-scope">pr scope</a>
       <a href="#track">track block</a>
@@ -646,6 +647,20 @@
           <tr><td>--variant &lt;variant&gt;</td><td>Show the block in this variant</td></tr>
           <tr><td>--width &lt;px&gt;</td><td>The device width (default 1920)</td></tr>
           <tr><td>--port &lt;port&gt;</td><td>Port for the preview it screenshots (default 8789)</td></tr>
+        </table>
+      </section>
+
+      <section class="cmd" id="block-docs">
+        <h2>eds block docs <span class="accent">[name]</span></h2>
+        <p><strong>A block's documentation, read from its code.</strong> No agent runs. For authors: the fields with what goes in and their help, or the sample content's rows when the block has no fields, and the styles. For developers: files, imports, the widths where the layout changes and the events it sends. Without a name it covers every block.</p>
+        <p><code>--write</code> keeps it in <code>blocks/&lt;name&gt;/README.md</code>, between two markers. Your own text above and below them stays. A block the agent builds or changes comes with its README, and the agent writes only the first paragraph, what the block is for. Writing a README adds <code>*.md</code> to <code>.hlxignore</code>, so it isn't served on the site.</p>
+        <pre><span class="c">$</span> eds block docs hero
+<span class="c">$</span> eds block docs --write
+<span class="c">$</span> eds block docs hero --about "The first thing on a landing page." --branch feature/EDS-1</pre>
+        <table class="flags">
+          <tr><td>--write</td><td>Write the README. Without it nothing changes</td></tr>
+          <tr><td>--about &lt;text&gt;</td><td>What the block is for, the README's first paragraph (writes it)</td></tr>
+          <tr><td>--branch &lt;branch&gt;</td><td>Write it on this branch and push it. Your files stay as they are</td></tr>
         </table>
       </section>
 

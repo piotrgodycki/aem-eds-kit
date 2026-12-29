@@ -10,6 +10,7 @@ import { randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 import { cp, mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { refreshReadmes } from "./block-docs.js";
 import { builtFiles, rebuild } from "./component-json.js";
 import { baseCommit, type Git, gitIn, pushBranch } from "./draft-branch.js";
 
@@ -132,6 +133,7 @@ export async function changeRound(
 		await checkOut(git, tree, copy, index);
 		const changed = (await changedFiles(git, base, tree)).map((f) => f.path);
 		const warnings = await rebuild(copy, built, changed);
+		await refreshReadmes(copy, changed);
 		await work(["add", "-A", "."], env);
 
 		const commit = await git([
@@ -165,7 +167,7 @@ export async function changeRound(
 }
 
 /** The files of a commit or tree, written to an empty folder. */
-async function checkOut(git: Git, tree: string, copy: string, index: string): Promise<void> {
+export async function checkOut(git: Git, tree: string, copy: string, index: string): Promise<void> {
 	await rm(copy, { recursive: true, force: true });
 	await mkdir(copy, { recursive: true });
 	const env = { GIT_INDEX_FILE: index };
