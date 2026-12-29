@@ -55,6 +55,15 @@
     <p class="lead">All notable changes to this project are documented here. The format is based on <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>, and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
     <p>Each fix links to its issue; the issue links to the pull request that closed it. Source: <a href="https://github.com/piotrgodycki/aem-eds-kit/blob/main/CHANGELOG.md" style="color:var(--accent)">CHANGELOG.md</a>.</p>
 
+    <section class="cl-version" id="unreleased">
+      <h2><a href="https://github.com/piotrgodycki/aem-eds-kit/commits/main">Unreleased</a> <span class="cl-date">on main, not yet on npm</span></h2>
+      <h3>Changed</h3>
+      <ul>
+        <li>Full HD and an iPhone are the default widths. A block with no widths from its design is previewed, screenshotted and tested at 390, 768 and 1920 instead of 375, 768 and 1280, so its first <code>eds block test</code> makes new baselines, and the old 375 and 1280 pictures in <code>__snapshots__/</code> can be deleted. A block that has its design's widths keeps them (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/358">EDS-358</a>)</li>
+        <li><code>eds block shot</code> and <code>eds draft shot --element</code> default to 1920, the picture of a template shows a 1920px wide page, and a web page used as a design is read at 1920 instead of 1440 (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/358">EDS-358</a>)</li>
+        <li>The agent caps a block's content at the width it has in the design, not at the frame's width (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/358">EDS-358</a>)</li>
+      </ul>
+    </section>
     <section class="cl-version" id="v0-4-171">
       <h2><a href="https://www.npmjs.com/package/aem-eds-kit/v/0.4.171">v0.4.171</a> <span class="cl-date">2026-12-29</span></h2>
       <h3>Changed</h3>

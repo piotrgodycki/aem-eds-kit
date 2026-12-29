@@ -6,6 +6,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+- Full HD and an iPhone are the default widths. A block with no widths from its design is previewed, screenshotted and tested at 390, 768 and 1920 instead of 375, 768 and 1280, so its first `eds block test` makes new baselines, and the old 375 and 1280 pictures in `__snapshots__/` can be deleted. A block that has its design's widths keeps them (EDS-358)
+- `eds block shot` and `eds draft shot --element` default to 1920, the picture of a template shows a 1920px wide page, and a web page used as a design is read at 1920 instead of 1440 (EDS-358)
+- The agent caps a block's content at the width it has in the design, not at the frame's width (EDS-358)
+
 ## [0.4.171] - 2026-12-29
 
 
