@@ -224,6 +224,25 @@ describe("the pages in DA", () => {
 		});
 	});
 
+	it("say there are more when it stops with folders left to read", async () => {
+		vi.stubGlobal("fetch", async (url: string) => {
+			const at = url.replace("https://admin.da.live/list", "");
+			const file = (_: unknown, i: number) => ({
+				path: `${at}/p${i}.html`,
+				name: "p",
+				ext: "html",
+			});
+			return Response.json([
+				{ path: `${at}/deep`, name: "deep" },
+				...Array.from({ length: 2000 }, file),
+			]);
+		});
+		expect(await listDaPages("acme", "site")).toMatchObject({
+			more: true,
+			pages: { length: 2000 },
+		});
+	});
+
 	it("say what to do when DA refuses, and give no part of a list", async () => {
 		const answer = (status: number) =>
 			vi.stubGlobal("fetch", async () => new Response("[]", { status }));

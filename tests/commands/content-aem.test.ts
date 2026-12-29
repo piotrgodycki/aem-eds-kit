@@ -177,11 +177,20 @@ describe("eds content in an AEM project", () => {
 				: new Response(null, { status: 404 });
 		});
 		await contentList({ org: "acme", site: "shop" });
+		// A DA folder named otherwise than the repository: the site is the repository's, as for put.
+		writeFileSync(
+			path.join(process.cwd(), "fstab.yaml"),
+			"mountpoints:\n  /: https://content.da.live/acme/shop/\n",
+		);
+		vi.mocked(originRepo).mockResolvedValueOnce({ owner: "acme", repo: "store" });
+		await contentList({});
 		vi.unstubAllGlobals();
 		vi.unstubAllEnvs();
 		expect(asked).toEqual([
 			"https://admin.da.live/list/acme/shop Bearer secret",
 			"https://main--shop--acme.aem.live/quiz.plain.html",
+			"https://admin.da.live/list/acme/shop Bearer secret",
+			"https://main--store--acme.aem.live/quiz.plain.html",
 		]);
 		expect(emitted.at(-1)).toMatchObject({
 			type: "site-pages",
@@ -200,12 +209,18 @@ describe("eds content in an AEM project", () => {
 		vi.mocked(callAem).mockResolvedValueOnce({
 			status: 200,
 			more: true,
-			pages: [["/content/a/en/quiz", "Quiz", null, null, "2026-01-02"]],
+			pages: [
+				["/content/a/en", "English", null, null, null],
+				["/content/a/en/quiz", "Quiz", null, null, "2026-01-02"],
+			],
 		});
 		const out = vi.spyOn(process.stdout, "write").mockReturnValue(true);
 		const warned = vi.spyOn(logger, "warn").mockImplementation(() => {});
 		await contentList({ author });
-		expect(out.mock.calls.map(([line]) => line)).toEqual(["live    /quiz  Quiz\n"]);
+		expect(out.mock.calls.map(([line]) => line)).toEqual([
+			"new     (/en)  English\n",
+			"live    /quiz  Quiz\n",
+		]);
 		expect(warned).toHaveBeenCalledOnce();
 	});
 

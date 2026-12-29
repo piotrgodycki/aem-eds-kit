@@ -93,7 +93,7 @@ export async function contentList(options: ContentOptions): Promise<void> {
 	if (events.enabled) return;
 	for (const p of list.pages)
 		process.stdout.write(
-			`${(p.state ?? "unknown").padEnd(8)}${p.path ?? p.at}${p.title ? `  ${p.title}` : ""}\n`,
+			`${(p.state ?? "unknown").padEnd(8)}${p.path ?? `(${p.at})`}${p.title ? `  ${p.title}` : ""}\n`,
 		);
 	if (list.more) logger.warn(`The site has more pages: these are the first ${list.pages.length}.`);
 }
@@ -102,9 +102,10 @@ async function daPageList(root: string, options: ContentOptions): Promise<PageLi
 	const w = await inDa(root, "/", options);
 	if (!w) return;
 	const { pages, more } = await listDaPages(w.org, w.site, w.token);
-	// DA previews and publishes to the Edge Delivery site of the same name.
-	const live = liveUrl({ owner: w.org, repo: w.site });
-	return { source: "da", pages: await withLiveState(pages, live), more };
+	// The site `content put` previews on, unless the flags name another.
+	const named = options.org && options.site;
+	const repo = (named ? null : await originRepo(root)) ?? { owner: w.org, repo: w.site };
+	return { source: "da", pages: await withLiveState(pages, liveUrl(repo)), more };
 }
 
 /** `eds content get <path>`: a page's document from DA, or its texts from AEM. */
