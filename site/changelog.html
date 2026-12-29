@@ -57,6 +57,13 @@
 
     <section class="cl-version" id="unreleased">
       <h2><a href="https://github.com/piotrgodycki/aem-eds-kit/commits/main">Unreleased</a> <span class="cl-date">on main, not yet on npm</span></h2>
+      <h3>Fixed</h3>
+      <ul>
+        <li><code>eds init</code> leaves a project's own <code>paths.json</code> alone and says it skipped it. Before, a second run on a Universal Editor project replaced the file that routes every page of the site with the default pair (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/382">EDS-382</a>)</li>
+      </ul>
+    </section>
+    <section class="cl-version" id="v0-4-177">
+      <h2><a href="https://www.npmjs.com/package/aem-eds-kit/v/0.4.177">v0.4.177</a> <span class="cl-date">2026-12-29</span></h2>
       <h3>Security</h3>
       <ul>
         <li><code>eds</code> refuses an agent that can't be kept inside the project: Cursor, Codex on Windows or without bubblewrap, and a Claude Code without <code>--restricted</code>. <code>--allow-outside</code> runs it anyway. When you name no agent, <code>eds</code> picks one it may run (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/379">EDS-379</a>)</li>
