@@ -7,7 +7,7 @@
 
 import path from "node:path";
 import { blockDir } from "../draft.js";
-import { loadOptional } from "../optional-dep.js";
+import { loadImageLibs, loadOptional } from "../optional-dep.js";
 
 const INSTALL_HINT =
 	"Visual testing needs extra tools. Install them with:\n" +
@@ -135,19 +135,9 @@ interface DiffResult {
 	diffPng?: Buffer;
 }
 
-// biome-ignore lint/suspicious/noExplicitAny: optional deps, no types installed
-async function loadImgLibs(): Promise<{ PNG: any; pixelmatch: any }> {
-	// biome-ignore lint/suspicious/noExplicitAny: optional deps, no types installed
-	const png = await loadOptional<{ PNG: any }>("pngjs");
-	// biome-ignore lint/suspicious/noExplicitAny: optional deps, no types installed
-	const pm = await loadOptional<{ default: any }>("pixelmatch");
-	if (!png || !pm) throw new Error(INSTALL_HINT);
-	return { PNG: png.PNG, pixelmatch: pm.default };
-}
-
 /** Pixel-diff two PNG buffers. Different dimensions → `sizeMismatch` (ratio 1). */
 export async function comparePng(a: Buffer, b: Buffer): Promise<DiffResult> {
-	const { PNG, pixelmatch } = await loadImgLibs();
+	const { PNG, pixelmatch } = await loadImageLibs(INSTALL_HINT);
 	const imgA = PNG.sync.read(a);
 	const imgB = PNG.sync.read(b);
 	if (imgA.width !== imgB.width || imgA.height !== imgB.height) {
@@ -183,7 +173,7 @@ export async function comparePng(a: Buffer, b: Buffer): Promise<DiffResult> {
  * result is **approximate** (placeholders vs real content, responsive height).
  */
 export async function compareOverlap(a: Buffer, b: Buffer): Promise<DiffResult> {
-	const { PNG, pixelmatch } = await loadImgLibs();
+	const { PNG, pixelmatch } = await loadImageLibs(INSTALL_HINT);
 	const imgA = PNG.sync.read(a);
 	const imgB = PNG.sync.read(b);
 	const width = Math.min(imgA.width, imgB.width);

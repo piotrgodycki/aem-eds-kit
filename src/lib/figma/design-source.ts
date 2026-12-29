@@ -17,7 +17,7 @@
 import { existsSync } from "node:fs";
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { FigmaUrlParts } from "../../types/index.js";
+import type { FigmaUrlParts } from "../schemas.js";
 import { scrapeWebDesign } from "../scrape/web.js";
 import { acquireRestSlot, restCallLogPath } from "./pacer.js";
 import type { DesignInput, DesignProvider } from "./prompt-builder.js";

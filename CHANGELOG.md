@@ -13,6 +13,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Changed
 - `eds pr scope` no longer lists a block for testing when only its README changed (EDS-375)
 
+### Changed
+- Internal: `pngjs` and `pixelmatch` are loaded in one place, `FigmaUrlParts` has one definition and the logo is printed by one function (EDS-372)
+
 ## [0.4.178] - 2026-12-29
 
 ### Added

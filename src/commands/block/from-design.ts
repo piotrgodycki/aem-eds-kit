@@ -28,6 +28,7 @@ import {
 import { findFigmaToken } from "../../lib/figma/rest.js";
 import { logger } from "../../lib/logger.js";
 import { lintBlock } from "../../lib/project-lint.js";
+import type { FigmaUrlParts } from "../../lib/schemas.js";
 import { kebabCaseRegex } from "../../lib/schemas.js";
 import {
 	authStatePath,
@@ -38,7 +39,7 @@ import {
 import { captureAuthState } from "../../lib/scrape/web.js";
 import { stopHint, waitForStop } from "../../lib/session.js";
 import * as ui from "../../lib/ui.js";
-import type { AgentInfo, AgentType, FigmaUrlParts } from "../../types/index.js";
+import type { AgentInfo, AgentType } from "../../types/index.js";
 
 interface FromDesignOptions {
 	name?: string;
@@ -312,7 +313,7 @@ export async function blockFromDesign(
 	const projectRoot = requireProject("Run this from your project root.");
 	if (!projectRoot) return;
 
-	await logger.logoOnceAnimated("Design → EDS block");
+	logger.logoOnce(ui.logo("Design → EDS block"));
 
 	let designUrl = figmaUrlArg;
 	let options = optionsArg;
