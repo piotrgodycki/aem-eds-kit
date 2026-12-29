@@ -40,7 +40,7 @@ export async function shootElement(
 				throw new Error(`"${name}" has no variant "${variant}".`);
 			const shot = await screenshotRoute(
 				server.url + frame.slice(1) + (variant ? `/${encodeURIComponent(variant)}` : ""),
-				number(options.width, 1280),
+				number(options.width, 1920),
 				undefined,
 				900,
 				element,

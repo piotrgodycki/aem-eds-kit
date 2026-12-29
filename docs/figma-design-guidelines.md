@@ -207,9 +207,9 @@ Provide frames or variants at these widths (matching EDS conventions):
 
 | Breakpoint | Width | Name |
 |---|---|---|
-| Mobile | 375px | `hero-banner/mobile` |
+| Mobile | 402px | `hero-banner/mobile` |
 | Tablet | 768px | `hero-banner/tablet` |
-| Desktop | 1440px | `hero-banner/desktop` |
+| Desktop | 1920px | `hero-banner/desktop` |
 
 If you only design one breakpoint, make it desktop - the agent will infer mobile-first scaling. But providing mobile helps a lot.
 
