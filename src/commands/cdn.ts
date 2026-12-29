@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { statSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import chalk from "chalk";
@@ -88,13 +88,14 @@ function showRules(title: string, rules: CdnRule[]): void {
 /** `eds cdn show [folder]`: the CDN settings a repository holds. It needn't be an Edge Delivery project. */
 export async function cdnShow(folder = "."): Promise<void> {
 	const root = path.resolve(folder);
-	if (!existsSync(root)) return fail(`There's no folder ${root}.`);
+	if (!statSync(root, { throwIfNoEntry: false })?.isDirectory())
+		return fail(`There's no folder ${root}.`);
 	const config = await readCdnConfig(root);
 	events.emit({ type: "cdn-config", config });
-	for (const p of config.problems) logger.warn(`${p.file} can't be read: ${p.message}`);
+	for (const p of config.problems) logger.warn(`${p.file}: ${p.message}`);
 	for (const s of config.setups)
 		logger.info(ui.accentLine(s.type, `${s.host ?? ""} cdn/${s.type}/README.md`));
-	if (!config.files.length && !config.setups.length) {
+	if (!config.files.length && !config.setups.length && !config.problems.length) {
 		logger.info(
 			"No CDN settings here: no YAML file with kind: CDN, and no cdn/ from eds cdn setup.",
 		);

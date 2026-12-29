@@ -143,15 +143,115 @@ describe("readCdnConfig", () => {
 		const c = await readCdnConfig(root);
 		expect(c.files).toEqual([]);
 		expect(c.redirects).toEqual([]);
-		expect(c.problems.map((p) => p.file)).toEqual(["config/broken.yaml"]);
+		expect(c.problems).toEqual([
+			{ file: "config/broken.yaml", message: "Not valid YAML, line 3." },
+		]);
+	});
+
+	it("hides what a header, cookie, parameter or address may keep secret, whatever its name", async () => {
+		const secret = "hunter2";
+		const set = (target: string) => `{ type: set, ${target}, value: ${secret} }`;
+		await put(
+			"a.yaml",
+			`kind: CDN
+data:
+  requestTransformations:
+    rules:
+      - name: set
+        when: { reqCookie: session, equals: ${secret} }
+        actions: [${["reqHeader: x-a", "queryParam: q", "reqCookie: c", "var: v"].map(set).join(", ")}]
+  responseTransformations:
+    rules:
+      - { name: out, when: "*", actions: [${["respCookie: c", "respHeader: x-token"].map(set).join(", ")}] }
+  redirects:
+    rules:
+      - { name: r, when: "*", action: { location: "https://u:${secret}@a.com/?utm=1&token=${secret}" } }
+`,
+		);
+		await put("b.yaml", `kind: CDN\ndata:\n  value: *${secret}\n`);
+		const c = await readCdnConfig(root);
+		expect(c.changes[0].does).toBe(
+			"set request header x-a to (hidden), set query parameter q to (hidden), set request cookie c to (hidden), set variable v to (hidden)",
+		);
+		expect(c.redirects[0].does).toBe("301 to https://a.com/?utm=1&token=(hidden)");
+		expect(c.problems.map((p) => p.file)).toEqual(["b.yaml"]);
+		expect(JSON.stringify(c)).not.toContain(secret);
+	});
+
+	it("words the rarer rules", async () => {
+		await put(
+			"cdn.yml",
+			`kind: CDN
+metadata: { envTypes: dev }
+data:
+  originSelectors:
+    rules:
+      - { name: s, when: { reqHeader: x-a, exists: true }, action: { type: selectAemOrigin, originName: static } }
+  trafficFilters:
+    rules:
+      - { name: l, when: "*", rateLimit: { limit: 100, count: fetches }, action: block }
+  requestTransformations:
+    rules:
+      - { name: t, when: "*", actions: [{ type: transform, reqProperty: path, op: tolower }] }
+`,
+		);
+		const c = await readCdnConfig(root);
+		expect(c.origins[0]).toMatchObject({
+			when: "request header x-a is present",
+			does: "AEM static",
+			env: ["dev"],
+		});
+		expect(c.traffic[0].does).toBe(
+			"block over 100 requests to the origin a second, for 300 seconds",
+		);
+		expect(c.changes[0].does).toBe("rewrite path");
+	});
+
+	it("follows YAML aliases, also one that points at itself", async () => {
+		await put(
+			"cdn.yaml",
+			`kind: CDN
+rule: &r { name: a, when: &w { allOf: [*w] }, action: block }
+data:
+  trafficFilters: &t
+    rules:
+      - *r
+      - { name: b, when: "*", action: { toString: 1 } }
+`,
+		);
+		const { traffic, problems } = await readCdnConfig(root);
+		expect(problems).toEqual([]);
+		expect(traffic.map((r) => [r.name, r.line])).toEqual([
+			["a", 6],
+			["b", 7],
+		]);
+		await put(
+			"cdn.yaml",
+			`kind: CDN\nx: &d { trafficFilters: { rules: [{ name: c, when: "*" }] } }\ndata: *d\n`,
+		);
+		expect((await readCdnConfig(root)).traffic.map((r) => r.does)).toEqual(["log"]);
+	});
+
+	it("goes by the file's own kind, and leaves big files alone", async () => {
+		await put("other.yaml", "kind: Other\nfoo:\n  kind: CDN\n");
+		await put("text.yaml", "kind: ConfigMap\nfile: |\n  kind: CDN\n");
+		await put("big.yaml", `${RULES}# ${"x".repeat(1_000_000)}\n`);
+		await put("dist/cdn.yaml", RULES);
+		await put(".cache/cdn.yaml", RULES);
+		await put("flow.yaml", "{ kind: CDN, data: {} }");
+		const c = await readCdnConfig(root);
+		expect(c.files).toEqual(["flow.yaml"]);
+		expect(c.problems).toEqual([]);
 	});
 
 	it("doesn't follow a link out of the folder", async () => {
 		const outside = await mkdtemp(path.join(tmpdir(), "eds-cdn-out-"));
 		await put("cdn.yaml", RULES, outside);
+		await put("fastly/push-invalidation.example.json", '{"prod":{"host":"outside.com"}}', outside);
+		await symlink(outside, path.join(root, "cdn"));
 		await symlink(outside, path.join(root, "config"));
 		await symlink(path.join(outside, "cdn.yaml"), path.join(root, "cdn.yaml"));
-		expect((await readCdnConfig(root)).files).toEqual([]);
+		expect(await readCdnConfig(root)).toMatchObject({ files: [], setups: [], problems: [] });
 		await rm(outside, { recursive: true, force: true });
 	});
 

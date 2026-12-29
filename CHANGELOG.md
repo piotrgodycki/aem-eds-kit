@@ -7,7 +7,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Added
-- `eds cdn show [folder]` lists the CDN rules a repository holds: redirects, origins, traffic rules and changed headers of Adobe's own CDN (YAML files with `kind: CDN`), each with its file and line. The folder can be another repository than the site's. It only reads, and leaves out values that may be secrets. With `--json` it is a `cdn-config` event (EDS-390)
+- `eds cdn show [folder]` lists the CDN rules a repository holds: redirects, origins, traffic rules and changed headers of Adobe's own CDN (YAML files with `kind: CDN`), each with its file and line. The folder can be another repository than the site's. It only reads. The values of request headers, cookies and parameters are left out, because they may be secrets. With `--json` it is a `cdn-config` event (EDS-390)
 
 ### Fixed
 - `eds block check` and `eds block test` fail for a block that has no code in `blocks/`. Before, a mistyped name printed a summary of zero and passed, in CI too (EDS-383)
