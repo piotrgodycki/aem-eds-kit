@@ -2,6 +2,7 @@ import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import type { AgentInfo } from "../../types/index.js";
 import { events } from "../events.js";
+import { refuseLinksOut } from "../inside.js";
 import { logger } from "../logger.js";
 import { claudeCanConfine, confinedOnly, confinedToProject } from "./confine.js";
 import { withoutTokens } from "./env.js";
@@ -284,6 +285,8 @@ export async function askAgent(
 				stdout: process.stderr,
 				stderr: "inherit",
 			});
+			// The answer's file is the agent's own: it may be a link by now.
+			refuseLinksOut(cwd);
 			events.emit({ type: "agent-result", agent: "codex" });
 			return await readFile(out, "utf-8");
 		}
