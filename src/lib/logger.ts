@@ -1,6 +1,5 @@
 import chalk from "chalk";
 import { events, plain } from "./events.js";
-import * as ui from "./ui.js";
 
 type LogLevel = "debug" | "info" | "warn" | "error" | "silent";
 
@@ -61,19 +60,6 @@ export const logger = {
 		if (shouldLog("info")) console.error(art);
 	},
 
-	/**
-	 * Print the brand intro at most once: the EDS ASCII art plus a single static
-	 * brand line. (Previously an animated dot sweep that redrew in place with
-	 * `\r`; on narrow terminals the line wrapped and the redraw left a trail of
-	 * duplicate frames, so the animation was dropped.) Kept async for call-site
-	 * compatibility.
-	 */
-	async logoOnceAnimated(tagline: string) {
-		if (logoShown) return;
-		logoShown = true;
-		if (!shouldLog("info")) return;
-		console.error(ui.logo(tagline));
-	},
 	success(...args: unknown[]) {
 		logEvent("success", args);
 		if (shouldLog("info")) console.error(chalk.green("✓"), ...args);

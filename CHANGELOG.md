@@ -6,6 +6,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+- Internal: `pngjs` and `pixelmatch` are loaded in one place, `FigmaUrlParts` has one definition and the logo is printed by one function (EDS-372)
+
 ## [0.4.170] - 2026-12-29
 
 ### Changed

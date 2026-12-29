@@ -1,8 +1,3 @@
-import type { z } from "zod";
-import type { figmaUrlSchema } from "../lib/schemas.js";
-
-export type FigmaUrlParts = z.infer<typeof figmaUrlSchema>;
-
 /** CLI agents (Claude Code, Cursor, Codex) and local model servers (Ollama, oMLX, any OpenAI-compatible). */
 export type AgentType = "claude" | "cursor" | "codex" | "ollama" | "omlx" | "local";
 

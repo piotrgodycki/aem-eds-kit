@@ -6,6 +6,7 @@ import { requireProject } from "../lib/command.js";
 import { logger } from "../lib/logger.js";
 import { kebabCaseRegex } from "../lib/schemas.js";
 import { session } from "../lib/session.js";
+import * as ui from "../lib/ui.js";
 
 async function listBlockNames(projectRoot: string): Promise<string[]> {
 	const dir = path.join(projectRoot, "blocks");
@@ -54,7 +55,7 @@ const CHOICES = [
 export async function mainMenu(): Promise<void> {
 	const { select, isEscape, isExit } = await import("../lib/prompts.js");
 	session.menu = true;
-	await logger.logoOnceAnimated("");
+	logger.logoOnce(ui.logo(""));
 
 	let last: string | undefined;
 	for (;;) {

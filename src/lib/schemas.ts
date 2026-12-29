@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const figmaUrlSchema = z.object({
+const figmaUrlSchema = z.object({
 	fileKey: z.string().min(1),
 	nodeId: z.string().optional(),
 	fileName: z.string().optional(),

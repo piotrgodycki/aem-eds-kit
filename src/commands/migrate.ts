@@ -75,7 +75,7 @@ export async function migrateComponent(
 	const projectRoot = requireProject();
 	if (!projectRoot) return;
 
-	await logger.logoOnceAnimated("Migrate component");
+	logger.logoOnce(ui.logo("Migrate component"));
 
 	const { input, confirm } = await import("../lib/prompts.js");
 	const interactive = !options.yes;
