@@ -3,7 +3,6 @@ import { Command } from "commander";
 // Single source of truth for the version - inlined from package.json at build
 // time, so `eds --version` can never drift from the published version.
 import pkg from "../../package.json" with { type: "json" };
-import { fail } from "../lib/command.js";
 import { events } from "../lib/events.js";
 import { logger } from "../lib/logger.js";
 import * as ui from "../lib/ui.js";
@@ -44,7 +43,8 @@ async function withEvents(command: string, run: () => Promise<void>): Promise<vo
 	try {
 		await run();
 	} catch (err) {
-		fail(err instanceof Error ? err.message : String(err));
+		logger.error(err instanceof Error ? err.message : String(err));
+		process.exitCode = 1;
 	} finally {
 		const exitCode = Number(process.exitCode ?? 0);
 		events.emit({ type: "result", ok: exitCode === 0, exitCode });
@@ -1243,6 +1243,7 @@ program
 			await program.parseAsync(process.argv, { from: "node" });
 		}
 	} catch (err) {
-		fail(err instanceof Error ? err.message : String(err));
+		logger.error(err instanceof Error ? err.message : String(err));
+		process.exitCode = 1;
 	}
 })();
