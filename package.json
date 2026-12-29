@@ -1,6 +1,6 @@
 {
   "name": "aem-eds-kit",
-  "version": "0.4.171",
+  "version": "0.4.172",
   "description": "The agent harness for AEM Edge Delivery Services: your AI agent turns Figma, Framer or Google Stitch designs into blocks, inside guardrails; plus AEM component migration (AEMaaCS and 6.5), Universal Editor models and QA",
   "type": "module",
   "engines": {
@@ -70,7 +70,7 @@
     "knip": "^6.45.1",
     "tsup": "^9.0.0",
     "tsx": "^4.19.0",
-    "typescript": "^5.7.0",
+    "typescript": "^7.1.2",
     "vite": "^8.3.8",
     "vitest": "^5.1.0"
   },

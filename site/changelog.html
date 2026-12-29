@@ -55,11 +55,23 @@
     <p class="lead">All notable changes to this project are documented here. The format is based on <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>, and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
     <p>Each fix links to its issue; the issue links to the pull request that closed it. Source: <a href="https://github.com/piotrgodycki/aem-eds-kit/blob/main/CHANGELOG.md" style="color:var(--accent)">CHANGELOG.md</a>.</p>
 
+    <section class="cl-version" id="v0-4-171">
+      <h2><a href="https://www.npmjs.com/package/aem-eds-kit/v/0.4.171">v0.4.171</a> <span class="cl-date">2026-12-29</span></h2>
+      <h3>Changed</h3>
+      <ul>
+        <li>Contributing: TypeScript 7 for type checking, the same version as AEM EDS Studio. <code>tsconfig.json</code> names the Node types, which TypeScript 7 no longer loads on its own (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/356">EDS-356</a>)</li>
+      </ul>
+    </section>
     <section class="cl-version" id="v0-4-170">
       <h2><a href="https://www.npmjs.com/package/aem-eds-kit/v/0.4.170">v0.4.170</a> <span class="cl-date">2026-12-29</span></h2>
       <h3>Changed</h3>
       <ul>
         <li><code>eds draft content &lt;name&gt; &lt;version&gt;</code> refuses a version the draft does not have, like the other draft commands. They now pick the version, the agent and the model in one place (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/367">EDS-367</a>)</li>
+      </ul>
+      <h3>Fixed</h3>
+      <ul>
+        <li>One value in <code>.edsrc.json</code> or <code>~/.eds/config.json</code> that <code>eds</code> does not expect no longer drops the whole config silently. Only its own section is ignored, in the file that has it, with a warning that names the section and the file (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/369">EDS-369</a>)</li>
+        <li>A <code>.edsrc.json</code> that is not valid JSON is named in a warning, and <code>eds track event</code> and <code>eds track page</code> stop before they write anything, instead of writing over it (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/369">EDS-369</a>)</li>
       </ul>
     </section>
     <section class="cl-version" id="v0-4-167">

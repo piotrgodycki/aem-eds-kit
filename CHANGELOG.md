@@ -9,10 +9,19 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Changed
 - Internal: `pngjs` and `pixelmatch` are loaded in one place, `FigmaUrlParts` has one definition and the logo is printed by one function (EDS-372)
 
+## [0.4.171] - 2026-12-29
+
+### Changed
+- Contributing: TypeScript 7 for type checking, the same version as AEM EDS Studio. `tsconfig.json` names the Node types, which TypeScript 7 no longer loads on its own (EDS-356)
+
 ## [0.4.170] - 2026-12-29
 
 ### Changed
 - `eds draft content <name> <version>` refuses a version the draft does not have, like the other draft commands. They now pick the version, the agent and the model in one place (EDS-367)
+
+### Fixed
+- One value in `.edsrc.json` or `~/.eds/config.json` that `eds` does not expect no longer drops the whole config silently. Only its own section is ignored, in the file that has it, with a warning that names the section and the file (EDS-369)
+- A `.edsrc.json` that is not valid JSON is named in a warning, and `eds track event` and `eds track page` stop before they write anything, instead of writing over it (EDS-369)
 
 ## [0.4.167] - 2026-12-29
 
@@ -723,6 +732,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/aem-eds-kit/commits/main
+[0.4.171]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.171
 [0.4.170]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.170
 [0.4.167]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.167
 [0.4.166]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.166
