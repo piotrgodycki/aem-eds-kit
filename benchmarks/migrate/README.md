@@ -17,4 +17,6 @@ The benchmark compares kinds only. The counts of pages, policies and styles, and
 
 The benchmark needs the network, so it is not part of the tests or the pre-push hook. Run it before a pull request that changes `src/lib/migrate/`.
 
+The kinds here are answers, so they are not changed in the same pull request as `src/lib/migrate/` (the test review gate fails it). A new project is labelled before the scan is run on it, by someone other than the author of the scan.
+
 Only public projects belong here. A client's project is never added.
