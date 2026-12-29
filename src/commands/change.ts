@@ -17,6 +17,7 @@ import { fail, requireProject } from "../lib/command.js";
 import { loadConfig } from "../lib/config.js";
 import { badBranchName } from "../lib/draft-branch.js";
 import { events } from "../lib/events.js";
+import { lastLine } from "../lib/git.js";
 import { logger } from "../lib/logger.js";
 import type { AgentType } from "../types/index.js";
 
@@ -174,7 +175,7 @@ export async function changeAccept(id: string, options: { branch?: string }): Pr
 		);
 	} catch (err) {
 		const e = err as { stderr?: string; message: string };
-		fail(`Accept failed: ${(e.stderr || e.message).trim().split("\n").pop()}`);
+		fail(`Accept failed: ${lastLine(e)}`);
 	}
 }
 

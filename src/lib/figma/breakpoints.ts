@@ -18,7 +18,7 @@ export function labelFor(width: number): string {
 	return `${width} desktop`;
 }
 
-/** Parse a comma-separated width list (e.g. "390,768,1440"); invalid parts dropped. */
+/** Parse a comma-separated width list (e.g. "390,768,1920"); invalid parts dropped. */
 export function parseWidths(
 	flag: string | undefined,
 	source: "figma" | "default" = "figma",

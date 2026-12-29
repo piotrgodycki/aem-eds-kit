@@ -40,7 +40,8 @@ interface PreviewOptions {
 	version?: number;
 }
 
-const DEFAULT_WIDTHS = [375, 768, 1280];
+/** An iPhone, a tablet and Full HD. */
+const DEFAULT_WIDTHS = [390, 768, 1920];
 
 const TEXT_MIME: Record<string, string> = {
 	".css": "text/css; charset=utf-8",

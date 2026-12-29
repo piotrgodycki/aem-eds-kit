@@ -6,7 +6,7 @@ import { askAgent } from "../lib/agents/ask.js";
 import { detectAgent } from "../lib/agents/detect.js";
 import { isLocalAgent } from "../lib/agents/local.js";
 import { fail, requireProject } from "../lib/command.js";
-import { loadConfig } from "../lib/config.js";
+import { loadConfig, projectAdmin } from "../lib/config.js";
 import {
 	buildContentPrompt,
 	changedSections,
@@ -69,10 +69,7 @@ export async function inDa(
 	options: Pick<ContentOptions, "org" | "site">,
 ) {
 	const detected = await detectAuthoring(root);
-	const rc = path.join(root, ".edsrc.json");
-	const admin = existsSync(rc)
-		? ((JSON.parse(await readFile(rc, "utf-8")).admin ?? {}) as { org?: string; site?: string })
-		: {};
+	const admin = await projectAdmin(root);
 	const org = options.org ?? admin.org ?? detected.org;
 	const site = options.site ?? admin.site ?? detected.site;
 	if (!org || !site) {
