@@ -264,6 +264,14 @@ export async function listPreviewableBlocks(projectRoot: string): Promise<string
 	return (await listBlocksWithCode(projectRoot)).filter((name) => !CHROME_BLOCKS.has(name));
 }
 
+/** The blocks a check runs on: the one named, which has to be in blocks/, or all of them. */
+export async function blocksToCheck(projectRoot: string, name?: string): Promise<string[]> {
+	const all = await listPreviewableBlocks(projectRoot);
+	if (!name) return all;
+	if (!all.includes(name)) throw new Error(`No block "${name}" in blocks/.`);
+	return [name];
+}
+
 async function listBlocksWithCode(projectRoot: string): Promise<string[]> {
 	const blocksDir = path.join(projectRoot, "blocks");
 	if (!existsSync(blocksDir)) return [];
