@@ -53,8 +53,6 @@ export interface ParsedDialog {
 	datasourced: string[];
 }
 
-// PreserveOrder node helpers
-
 export type PNode = Record<string, unknown>;
 
 export function tagOf(n: PNode): string {
@@ -75,8 +73,6 @@ function stripType(v: string | undefined): string | undefined {
 export function attr(n: PNode, name: string): string | undefined {
 	return stripType(attrsOf(n)[`@_${name}`]);
 }
-
-// ResourceType → UE field mapping
 
 function leafComponent(rt: string, n: PNode): UEComponent | null {
 	const multiple = attr(n, "multiple") === "true" || attr(n, "multiple") === "{Boolean}true";
@@ -165,8 +161,6 @@ function readOptions(fieldNode: PNode): { name: string; value: string }[] {
 		return { name, value };
 	});
 }
-
-// Recursive walk
 
 interface WalkContext {
 	unmapped: Set<string>;

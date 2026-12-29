@@ -72,10 +72,6 @@ export function padEndVisible(s: string, width: number): string {
 }
 
 /**
- * The CLI signature: five Figma-coloured dots, the wordmark, and a tagline.
- * Printed once at the top of long-running / interactive commands.
- */
-/**
  * The `>_` brand mark - a dark glyph on a warm tile. Matches the landing's
  * logo lockup so the CLI and the site read as the same product. With
  * `--no-color` chalk strips the tile and it degrades to plain ` >_ `.

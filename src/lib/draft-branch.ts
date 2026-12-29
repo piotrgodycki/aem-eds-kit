@@ -120,11 +120,6 @@ async function commitVersion(
 	}
 }
 
-/**
- * Put a draft version on its branch and push it to `origin`, recording the
- * branch, the commit and the preview in draft.json. Pushing is skipped (and
- * the preview left out) when `origin` isn't on GitHub.
- */
 /** The remote's default branch, as a local ref: origin/HEAD, else origin/main or origin/master. */
 async function baseRef(git: Git): Promise<string | null> {
 	for (const ref of [
@@ -292,6 +287,11 @@ function versionMessage(name: string, version: number, fromBlock: boolean, revie
 	return `${name} v${version}: ${fromBlock ? "the block as it was" : "first version"}`;
 }
 
+/**
+ * Put a draft version on its branch and push it to `origin`, recording the
+ * branch, the commit and the preview in draft.json. Pushing is skipped (and
+ * the preview left out) when `origin` isn't on GitHub.
+ */
 export async function pushVersion(
 	root: string,
 	name: string,

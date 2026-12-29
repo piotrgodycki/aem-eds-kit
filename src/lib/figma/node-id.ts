@@ -62,7 +62,6 @@ export function parseFigmaUrl(input: string): FigmaUrlParts {
 		fileName = segments[2] ? decodeURIComponent(segments[2]) : undefined;
 	}
 
-	// Parse node-id from query params
 	const rawNodeId = url.searchParams.get("node-id");
 	const nodeId = rawNodeId ? normalizeNodeId(rawNodeId) : undefined;
 

@@ -58,7 +58,6 @@ export async function ueCheck(): Promise<void> {
 		modelIds: modelIds(componentModels),
 	});
 
-	// Config files
 	logger.info(ui.heading("Universal Editor config"));
 	const names = [...UE_CONFIG_FILES];
 	const w = ui.columnWidth(names);
@@ -88,7 +87,6 @@ export async function ueCheck(): Promise<void> {
 		);
 	}
 
-	// Blocks
 	logger.info(ui.heading("Blocks", `${blockReadiness.length} found`));
 	if (blockReadiness.length === 0) {
 		logger.info(chalk.dim("  No blocks yet."));

@@ -225,14 +225,12 @@ export async function initProject(options: InitOptions = {}): Promise<void> {
 		}
 	}
 
-	// 4/4 - CI gatekeeper.
 	const withCi =
 		options.ci ??
 		(interactive
 			? await confirm({ message: "4/4  Add GitHub Actions CI (audits gatekeeper)?", default: true })
 			: true);
 
-	// Summary + confirm.
 	logger.info(ui.heading("Summary"));
 	const w = ui.columnWidth(["name", "authoring", "mountpoint", "ci"]);
 	logger.info(ui.accentLine("name", name, w));
@@ -250,7 +248,6 @@ export async function initProject(options: InitOptions = {}): Promise<void> {
 		}
 	}
 
-	// Apply.
 	const done: string[] = [];
 	if (await setPackageName(projectRoot, name)) done.push("package.json (name)");
 	for (const t of await replacePlaceholders(projectRoot, name)) done.push(`${t} (renamed)`);
