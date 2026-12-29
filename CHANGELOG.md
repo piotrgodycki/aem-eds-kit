@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.183] - 2026-12-29
+
 ### Changed
 - Internal: comments that only labelled the next line are gone, two doc comments moved to the function they describe, and three that were no longer true are corrected (EDS-388)
 
@@ -788,6 +790,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/aem-eds-kit/commits/main
+[0.4.183]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.183
 [0.4.182]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.182
 [0.4.181]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.181
 [0.4.180]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.180
