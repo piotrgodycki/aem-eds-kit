@@ -262,8 +262,17 @@ export async function startFrameServer(
 }
 
 /** Content blocks that can be previewed (has css/js, not header/footer), sorted. */
-export async function listPreviewableBlocks(projectRoot: string): Promise<string[]> {
+async function listPreviewableBlocks(projectRoot: string): Promise<string[]> {
 	return (await listBlocksWithCode(projectRoot)).filter((name) => !CHROME_BLOCKS.has(name));
+}
+
+/** The blocks a check runs on: the one named, which has to be in blocks/, or all of them. */
+export async function blocksToCheck(projectRoot: string, name?: string): Promise<string[]> {
+	if (!name) return listPreviewableBlocks(projectRoot);
+	// The header and footer are checked only when named.
+	if (!(await listBlocksWithCode(projectRoot)).includes(name))
+		throw new Error(`No block "${name}" with a .css or .js file in blocks/.`);
+	return [name];
 }
 
 async function listBlocksWithCode(projectRoot: string): Promise<string[]> {

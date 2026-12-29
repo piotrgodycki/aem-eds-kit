@@ -55,6 +55,14 @@
     <p class="lead">All notable changes to this project are documented here. The format is based on <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>, and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
     <p>Each fix links to its issue; the issue links to the pull request that closed it. Source: <a href="https://github.com/piotrgodycki/aem-eds-kit/blob/main/CHANGELOG.md" style="color:var(--accent)">CHANGELOG.md</a>.</p>
 
+    <section class="cl-version" id="unreleased">
+      <h2><a href="https://github.com/piotrgodycki/aem-eds-kit/commits/main">Unreleased</a> <span class="cl-date">on main, not yet on npm</span></h2>
+      <h3>Fixed</h3>
+      <ul>
+        <li><code>eds block check</code> and <code>eds block test</code> fail for a block that has no code in <code>blocks/</code>. Before, a mistyped name printed a summary of zero and passed, in CI too (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/383">EDS-383</a>)</li>
+        <li><code>eds block test --threshold</code> takes a ratio from 0 to 1 and refuses anything else. Before, a value such as <code>abc</code> let every difference pass (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/383">EDS-383</a>)</li>
+      </ul>
+    </section>
     <section class="cl-version" id="v0-4-181">
       <h2><a href="https://www.npmjs.com/package/aem-eds-kit/v/0.4.181">v0.4.181</a> <span class="cl-date">2026-12-29</span></h2>
       <h3>Added</h3>
