@@ -206,10 +206,6 @@ async function currentLayers(root: string): Promise<string[]> {
 	}
 }
 
-/**
- * `eds track page` - give every part of the page an id and report it to one or
- * more data layers, with the page's metadata pushed first (before GTM).
- */
 /** Save pageMeta in .edsrc.json, checked first, keeping everything else in it. */
 async function savePageMeta(root: string, raw: unknown): Promise<void> {
 	const { parsePageMeta } = await import("../lib/page-meta.js");
@@ -220,6 +216,10 @@ async function savePageMeta(root: string, raw: unknown): Promise<void> {
 /** pageMeta as written, so a mistake in it is reported, not dropped. */
 const projectPageMeta = async (root: string) => (await readProjectConfig(root)).pageMeta;
 
+/**
+ * `eds track page` - give every part of the page an id and report it to one or
+ * more data layers, with the page's metadata pushed first (before GTM).
+ */
 export async function trackPage(options: TrackPageOptions = {}): Promise<void> {
 	const projectRoot = requireProject();
 	if (!projectRoot) return;

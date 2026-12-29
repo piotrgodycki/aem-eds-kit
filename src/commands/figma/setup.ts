@@ -12,7 +12,6 @@ export async function figmaSetup(): Promise<void> {
 	logger.logoOnce(ui.logo());
 	logger.info(ui.heading("Figma MCP Setup Wizard"));
 
-	// Step 1: Detect agents
 	logger.info("Detecting installed AI agents...");
 	const agents = await detectAllAgents();
 
@@ -37,7 +36,6 @@ export async function figmaSetup(): Promise<void> {
 		});
 	}
 
-	// Step 2: Check Figma MCP
 	if (selectedAgent !== "none") {
 		const agent = agents.find((a) => a.type === selectedAgent);
 		if (agent && !agent.hasFigmaMcp) {
@@ -82,14 +80,12 @@ export async function figmaSetup(): Promise<void> {
 		}
 	}
 
-	// Step 3: Figma seat info
 	logger.info(
 		chalk.dim(
 			"\nNote: Figma MCP requires a Figma seat (Dev or Full on paid plans for desktop server).",
 		),
 	);
 
-	// Step 4: Save config
 	const shouldSave = await confirm({
 		message: "Save preferences to ~/.eds/config.json?",
 		default: true,

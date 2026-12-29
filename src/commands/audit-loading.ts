@@ -51,8 +51,6 @@ export async function auditLoading(options: AuditLoadingOptions = {}): Promise<v
 	printResults(results);
 }
 
-// Head.html
-
 async function checkHeadHtml(root: string, results: AuditResult[]) {
 	const filePath = path.join(root, "head.html");
 	if (!existsSync(filePath)) {
@@ -67,7 +65,6 @@ async function checkHeadHtml(root: string, results: AuditResult[]) {
 	const content = await readFile(filePath, "utf-8");
 	const lines = content.split("\n");
 
-	// Check for render-blocking scripts (not type="module")
 	for (let i = 0; i < lines.length; i++) {
 		const line = lines[i];
 		if (
@@ -85,7 +82,6 @@ async function checkHeadHtml(root: string, results: AuditResult[]) {
 		}
 	}
 
-	// Check for extra stylesheets beyond styles.css
 	const stylesheetMatches = content.match(/<link[^>]+rel=["']stylesheet["'][^>]*>/gi) || [];
 	const extraStylesheets = stylesheetMatches.filter(
 		(tag) => !tag.includes("styles/styles.css") && !tag.includes("styles.css"),
@@ -99,7 +95,7 @@ async function checkHeadHtml(root: string, results: AuditResult[]) {
 		});
 	}
 
-	// Check for preload/preconnect (Adobe says these hurt EDS performance)
+	// Adobe says preload and preconnect hurt EDS performance.
 	if (/<link[^>]+rel=["'](preload|preconnect)["']/i.test(content)) {
 		results.push({
 			rule: "No preload/preconnect in head.html",
@@ -109,7 +105,6 @@ async function checkHeadHtml(root: string, results: AuditResult[]) {
 		});
 	}
 
-	// Check for inline scripts
 	if (/<script\b[^>]*>[\s\S]*?[^\s<][\s\S]*?<\/script>/i.test(content)) {
 		results.push({
 			rule: "No inline scripts in head.html",
@@ -119,7 +114,6 @@ async function checkHeadHtml(root: string, results: AuditResult[]) {
 		});
 	}
 
-	// Check for third-party origins in script/link tags
 	const thirdPartyPattern =
 		/(?:src|href)=["'](https?:\/\/(?!(?:localhost|127\.0\.0\.1))[^"']+)["']/gi;
 	for (const match of content.matchAll(thirdPartyPattern)) {
@@ -135,7 +129,6 @@ async function checkHeadHtml(root: string, results: AuditResult[]) {
 		}
 	}
 
-	// Check for font preloads
 	if (/<link[^>]+as=["']font["']/i.test(content)) {
 		results.push({
 			rule: "No font preloads in head.html",
@@ -155,8 +148,6 @@ async function checkHeadHtml(root: string, results: AuditResult[]) {
 	}
 }
 
-// Scripts.js
-
 async function checkScriptsJs(root: string, results: AuditResult[]) {
 	const filePath = path.join(root, "scripts", "scripts.js");
 	if (!existsSync(filePath)) {
@@ -171,7 +162,6 @@ async function checkScriptsJs(root: string, results: AuditResult[]) {
 	const content = await readFile(filePath, "utf-8");
 	const lines = content.split("\n");
 
-	// Check three-phase structure
 	const hasLoadEager = /function\s+loadEager|loadEager\s*=/i.test(content);
 	const hasLoadLazy = /function\s+loadLazy|loadLazy\s*=/i.test(content);
 	const hasLoadDelayed = /function\s+loadDelayed|loadDelayed\s*=/i.test(content);
@@ -197,7 +187,6 @@ async function checkScriptsJs(root: string, results: AuditResult[]) {
 		file: "scripts/scripts.js",
 	});
 
-	// Check delayed uses setTimeout with >=3000ms
 	const delayedTimeoutMatch = content.match(/setTimeout\s*\([^,]+,\s*(\d+)\s*\)/);
 	if (hasLoadDelayed && delayedTimeoutMatch) {
 		const delay = Number.parseInt(delayedTimeoutMatch[1], 10);
@@ -218,7 +207,6 @@ async function checkScriptsJs(root: string, results: AuditResult[]) {
 		}
 	}
 
-	// Check that loadEager only loads first section
 	if (hasLoadEager) {
 		const eagerSection = content.match(/loadEager[\s\S]*?(?=function\s|const\s+load|$)/)?.[0] || "";
 		if (/loadSections\s*\(/.test(eagerSection)) {
@@ -231,7 +219,6 @@ async function checkScriptsJs(root: string, results: AuditResult[]) {
 		}
 	}
 
-	// Check for third-party imports in top-level / eager phase
 	for (let i = 0; i < lines.length; i++) {
 		const line = lines[i];
 		if (/import\s.*from\s+['"]https?:\/\//i.test(line)) {
@@ -245,7 +232,6 @@ async function checkScriptsJs(root: string, results: AuditResult[]) {
 		}
 	}
 
-	// Check for header/footer loading in eager phase
 	if (hasLoadEager) {
 		const eagerBody = extractFunctionBody(content, "loadEager");
 		if (eagerBody && /loadHeader|loadFooter/.test(eagerBody)) {
@@ -258,8 +244,6 @@ async function checkScriptsJs(root: string, results: AuditResult[]) {
 		}
 	}
 }
-
-// Styles.css
 
 async function checkStylesCss(root: string, results: AuditResult[]) {
 	const filePath = path.join(root, "styles", "styles.css");
@@ -275,7 +259,6 @@ async function checkStylesCss(root: string, results: AuditResult[]) {
 		file: "styles/styles.css",
 	});
 
-	// Check for @import (render-blocking chain)
 	const content = await readFile(filePath, "utf-8");
 	if (/@import\s/.test(content)) {
 		results.push({
@@ -286,8 +269,6 @@ async function checkStylesCss(root: string, results: AuditResult[]) {
 		});
 	}
 }
-
-// Delayed.js
 
 async function checkDelayedJs(root: string, results: AuditResult[]) {
 	const filePath = path.join(root, "scripts", "delayed.js");
@@ -302,7 +283,7 @@ async function checkDelayedJs(root: string, results: AuditResult[]) {
 
 	const content = await readFile(filePath, "utf-8");
 
-	// Check it actually has content (not just the stub comment)
+	// The stub comment alone isn't content.
 	const stripped = content
 		.replace(/\/\/.*$/gm, "")
 		.replace(/\/\*[\s\S]*?\*\//g, "")
@@ -316,8 +297,6 @@ async function checkDelayedJs(root: string, results: AuditResult[]) {
 		});
 	}
 }
-
-// Block JS files
 
 async function checkBlocks(root: string, results: AuditResult[]) {
 	const blocksDir = path.join(root, "blocks");
@@ -334,7 +313,6 @@ async function checkBlocks(root: string, results: AuditResult[]) {
 		const content = await readFile(jsFile, "utf-8");
 		const lines = content.split("\n");
 
-		// Check for heavy library imports
 		const heavyLibs = [
 			"jquery",
 			"lodash",
@@ -362,7 +340,6 @@ async function checkBlocks(root: string, results: AuditResult[]) {
 			}
 		}
 
-		// Check for synchronous DOM-heavy patterns
 		if (/document\.write/i.test(content)) {
 			results.push({
 				rule: "No document.write in blocks",
@@ -372,7 +349,6 @@ async function checkBlocks(root: string, results: AuditResult[]) {
 			});
 		}
 
-		// Check block JS file size
 		const stats = await stat(jsFile);
 		const sizeKb = stats.size / 1024;
 		if (sizeKb > 20) {
@@ -385,7 +361,6 @@ async function checkBlocks(root: string, results: AuditResult[]) {
 		}
 	}
 
-	// Check block CSS for unscoped selectors
 	for (const entry of entries) {
 		if (!entry.isDirectory()) continue;
 		const blockName = entry.name;
@@ -409,8 +384,6 @@ async function checkBlocks(root: string, results: AuditResult[]) {
 		}
 	}
 }
-
-// Aem.js
 
 async function checkAemJs(root: string, results: AuditResult[]) {
 	const filePath = path.join(root, "scripts", "aem.js");
@@ -448,7 +421,6 @@ function extractFunctionBody(source: string, funcName: string): string | null {
 }
 
 function printResults(results: AuditResult[]) {
-	// Group by file
 	const grouped = new Map<string, AuditResult[]>();
 	for (const r of results) {
 		const key = r.file || "general";

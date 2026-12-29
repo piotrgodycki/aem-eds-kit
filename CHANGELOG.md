@@ -6,6 +6,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+- Internal: comments that only labelled the next line are gone, two doc comments moved to the function they describe, and three that were no longer true are corrected (EDS-388)
+
 ## [0.4.182] - 2026-12-29
 
 ### Fixed

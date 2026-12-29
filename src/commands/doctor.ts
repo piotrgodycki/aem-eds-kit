@@ -36,7 +36,6 @@ export async function doctor(options: DoctorOptions = {}): Promise<void> {
 			: "Missing - fine for Universal Editor / DA; required for document-mounted setups",
 	});
 
-	// Check fstab.yaml is valid YAML
 	if (project.hasFstab) {
 		try {
 			const content = await readFile(path.join(projectRoot, "fstab.yaml"), "utf-8");
@@ -51,21 +50,18 @@ export async function doctor(options: DoctorOptions = {}): Promise<void> {
 		}
 	}
 
-	// Check head.html
 	results.push({
 		name: "head.html exists",
 		status: project.hasHeadHtml ? "pass" : "warn",
 		message: project.hasHeadHtml ? "Found" : "Missing - recommended for metadata/scripts",
 	});
 
-	// Check blocks directory
 	results.push({
 		name: "blocks/ directory",
 		status: project.hasBlocks ? "pass" : "warn",
 		message: project.hasBlocks ? "Found" : "Missing - no blocks yet",
 	});
 
-	// Check each block has a JS file
 	if (project.hasBlocks) {
 		const blocksDir = path.join(projectRoot, "blocks");
 		const entries = await readdir(blocksDir, { withFileTypes: true });
@@ -93,7 +89,6 @@ export async function doctor(options: DoctorOptions = {}): Promise<void> {
 				message: hasJs ? "Found" : `Missing ${blockName}.js`,
 			});
 
-			// Check for console.log in block JS
 			if (hasJs) {
 				const jsContent = await readFile(jsFile, "utf-8");
 				if (jsContent.includes("console.log")) {
@@ -105,7 +100,6 @@ export async function doctor(options: DoctorOptions = {}): Promise<void> {
 				}
 			}
 
-			// Check for a Universal Editor model (per-block or aggregated).
 			const hasPerBlockModel = existsSync(path.join(blocksDir, blockName, `_${blockName}.json`));
 			const hasAggregatedModel = aggregatedModels.includes(`"${blockName}"`);
 			results.push({
@@ -119,7 +113,6 @@ export async function doctor(options: DoctorOptions = {}): Promise<void> {
 						: "no Universal Editor model - authors can't edit this block in UE",
 			});
 
-			// Check .eds-meta.json freshness
 			const metaFile = path.join(blocksDir, blockName, ".eds-meta.json");
 			if (existsSync(metaFile)) {
 				try {
@@ -147,7 +140,6 @@ export async function doctor(options: DoctorOptions = {}): Promise<void> {
 		}
 	}
 
-	// Check helix-query.yaml if exists
 	const queryFile = path.join(projectRoot, "helix-query.yaml");
 	if (existsSync(queryFile)) {
 		try {
@@ -163,7 +155,6 @@ export async function doctor(options: DoctorOptions = {}): Promise<void> {
 		}
 	}
 
-	// Check eds config
 	results.push({
 		name: "~/.eds/config.json",
 		status: globalConfigExists() ? "pass" : "warn",

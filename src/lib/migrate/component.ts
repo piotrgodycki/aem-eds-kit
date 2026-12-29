@@ -25,7 +25,7 @@ function findDialogFile(componentDir: string): string | null {
 	return candidates.find((c) => existsSync(c)) ?? null;
 }
 
-/** A Classic UI (ExtJS) dialog, which this migration doesn't read. */
+/** A Classic UI (ExtJS) dialog, read when the component has no Touch UI one. */
 function findClassicDialogFile(componentDir: string): string | null {
 	const candidates = [
 		path.join(componentDir, "dialog.xml"),
