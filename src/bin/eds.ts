@@ -1020,8 +1020,14 @@ const content = program
 	);
 const contentFlags = (c: ReturnType<typeof content.command>) =>
 	c
-		.option("--org <org>", "DA org (else from .edsrc.json or fstab.yaml)")
-		.option("--site <site>", "DA site (else from .edsrc.json or fstab.yaml)")
+		.option(
+			"--org <org>",
+			"DA org (else from .edsrc.json or fstab.yaml). AEM pages: the org to preview on (else the repository's owner)",
+		)
+		.option(
+			"--site <site>",
+			"DA site (else from .edsrc.json or fstab.yaml). AEM pages: the Edge Delivery site to preview on (else the repository's name)",
+		)
 		.option("--author <host>", "AEM pages: your AEM author (else the mountpoint in fstab.yaml)")
 		.option(
 			"--connection <name>",

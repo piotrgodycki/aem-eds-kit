@@ -13,6 +13,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `eds` refuses an agent that can't be kept inside the project: Cursor, Codex on Windows or without bubblewrap, and a Claude Code without `--restricted`. `--allow-outside` runs it anyway. When you name no agent, `eds` picks one it may run (EDS-379)
 - Codex and the project's linters no longer see `EDS_TRACKER_TOKEN` and `STUDIO_KEY` (EDS-363)
 
+## [0.4.173] - 2026-12-29
+
+### Fixed
+- `eds content put` previews an AEM page on the site named with `--org` and `--site`. A project with a stage and a production AEM on the same code has a site for each, and the preview always went to the one named after the repository (EDS-371)
+
 ## [0.4.172] - 2026-12-29
 
 ### Changed
@@ -744,6 +749,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/aem-eds-kit/commits/main
+[0.4.173]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.173
 [0.4.172]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.172
 [0.4.171]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.171
 [0.4.170]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.170
