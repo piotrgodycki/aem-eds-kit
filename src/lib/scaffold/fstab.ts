@@ -56,8 +56,11 @@ export function pathsJson(site: string): string {
 	)}\n`;
 }
 
+/** Writes paths.json unless the project has one: it routes every page of a live site. */
 export async function writePaths(projectRoot: string, site: string): Promise<string> {
-	await writeFile(path.join(projectRoot, "paths.json"), pathsJson(site));
+	const file = path.join(projectRoot, "paths.json");
+	if (existsSync(file)) return "paths.json (exists, skipped)";
+	await writeFile(file, pathsJson(site));
 	return "paths.json";
 }
 

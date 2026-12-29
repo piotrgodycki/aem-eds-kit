@@ -23,3 +23,14 @@ export async function loadOptional<T>(
 		return undefined;
 	}
 }
+
+/** pngjs and pixelmatch, to compare two pictures. `missing` is what to say when they aren't installed. */
+// biome-ignore lint/suspicious/noExplicitAny: optional deps, no types installed
+export async function loadImageLibs(missing: string): Promise<{ PNG: any; pixelmatch: any }> {
+	// biome-ignore lint/suspicious/noExplicitAny: optional deps, no types installed
+	const png = await loadOptional<{ PNG: any }>("pngjs");
+	// biome-ignore lint/suspicious/noExplicitAny: optional deps, no types installed
+	const pm = await loadOptional<{ default: any }>("pixelmatch");
+	if (!png || !pm) throw new Error(missing);
+	return { PNG: png.PNG, pixelmatch: pm.default };
+}

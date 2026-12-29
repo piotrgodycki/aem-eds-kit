@@ -150,7 +150,7 @@ export async function initProject(options: InitOptions = {}): Promise<void> {
 	);
 	if (!projectRoot) return;
 
-	await logger.logoOnceAnimated("Project setup");
+	logger.logoOnce(ui.logo("Project setup"));
 
 	const { input, select, confirm } = await import("../lib/prompts.js");
 	const interactive = !options.yes;

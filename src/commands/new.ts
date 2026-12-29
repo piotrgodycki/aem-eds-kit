@@ -28,7 +28,7 @@ interface NewOptions {
  * dependencies and run `eds init` in it.
  */
 export async function newProject(dir: string | undefined, options: NewOptions = {}): Promise<void> {
-	await logger.logoOnceAnimated("New project");
+	logger.logoOnce(ui.logo("New project"));
 	const interactive = !options.yes;
 	const { input, select, confirm } = await import("../lib/prompts.js");
 

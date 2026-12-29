@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { previewPage } from "../lib/admin-api.js";
 import { callAem, canReachAem } from "../lib/aem/call.js";
+import { type AemPageRow, aemPages, listPagesScript, siteRoots } from "../lib/aem/page-list.js";
 import {
 	aemProblem,
 	buildTextsPrompt,
@@ -20,6 +21,7 @@ import { loadConfig } from "../lib/config.js";
 import { type SectionChange, sectionText } from "../lib/content.js";
 import { events } from "../lib/events.js";
 import { logger } from "../lib/logger.js";
+import type { PageList } from "../lib/page-list.js";
 import type { EdsConfig } from "../lib/schemas.js";
 import { originRepo } from "../lib/site-pages.js";
 import { detectAuthoring } from "../lib/template/authoring.js";
@@ -29,30 +31,31 @@ import type { ContentOptions } from "./content.js";
 
 /** `eds content` for a site whose pages are in AEM (the Universal Editor). */
 
-interface AemPage {
-	root: string;
-	page: string;
-	contentPath: string;
+/** The project's AEM author, reached through the person's agent. */
+interface AemAccess {
+	author: string;
+	mappings: string[];
 	config: EdsConfig;
 	agent: AgentInfo;
 	call: (tool: "read-api" | "write-api", code: string) => Promise<Record<string, unknown>>;
 }
 
-/** The page in AEM and the agent that reaches it, or nothing with the reason logged. */
-async function aemPage(
-	root: string,
-	page: string,
-	options: ContentOptions,
-): Promise<AemPage | undefined> {
+interface AemPage extends AemAccess {
+	root: string;
+	page: string;
+	contentPath: string;
+}
+
+async function pathMappings(root: string): Promise<string[]> {
+	const file = path.join(root, "paths.json");
+	if (!existsSync(file)) return [];
+	return (JSON.parse(await readFile(file, "utf-8")) as { mappings?: string[] }).mappings ?? [];
+}
+
+/** The way to the project's AEM author, or nothing with the reason logged. */
+async function aemAccess(root: string, options: ContentOptions): Promise<AemAccess | undefined> {
 	const author = authorHost(options.author ?? (await detectAuthoring(root)).mountpoint ?? "");
 	if (!author) return fail("Name your AEM author: --author author-p1-e2.adobeaemcloud.com");
-	const file = path.join(root, "paths.json");
-	const mappings = existsSync(file)
-		? ((JSON.parse(await readFile(file, "utf-8")) as { mappings?: string[] }).mappings ?? [])
-		: [];
-	const contentPath = contentPathOf(mappings, page);
-	if (!contentPath)
-		return fail(`paths.json has no mapping for ${page}, so its path in AEM isn't known.`);
 	const config = await loadConfig(root);
 	const agent = await detectAgent((options.agent as AgentType) || config.agent);
 	if (!agent || !canReachAem(agent.type))
@@ -60,9 +63,8 @@ async function aemPage(
 			"Adobe lets only some agents into AEM: use Claude Code or Codex, or change the page in the Universal Editor (eds ue open).",
 		);
 	return {
-		root,
-		page,
-		contentPath,
+		author,
+		mappings: await pathMappings(root),
 		config,
 		agent,
 		call: (tool, code) =>
@@ -72,6 +74,47 @@ async function aemPage(
 				{ tool, aemUrl: `https://${author}`, code },
 				root,
 			),
+	};
+}
+
+/** The page in AEM and the agent that reaches it, or nothing with the reason logged. */
+async function aemPage(
+	root: string,
+	page: string,
+	options: ContentOptions,
+): Promise<AemPage | undefined> {
+	const access = await aemAccess(root, options);
+	if (!access) return;
+	const contentPath = contentPathOf(access.mappings, page);
+	if (!contentPath)
+		return fail(`paths.json has no mapping for ${page}, so its path in AEM isn't known.`);
+	return { ...access, root, page, contentPath };
+}
+
+/** The site's pages from AEM, or nothing with the reason logged. */
+export async function aemPageList(
+	root: string,
+	options: ContentOptions,
+): Promise<PageList | undefined> {
+	const access = await aemAccess(root, options);
+	if (!access) return;
+	const { author, mappings } = access;
+	const roots = siteRoots(mappings);
+	if (roots.length === 0)
+		return fail("paths.json maps no folder in AEM, so the site's pages aren't known.");
+	const answer = await access.call("read-api", listPagesScript(roots));
+	if (answer.status === 404)
+		return fail(`AEM has no page at ${roots.join(" or ")}. Check the mappings in paths.json.`);
+	if (answer.status !== 200)
+		return fail(
+			answer.status === 401 || answer.status === 403
+				? "AEM refused: your Adobe ID isn't allowed to read this site's pages."
+				: `AEM didn't give the site's pages (${answer.status ?? "no answer"}). Try again.`,
+		);
+	return {
+		source: "aem",
+		pages: aemPages(answer.pages as AemPageRow[], mappings, author),
+		more: answer.more === true,
 	};
 }
 

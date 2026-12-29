@@ -70,3 +70,18 @@ export function contentPathOf(mappings: string[], page: string): string | null {
 	const rest = sitePath.slice(best.site.length);
 	return `${best.content}${rest === "" || rest.endsWith("/") ? `${rest}index` : rest}`;
 }
+
+/**
+ * A page's path on the site, from its path in AEM: `contentPathOf` the other way.
+ * Null when that path wouldn't lead back to this page, or is a file like /headers.json.
+ */
+export function sitePathOf(mappings: string[], contentPath: string): string | null {
+	const paths = mappings.flatMap((mapping) => {
+		const [content, site = ""] = mapping.split(":");
+		if (content === contentPath) return [site];
+		return content.endsWith("/") && site.endsWith("/") && contentPath.startsWith(content)
+			? [site + contentPath.slice(content.length)]
+			: [];
+	});
+	return paths.find((p) => !p.includes(".") && contentPathOf(mappings, p) === contentPath) ?? null;
+}
