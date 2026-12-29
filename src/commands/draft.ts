@@ -791,7 +791,7 @@ export async function draftFidelity(
 		if (/\.svg$/i.test(designFile)) {
 			// An SVG export is drawn at its own size, so it compares like a PNG.
 			const { screenshotRoute } = await import("../lib/preview/visual.js");
-			design = await screenshotRoute(`file://${designFile}`, 1920, "svg", 900, undefined, scale);
+			design = await screenshotRoute(`file://${designFile}`, 1440, "svg", 900, undefined, scale);
 		}
 		const width = Math.round((await pngSize(design)).width / scale);
 		const report = (m: Measured, version: number) => {
