@@ -11,6 +11,7 @@ vi.mock("../../src/lib/project.js", () => ({
 }));
 
 import { initProject } from "../../src/commands/init.js";
+import { logger } from "../../src/lib/logger.js";
 
 describe("initProject - .env + xwalk.json by default", () => {
 	beforeEach(async () => {
@@ -58,9 +59,13 @@ describe("initProject - .env + xwalk.json by default", () => {
 		const own = `${JSON.stringify({ mappings: ["/content/live/:/", "/content/live/de/:/de/"] })}\n`;
 		await writeFile(path.join(h.root, "paths.json"), own);
 
+		const said: string[] = [];
+		vi.spyOn(logger, "info").mockImplementation((m) => void said.push(String(m)));
 		await initProject({ name: "test-site", authoring: "ue", ci: false, yes: true });
+		vi.restoreAllMocks();
 
 		expect(await readFile(path.join(h.root, "paths.json"), "utf-8")).toBe(own);
+		expect(said.some((line) => /paths\.json\s+exists, skipped/.test(line))).toBe(true);
 	});
 
 	it("honours --no-env / --no-xwalk", async () => {
