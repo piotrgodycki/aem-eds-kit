@@ -55,6 +55,13 @@
     <p class="lead">All notable changes to this project are documented here. The format is based on <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>, and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
     <p>Each fix links to its issue; the issue links to the pull request that closed it. Source: <a href="https://github.com/piotrgodycki/aem-eds-kit/blob/main/CHANGELOG.md" style="color:var(--accent)">CHANGELOG.md</a>.</p>
 
+    <section class="cl-version" id="unreleased">
+      <h2><a href="https://github.com/piotrgodycki/aem-eds-kit/commits/main">Unreleased</a> <span class="cl-date">on main, not yet on npm</span></h2>
+      <h3>Added</h3>
+      <ul>
+        <li><code>eds cdn show [folder]</code> lists the CDN rules a repository holds: redirects, origins, traffic rules and changed headers of Adobe's own CDN (YAML files with <code>kind: CDN</code>), each with its file and line. The folder can be another repository than the site's. It only reads. The values of request headers, cookies and parameters are left out, because they may be secrets. With <code>--json</code> it is a <code>cdn-config</code> event (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/390">EDS-390</a>)</li>
+      </ul>
+    </section>
     <section class="cl-version" id="v0-4-183">
       <h2><a href="https://www.npmjs.com/package/aem-eds-kit/v/0.4.183">v0.4.183</a> <span class="cl-date">2026-12-29</span></h2>
       <h3>Changed</h3>

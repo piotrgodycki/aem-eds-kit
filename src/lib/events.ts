@@ -12,6 +12,7 @@ import type { DoctorCheckResult } from "../types/index.js";
 import type { PageText } from "./aem/page-texts.js";
 import type { AskAction } from "./agents/ask.js";
 import type { BlockDocs } from "./block-docs.js";
+import type { CdnConfig } from "./cdn-config.js";
 import type { ChangedFile } from "./change.js";
 import type { LivePage } from "./live-check.js";
 import type { MigrationScan } from "./migrate/scan.js";
@@ -207,6 +208,11 @@ type EdsEvent =
 			host: string;
 			origin: string;
 			files: string[];
+	  }
+	| {
+			/** The CDN settings a repository holds (eds cdn show). */
+			type: "cdn-config";
+			config: CdnConfig;
 	  }
 	| {
 			/** The live domain against the BYO CDN and go-live guides (eds cdn check). */

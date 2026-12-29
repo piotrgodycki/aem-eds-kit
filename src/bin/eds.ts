@@ -997,7 +997,7 @@ program
 		});
 	});
 
-// eds cdn setup | check
+// eds cdn setup | check | show
 const cdn = program
 	.command("cdn")
 	.description(
@@ -1028,6 +1028,17 @@ cdn
 		await withEvents("cdn check", async () => {
 			const { cdnCheckCommand } = await import("../commands/cdn.js");
 			await cdnCheckCommand(domain);
+		});
+	});
+cdn
+	.command("show [folder]")
+	.description(
+		"The CDN rules in a repository, each with its file and line: Adobe's CDN (kind: CDN), read only (default: this folder)",
+	)
+	.action(async (folder?: string) => {
+		await withEvents("cdn show", async () => {
+			const { cdnShow } = await import("../commands/cdn.js");
+			await cdnShow(folder);
 		});
 	});
 
