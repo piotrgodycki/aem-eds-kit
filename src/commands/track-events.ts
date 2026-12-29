@@ -8,27 +8,16 @@ import { existsSync } from "node:fs";
 import { readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fail, requireProject } from "../lib/command.js";
+import { readProjectConfig, saveProjectConfig } from "../lib/config.js";
 import { type EventDefs, parseEvent, parseEvents } from "../lib/custom-events.js";
 import { events } from "../lib/events.js";
 import { logger } from "../lib/logger.js";
 import { choiceEvents, instrumentJs, savedChoice } from "../lib/track.js";
 import * as ui from "../lib/ui.js";
 
-/** .edsrc.json as written; {} when there is none. */
-async function readConfig(root: string): Promise<Record<string, unknown>> {
-	try {
-		return JSON.parse(await readFile(path.join(root, ".edsrc.json"), "utf-8")) as Record<
-			string,
-			unknown
-		>;
-	} catch {
-		return {};
-	}
-}
-
 /** The project's events from .edsrc.json, checked. */
 export async function projectEvents(root: string): Promise<EventDefs> {
-	return parseEvents((await readConfig(root)).events);
+	return parseEvents((await readProjectConfig(root)).events);
 }
 
 /** Each block's tracked JS file and the events it pushes, from the choice kept in its code. */
@@ -67,7 +56,7 @@ interface TrackEventOptions {
 export async function trackEvent(name: string, options: TrackEventOptions): Promise<void> {
 	const root = requireProject();
 	if (!root) return;
-	const config = await readConfig(root);
+	const config = await readProjectConfig(root);
 	let defs: EventDefs;
 	try {
 		defs = parseEvents(config.events);
@@ -94,7 +83,7 @@ export async function trackEvent(name: string, options: TrackEventOptions): Prom
 
 	const { events: _old, ...rest } = config;
 	const next = Object.keys(defs).length ? { ...rest, events: defs } : rest;
-	await writeFile(path.join(root, ".edsrc.json"), `${JSON.stringify(next, null, 2)}\n`);
+	await saveProjectConfig(root, next);
 	const done: Array<[string, string]> = [
 		[".edsrc.json", options.remove ? `${name} removed` : `${name} saved`],
 	];
