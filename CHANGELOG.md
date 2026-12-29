@@ -6,6 +6,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- `eds migrate scan [dir]` reads an AEM 6.5 or AEM as a Cloud Service project before a migration, with no agent and no network. Every component gets a kind: nothing to build (plain content), a standard block, a block the agent ports (its own HTL or JSP) or a decision for a person (Content Fragments, commerce, AEM Communities, a form or a browser call that needs AEM, a single page app), with how often the content uses it or which component includes it. It also counts pages, Experience Fragments, templates, policies, Style System styles, dispatcher redirects and backend code. With `--json` it is a `migration-scan` event (EDS-353)
+
 ### Changed
 - The Desktop app section of the site is shorter and links to the studio's own site, https://piotrgodycki.github.io/aem-eds-studio/. The guide for teams moved there, and its old address redirects (EDS-351)
 - The site and README show AEM EDS Studio 0.4.14 (five roles, Work board, Code, Performance and Releases), and the front page lists `eds change`, `content`, `ask`, `issue`, `block usage`, `inspect`, `rum`, `cdn`, `pr scope` and `repo check` (EDS-345)
