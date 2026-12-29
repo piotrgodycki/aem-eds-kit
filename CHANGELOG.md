@@ -6,6 +6,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+- `eds draft content <name> <version>` refuses a version the draft does not have, like the other draft commands. They now pick the version, the agent and the model in one place (EDS-367)
+
 ## [0.4.167] - 2026-12-29
 
 ### Added

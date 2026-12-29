@@ -12,3 +12,8 @@ export async function git(root: string, args: string[]): Promise<string | null> 
 
 /** The URL of the project's origin remote, or null without one. */
 export const originUrl = (root: string) => git(root, ["remote", "get-url", "origin"]);
+
+/** What git said went wrong: its last line, which is the one that names the cause. */
+export function lastLine(error: { stderr?: string; message: string }): string {
+	return (error.stderr || error.message).trim().split("\n").pop() ?? error.message;
+}

@@ -25,6 +25,7 @@ import {
 } from "../lib/draft.js";
 import { events } from "../lib/events.js";
 import { buildRefinePrompt, repairRequest } from "../lib/figma/prompt-builder.js";
+import { lastLine } from "../lib/git.js";
 import { logger } from "../lib/logger.js";
 import { onPath } from "../lib/on-path.js";
 import * as ui from "../lib/ui.js";
@@ -41,6 +42,32 @@ async function draftOrExit(root: string, name: string) {
 }
 
 const parseVersion = (v?: string) => (v ? Number.parseInt(v.replace(/^v/i, ""), 10) : undefined);
+
+/**
+ * The version a command is about: the one asked for, else the latest. A command
+ * that shows the block as people will get it prefers the accepted version.
+ */
+function versionOrFail(draft: Draft, asked?: string, preferAccepted = false): number | undefined {
+	const v =
+		parseVersion(asked) ??
+		(preferAccepted ? draft.accepted?.version : undefined) ??
+		draft.versions.at(-1)?.version;
+	if (v && draft.versions.some((x) => x.version === v)) return v;
+	return fail(`Draft "${draft.name}" has no version ${asked ?? ""}.`.trim());
+}
+
+/** Who works on a draft: the flags, else whoever made it, else the project's default. */
+async function draftAgent(root: string, draft: Draft, options: { agent?: string; model?: string }) {
+	const config = await loadConfig(root);
+	const agent = await detectAgent(
+		(options.agent as AgentType) || (draft.source.agent as AgentType) || config.agent,
+	);
+	if (!agent) return undefined;
+	const model = isLocalAgent(agent.type)
+		? (options.model ?? agent.model)
+		: (options.model ?? draft.source.model ?? config.model);
+	return { agent, model, config };
+}
 
 /** `eds draft list` */
 export async function draftList(): Promise<void> {
@@ -80,9 +107,8 @@ export async function draftPreview(
 	if (!root) return;
 	const draft = await draftOrExit(root, name);
 	if (!draft) return;
-	const v = parseVersion(options.version) ?? draft.versions.at(-1)?.version;
-	if (!v || !existsSync(versionDir(root, name, v)))
-		return fail(`Draft "${name}" has no version ${options.version ?? ""}.`.trim());
+	const v = versionOrFail(draft, options.version);
+	if (!v) return;
 	logger.info(chalk.dim(`  Draft "${name}" v${v} (not in blocks/ until accepted)`));
 	const { previewBlock } = await import("./block/preview.js");
 	await previewBlock(name, { ...options, blockDir: versionDir(root, name, v), version: v });
@@ -107,18 +133,12 @@ export async function draftRefine(
 			? await draftFromBlock(root, name, options.branch)
 			: await draftOrExit(root, name);
 	if (!draft) return;
-	const from = parseVersion(options.version) ?? draft.versions.at(-1)?.version;
-	if (!from || !draft.versions.some((x) => x.version === from))
-		return fail(`Draft "${name}" has no version ${options.version ?? ""}.`.trim());
-	const config = await loadConfig(root);
-	const agent = await detectAgent(
-		(options.agent as AgentType) || (draft.source.agent as AgentType) || config.agent,
-	);
-	if (!agent)
+	const from = versionOrFail(draft, options.version);
+	if (!from) return;
+	const chosen = await draftAgent(root, draft, options);
+	if (!chosen)
 		return fail("No AI agent found (claude, cursor, codex, or a local Ollama / oMLX server).");
-	const model = isLocalAgent(agent.type)
-		? (options.model ?? agent.model)
-		: (options.model ?? draft.source.model ?? config.model);
+	const { agent, model, config } = chosen;
 
 	const round = async (request: string) =>
 		invokeAgent(
@@ -228,7 +248,7 @@ export async function draftAccept(
 		logger.success(`Committed ${sha}${options.branch ? ` on ${options.branch}` : ""}.`);
 	} catch (err) {
 		const e = err as { stderr?: string; message: string };
-		logger.error(`Commit failed: ${(e.stderr || e.message).trim().split("\n").pop()}`);
+		logger.error(`Commit failed: ${lastLine(e)}`);
 		logger.info(chalk.dim(`  The files are in blocks/${name}/; commit them yourself.`));
 		process.exitCode = 1;
 	}
@@ -265,7 +285,7 @@ async function acceptOnBranch(root: string, name: string, version?: number): Pro
 		logger.success(`Accepted "${name}" v${v} on ${r.branch}. Open a pull request from it.`);
 	} catch (err) {
 		const e = err as { stderr?: string; message: string };
-		fail(`Accept failed: ${(e.stderr || e.message).trim().split("\n").pop()}`);
+		fail(`Accept failed: ${lastLine(e)}`);
 	}
 }
 
@@ -286,7 +306,7 @@ export async function pushDraft(root: string, name: string, version: number): Pr
 		return true;
 	} catch (err) {
 		const e = err as { stderr?: string; message: string };
-		fail(`Couldn't push v${version}: ${(e.stderr || e.message).trim().split("\n").pop()}`);
+		fail(`Couldn't push v${version}: ${lastLine(e)}`);
 		return false;
 	}
 }
@@ -304,9 +324,8 @@ export async function draftContent(
 	if (!root) return;
 	const draft = await draftOrExit(root, name);
 	if (!draft) return;
-	const v =
-		parseVersion(options.version) ?? draft.accepted?.version ?? draft.versions.at(-1)?.version;
-	if (!v) return fail(`Draft "${name}" has no version ${options.version ?? ""}.`.trim());
+	const v = versionOrFail(draft, options.version, true);
+	if (!v) return;
 	const dir = versionDir(root, name, v);
 	const file = path.join(dir, `_${name}.preview.html`);
 	const css = path.join(dir, `${name}.css`);
@@ -344,16 +363,11 @@ async function writeSample(
 	file: string,
 	options: { agent?: string; model?: string },
 ): Promise<boolean> {
-	const config = await loadConfig(root);
-	const agent = await detectAgent(
-		(options.agent as AgentType) || (draft.source.agent as AgentType) || config.agent,
-	);
-	if (!agent) return false;
+	const chosen = await draftAgent(root, draft, options);
+	if (!chosen) return false;
+	const { agent, model, config } = chosen;
 	const { askAgent } = await import("../lib/agents/ask.js");
 	const { buildSamplePrompt, sampleFrom } = await import("../lib/agents/sample.js");
-	const model = isLocalAgent(agent.type)
-		? (options.model ?? agent.model)
-		: (options.model ?? draft.source.model ?? config.model);
 	logger.info(`  ${chalk.dim("→")} No sample content yet: ${agent.type} writes it from the code`);
 	const reply = await askAgent(
 		agent,
@@ -387,10 +401,8 @@ export async function draftShot(
 	if (!root) return;
 	const draft = await draftOrExit(root, name);
 	if (!draft) return;
-	const v =
-		parseVersion(options.version) ?? draft.accepted?.version ?? draft.versions.at(-1)?.version;
-	if (!v || !draft.versions.some((x) => x.version === v))
-		return fail(`Draft "${name}" has no version ${options.version ?? ""}.`.trim());
+	const v = versionOrFail(draft, options.version, true);
+	if (!v) return;
 	const dir = versionDir(root, name, v);
 	const { element, width } = options;
 	if (element) {
@@ -438,7 +450,7 @@ export async function draftShot(
 			logger.success(`Pushed the screenshots to ${r.branch}.`);
 		} catch (err) {
 			const e = err as { stderr?: string; message: string };
-			fail(`Couldn't push: ${(e.stderr || e.message).trim().split("\n").pop()}`);
+			fail(`Couldn't push: ${lastLine(e)}`);
 		}
 	}
 }
@@ -457,10 +469,8 @@ export async function draftCheck(
 	if (!root) return;
 	const draft = await draftOrExit(root, name);
 	if (!draft) return;
-	const v =
-		parseVersion(options.version) ?? draft.accepted?.version ?? draft.versions.at(-1)?.version;
-	if (!v || !draft.versions.some((x) => x.version === v))
-		return fail(`Draft "${name}" has no version ${options.version ?? ""}.`.trim());
+	const v = versionOrFail(draft, options.version, true);
+	if (!v) return;
 	const { checkBlockIn } = await import("./block/check.js");
 	const { lintBlock } = await import("../lib/project-lint.js");
 	const port = Number.parseInt(options.port ?? "8789", 10) || 8789;
@@ -504,20 +514,13 @@ export async function draftDescribe(
 	if (!root) return;
 	const draft = await draftOrExit(root, name);
 	if (!draft) return;
-	const v =
-		parseVersion(options.version) ?? draft.accepted?.version ?? draft.versions.at(-1)?.version;
-	if (!v || !draft.versions.some((x) => x.version === v))
-		return fail(`Draft "${name}" has no version ${options.version ?? ""}.`.trim());
-	const config = await loadConfig(root);
-	const agent = await detectAgent(
-		(options.agent as AgentType) || (draft.source.agent as AgentType) || config.agent,
-	);
-	if (!agent) return fail("No AI agent found (claude, codex, or a local Ollama / oMLX server).");
+	const v = versionOrFail(draft, options.version, true);
+	if (!v) return;
+	const chosen = await draftAgent(root, draft, options);
+	if (!chosen) return fail("No AI agent found (claude, codex, or a local Ollama / oMLX server).");
+	const { agent, model, config } = chosen;
 	const { askAgent } = await import("../lib/agents/ask.js");
 	const { buildDescribePrompt, splitDescription } = await import("../lib/agents/describe.js");
-	const model = isLocalAgent(agent.type)
-		? (options.model ?? agent.model)
-		: (options.model ?? draft.source.model ?? config.model);
 	const dir = path.relative(root, versionDir(root, name, v));
 	const reply = await askAgent(agent, buildDescribePrompt(draft, v, dir), root, model, {
 		contextTokens: config.local?.contextTokens,
@@ -573,7 +576,7 @@ export async function draftUpdate(name: string): Promise<void> {
 		);
 	} catch (err) {
 		const e = err as { stderr?: string; message: string };
-		fail((e.stderr || e.message).trim().split("\n").pop() ?? e.message);
+		fail(lastLine(e));
 	}
 }
 
@@ -583,9 +586,8 @@ export async function draftPushCommand(name: string, options: { version?: string
 	if (!root) return;
 	const draft = await draftOrExit(root, name);
 	if (!draft) return;
-	const v = parseVersion(options.version) ?? draft.versions.at(-1)?.version;
-	if (!v || !draft.versions.some((x) => x.version === v))
-		return fail(`Draft "${name}" has no version ${options.version ?? ""}.`.trim());
+	const v = versionOrFail(draft, options.version);
+	if (!v) return;
 	await pushDraft(root, name, v);
 }
 
@@ -696,10 +698,8 @@ export async function draftFidelity(
 	if (!root) return;
 	const draft = await draftOrExit(root, name);
 	if (!draft) return;
-	let v =
-		parseVersion(options.version) ?? draft.accepted?.version ?? draft.versions.at(-1)?.version;
-	if (!v || !draft.versions.some((x) => x.version === v))
-		return fail(`Draft "${name}" has no version ${options.version ?? ""}.`.trim());
+	let v = versionOrFail(draft, options.version, true);
+	if (!v) return;
 	const { designImageFor, pngSize } = await import("../lib/fidelity.js");
 	const designFile = options.design ? path.resolve(options.design) : designImageFor(root, draft);
 	if (!designFile || !existsSync(designFile))
