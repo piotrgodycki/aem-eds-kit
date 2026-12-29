@@ -13,6 +13,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Changed
 - `eds pr scope` no longer lists a block for testing when only its README changed (EDS-375)
 
+## [0.4.175] - 2026-12-29
+
 ### Security
 - `eds` works only inside the project folder. A block or draft name that is a path (`eds draft discard ../../../x`) is refused, where it used to delete, read or change a folder outside, and so is a `draft.json` or `change.json` that names one. A link that leads out of the project stops the command and names the link, except in `node_modules`, `.git`, `.env` files and the settings of editors and agents, which `eds` leaves alone. When another link in the project opens one of those folders, its links count too. `eds scaffold env` and `eds init` make no file through a `.env` that is a link. It is checked again after every agent run, so `eds` never follows a link an agent left. The preview server doesn't follow a link out of the project or to a hidden file (EDS-363)
 - The search for the project no longer leaves the git repository it started in. With `EDS_CONFINED_ONLY=1` it doesn't leave the current folder, so run `eds` in the project's root there (EDS-363)
@@ -755,6 +757,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/aem-eds-kit/commits/main
+[0.4.175]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.175
 [0.4.173]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.173
 [0.4.172]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.172
 [0.4.171]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.171
