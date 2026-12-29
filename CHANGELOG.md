@@ -9,6 +9,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Changed
 - `eds draft content <name> <version>` refuses a version the draft does not have, like the other draft commands. They now pick the version, the agent and the model in one place (EDS-367)
 
+### Fixed
+- `eds content put` previews an AEM page on the site named with `--org` and `--site`. A project with a stage and a production AEM on the same code has a site for each, and the preview always went to the one named after the repository (EDS-371)
+
 ## [0.4.167] - 2026-12-29
 
 ### Added

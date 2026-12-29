@@ -100,6 +100,26 @@ describe("eds content in an AEM project", () => {
 		expect(process.exitCode).toBeUndefined();
 	});
 
+	it("previews on the site named for the environment, else on the repository's own", async () => {
+		vi.mocked(callAem).mockResolvedValue({ status: 200 });
+		vi.mocked(originRepo).mockResolvedValue({ owner: "acme", repo: "site" });
+		const asked = vi.fn(async (_url: string) => new Response('{"preview":{"url":"https://p"}}'));
+		vi.stubGlobal("fetch", asked);
+		const change = { pointer: title.pointer, before: title.text, after: "Winter sale" };
+		writeFileSync(
+			path.join(process.cwd(), "change.json"),
+			JSON.stringify({ contentPath: "/content/my-site/quiz", changes: [change] }),
+		);
+		await contentPut("/quiz", { author, file: "change.json", site: "site-prod" });
+		await contentPut("/quiz", { author, file: "change.json" });
+		vi.unstubAllGlobals();
+		vi.mocked(originRepo).mockResolvedValue(null);
+		expect(asked.mock.calls.map(([url]) => url)).toEqual([
+			"https://admin.hlx.page/preview/acme/site-prod/main/quiz",
+			"https://admin.hlx.page/preview/acme/site/main/quiz",
+		]);
+	});
+
 	it("reports a refused publish with its status", async () => {
 		vi.mocked(callAem).mockResolvedValue({ status: 403 });
 		await contentPublish("/quiz", { author });

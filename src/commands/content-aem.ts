@@ -149,7 +149,10 @@ export async function aemContentPut(
 	const problem = aemProblem(status, p);
 	if (problem) return fail(problem);
 	const repo = await originRepo(root);
-	const preview = repo ? await previewPage({ org: repo.owner, site: repo.repo }, p) : null;
+	// Two AEM environments can share the repository, each with its own site.
+	const org = options.org ?? repo?.owner;
+	const site = options.site ?? repo?.repo;
+	const preview = org && site ? await previewPage({ org, site }, p) : null;
 	const url = preview?.ok ? (preview.previewUrl ?? null) : null;
 	events.emit({ type: "content-saved", path: p, preview: url });
 	if (!events.enabled)
