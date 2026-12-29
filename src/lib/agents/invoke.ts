@@ -7,6 +7,7 @@ import chalk from "chalk";
 import type { ResultPromise } from "execa";
 import type { AgentInfo } from "../../types/index.js";
 import { events, type PlanLimit, type TokenUsage } from "../events.js";
+import { refuseLinksOut } from "../inside.js";
 import { logger } from "../logger.js";
 import * as ui from "../ui.js";
 import { claudeCanConfine, confinedOnly, confinedToProject } from "./confine.js";
@@ -233,6 +234,9 @@ export async function invokeAgent(
 		const msg = (err instanceof Error ? err.message : String(err)).split("\n")[0].slice(0, 300);
 		logger.error(`Agent ${agent.type} failed: ${msg}`);
 		return false;
+	} finally {
+		// eds isn't confined as the agent is, so it must not follow a link the agent left.
+		refuseLinksOut(cwd);
 	}
 }
 

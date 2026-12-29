@@ -66,6 +66,8 @@ describe("agent sandbox", () => {
 		expect(opened("/Users/me/Library/pnpm/codex")).toBe("/Users/me/Library/pnpm");
 		expect(opened("/Users/me/.local/share/pnpm/codex")).toBe("/Users/me/.local/share/pnpm");
 		expect(opened("/Users/me/.local/bin/codex")).toBe("/Users/me/.local/bin");
+		for (const shared of [".cache", ".config", "Library/Caches", "Library/Application Support"])
+			expect(opened(`/Users/me/${shared}/tool/bin/codex`)).toBe(`/Users/me/${shared}/tool`);
 		expect(opened("/Users/me/Documents/tools/codex")).toBe("/Users/me/Documents/tools");
 	});
 
@@ -89,7 +91,13 @@ describe("agent sandbox", () => {
 		expect(mac).toContain(
 			'(deny file-read* file-write* (subpath "/Users/me") (subpath "/Users") (subpath "/Volumes"))',
 		);
+		expect(mac).toContain(
+			'(allow file-read-metadata (literal "/srv") (literal "/Users/me") (literal "/Users"))',
+		);
 		const linux = args("linux").join(" ");
+		for (const hidden of ["/tmp", "/mnt", "/media", "/Users/me"])
+			expect(linux).toContain(`--tmpfs ${hidden} `);
+		expect(linux).toContain("--setenv TMPDIR /tmp ");
 		expect(linux).toMatch(/^--ro-bind \/ \/ /);
 		expect(linux.match(/--(dev-)?bind \S+/g)).toEqual([
 			"--dev-bind /dev",

@@ -2,8 +2,8 @@ import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import chalk from "chalk";
+import { requireProject } from "../../lib/command.js";
 import { logger } from "../../lib/logger.js";
-import { findProjectRoot } from "../../lib/project.js";
 import * as ui from "../../lib/ui.js";
 
 interface BlockInfo {
@@ -23,12 +23,8 @@ interface ListOptions {
 }
 
 export async function listBlocks(options: ListOptions = {}): Promise<void> {
-	const projectRoot = findProjectRoot();
-	if (!projectRoot) {
-		logger.error("Not inside an EDS project (no EDS project markers found).");
-		process.exitCode = 1;
-		return;
-	}
+	const projectRoot = requireProject();
+	if (!projectRoot) return;
 
 	const blocksDir = path.join(projectRoot, "blocks");
 	if (!existsSync(blocksDir)) {

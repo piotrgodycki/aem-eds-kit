@@ -2,6 +2,8 @@ import { existsSync, watch } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import chalk from "chalk";
+import { fail, requireProject } from "../../lib/command.js";
+import { blockDir as blockDirOf } from "../../lib/draft.js";
 import { events } from "../../lib/events.js";
 import { isInside } from "../../lib/inside.js";
 import { logger } from "../../lib/logger.js";
@@ -22,7 +24,6 @@ import {
 	withVariant,
 } from "../../lib/preview/sample.js";
 import { startServer } from "../../lib/preview/server.js";
-import { findProjectRoot } from "../../lib/project.js";
 import { stopHint, waitForStop } from "../../lib/session.js";
 import * as ui from "../../lib/ui.js";
 
@@ -121,7 +122,7 @@ export async function loadBlockForPreview(
 	/** Where the block's files are, when not in blocks/<name>/ (a draft version). */
 	dir?: string,
 ): Promise<LoadedBlock | null> {
-	const blockDir = dir ?? path.join(projectRoot, "blocks", name);
+	const blockDir = dir ?? blockDirOf(projectRoot, name);
 	if (
 		!existsSync(path.join(blockDir, `${name}.css`)) &&
 		!existsSync(path.join(blockDir, `${name}.js`))
@@ -297,25 +298,19 @@ export async function startPreview(
 	name: string,
 	options: PreviewOptions = {},
 ): Promise<PreviewHandle | null> {
-	const projectRoot = findProjectRoot();
-	if (!projectRoot) {
-		logger.error("Not inside an EDS project (no EDS project markers found).");
-		process.exitCode = 1;
-		return null;
-	}
+	const projectRoot = requireProject();
+	if (!projectRoot) return null;
 
-	const blockDir = options.blockDir ?? path.join(projectRoot, "blocks", name);
+	const blockDir = options.blockDir ?? blockDirOf(projectRoot, name);
 	if (!existsSync(blockDir)) {
-		logger.error(`Block "${name}" not found at ${path.relative(projectRoot, blockDir)}/.`);
-		process.exitCode = 1;
+		fail(`Block "${name}" not found at ${path.relative(projectRoot, blockDir)}/.`);
 		return null;
 	}
 	if (
 		!existsSync(path.join(blockDir, `${name}.css`)) &&
 		!existsSync(path.join(blockDir, `${name}.js`))
 	) {
-		logger.error(`Block "${name}" has no ${name}.css / ${name}.js to preview.`);
-		process.exitCode = 1;
+		fail(`Block "${name}" has no ${name}.css / ${name}.js to preview.`);
 		return null;
 	}
 
@@ -422,12 +417,8 @@ export async function previewBlock(name: string, options: PreviewOptions = {}): 
  * next reload (the watcher refreshes the browser automatically).
  */
 export async function galleryPreview(options: PreviewOptions = {}): Promise<void> {
-	const projectRoot = findProjectRoot();
-	if (!projectRoot) {
-		logger.error("Not inside an EDS project (no EDS project markers found).");
-		process.exitCode = 1;
-		return;
-	}
+	const projectRoot = requireProject();
+	if (!projectRoot) return;
 
 	const load = async (names: string[]) => {
 		const blocks = await Promise.all(

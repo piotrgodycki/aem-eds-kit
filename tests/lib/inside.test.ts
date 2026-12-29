@@ -10,12 +10,24 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { loadBlockForPreview } from "../../src/commands/block/preview.js";
+import { contentPut } from "../../src/commands/content.js";
 import { draftDiscard } from "../../src/commands/draft.js";
 import { modelAdd } from "../../src/commands/model.js";
 import { schemaBlock } from "../../src/commands/schema.js";
+import { openSpec } from "../../src/commands/template-preview.js";
 import { trackBlock } from "../../src/commands/track.js";
-import { discardDraft, readDraft, stageBlock } from "../../src/lib/draft.js";
+import {
+	acceptDraft,
+	discardDraft,
+	listDrafts,
+	readDraft,
+	stageBlock,
+	undoVersion,
+} from "../../src/lib/draft.js";
 import { isInside } from "../../src/lib/inside.js";
+import { logger } from "../../src/lib/logger.js";
+import { baselineDir } from "../../src/lib/preview/visual.js";
 import { findProjectRoot } from "../../src/lib/project.js";
 
 let base = "";
@@ -78,8 +90,17 @@ describe("a name that is a path", () => {
 		expect(readFileSync(path.join(other, "other.js"), "utf-8")).toBe(before);
 	});
 
-	it.each([".", "..", "", "a/b", "a\\b", "/etc", "-x", ".git"])("refuses %j", async (name) => {
-		await expect(discardDraft(site, name)).rejects.toThrow("isn't a block name");
+	it.each([".", "..", "", "a/b", "a\\b", "/etc", "-x", ".git", "a.b", "hero\n../x"])(
+		"refuses %j",
+		async (name) => {
+			await expect(discardDraft(site, name)).rejects.toThrow("isn't a block name");
+		},
+	);
+
+	it("doesn't preview a block outside the project, nor keep its pictures there", async () => {
+		write(path.join(base, "other.css"), "");
+		await expect(loadBlockForPreview(site, "../../other")).rejects.toThrow("isn't a block name");
+		expect(() => baselineDir(site, "../../other")).toThrow("isn't a block name");
 	});
 
 	it("takes the names blocks have", async () => {
@@ -89,7 +110,7 @@ describe("a name that is a path", () => {
 });
 
 describe("a link that leads out of the project", () => {
-	it.each(["tmp", "tmp/eds-cli", "tmp/eds-cli/drafts", "blocks/teaser", "scripts", "icons"])(
+	it.each(["tmp", "tmp/eds-cli/drafts", "blocks/teaser", "models", "a/new/folder", ".github"])(
 		"stops eds when it is %s",
 		(folder) => {
 			linkDir(other, path.join(site, folder));
@@ -100,6 +121,28 @@ describe("a link that leads out of the project", () => {
 	it.skipIf(process.platform === "win32")("stops eds when it is a block's file", () => {
 		symlinkSync(path.join(other, "other.js"), path.join(site, "blocks", "hero", "extra.js"));
 		expect(() => findProjectRoot(site)).toThrow("blocks/hero/extra.js");
+	});
+
+	it.skipIf(process.platform === "win32")("stops eds when it is a file in the root", () => {
+		symlinkSync(path.join(other, "other.js"), path.join(site, ".edsrc.json"));
+		expect(() => findProjectRoot(site)).toThrow(".edsrc.json");
+	});
+
+	it("stops eds when another link in the project hides it", () => {
+		linkDir(other, path.join(site, "lib", "banner"));
+		linkDir(path.join(site, "lib"), path.join(site, "blocks", "shared"));
+		expect(() => findProjectRoot(site)).toThrow("outside this project");
+	});
+
+	it("stops eds that was started in a folder below it", () => {
+		linkDir(other, path.join(site, "scripts"));
+		expect(() => findProjectRoot(path.join(site, "blocks", "hero"))).toThrow("scripts is a link");
+	});
+
+	it("doesn't matter among packages, secrets and editor settings, which eds leaves alone", () => {
+		for (const name of ["node_modules/shared", ".claude", ".env.local"])
+			linkDir(other, path.join(site, name));
+		expect(findProjectRoot(site)).toBe(site);
 	});
 
 	it.skipIf(process.platform === "win32")("stops eds when it leads to nowhere", () => {
@@ -117,6 +160,54 @@ describe("a link that leads out of the project", () => {
 		linkDir(site, opened);
 		expect(findProjectRoot(opened)).toBe(opened);
 		expect(isInside(opened, path.join(opened, "blocks", "new", "new.js"))).toBe(true);
+	});
+});
+
+describe("a draft.json that came with the repository", () => {
+	const draft = (versions: unknown[], name = "hero") =>
+		write(
+			path.join(site, "tmp", "eds-cli", "drafts", "hero", "draft.json"),
+			JSON.stringify({ name, status: "open", source: {}, versions }),
+		);
+	const good = { version: 1, ok: true, files: [] };
+	const bad = { version: "/../../../../../../other", ok: true, files: [] };
+
+	it("can't make undo or accept reach a folder outside the project", async () => {
+		mkdirSync(path.join(site, "tmp", "eds-cli", "drafts", "hero", "v1"), { recursive: true });
+		draft([good, bad]);
+		await expect(undoVersion(site, "hero")).rejects.toThrow("is damaged");
+		draft([bad]);
+		await expect(acceptDraft(site, "hero")).rejects.toThrow("is damaged");
+		expect(readdirSync(other)).toEqual(["other.js"]);
+		expect(readdirSync(path.join(site, "blocks", "hero"))).toEqual(["hero.js"]);
+	});
+
+	it("can't name another draft", async () => {
+		draft([good], "teaser");
+		await expect(readDraft(site, "hero")).rejects.toThrow("is damaged");
+	});
+
+	it("doesn't hide the other drafts", async () => {
+		draft([bad]);
+		write(
+			path.join(site, "tmp", "eds-cli", "drafts", "teaser", "draft.json"),
+			JSON.stringify({ name: "teaser", status: "open", source: {}, versions: [good] }),
+		);
+		expect((await listDrafts(site)).map((d) => d.name)).toEqual(["teaser"]);
+	});
+});
+
+describe("a file named on the command line", () => {
+	it("isn't sent to DA or opened as a template from outside the project", async () => {
+		write(path.join(other, "page.html"), "<p>private</p>");
+		write(path.join(other, "spec.json"), '{"name":"x","title":"X","sections":[]}');
+		const fetched = vi.spyOn(globalThis, "fetch");
+		const said = vi.spyOn(logger, "error").mockImplementation(() => {});
+		await contentPut("/index", { file: "../other/page.html" });
+		expect(said).toHaveBeenLastCalledWith(expect.stringContaining("file in the project"));
+		expect(await openSpec(path.join(other, "spec.json"))).toBeFalsy();
+		expect(said).toHaveBeenLastCalledWith(expect.stringContaining("outside this project"));
+		expect(fetched).not.toHaveBeenCalled();
 	});
 });
 

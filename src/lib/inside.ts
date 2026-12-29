@@ -1,18 +1,6 @@
 import { lstatSync, readdirSync, realpathSync } from "node:fs";
 import path from "node:path";
 
-/** Folders of a project that eds writes in or runs code from. */
-const WORK_FOLDERS = [
-	"blocks",
-	"icons",
-	"models",
-	"scripts",
-	"styles",
-	"templates",
-	"tmp/eds-cli",
-	".github",
-];
-
 /** Whether `file` is `dir` or under it, by their names alone. */
 function isUnder(dir: string, file: string): boolean {
 	const rel = path.relative(dir, file);
@@ -41,22 +29,22 @@ export function checkBlockName(name: string): string {
 	return name;
 }
 
-/** The first link in the project's work folders that leads out of it. */
-function linkOut(root: string): string | undefined {
-	const walk = (folder: string): string | undefined => {
-		if (!isInside(root, folder)) return folder;
-		if (!lstatSync(path.join(root, folder), { throwIfNoEntry: false })?.isDirectory()) return;
-		for (const entry of readdirSync(path.join(root, folder), { withFileTypes: true })) {
-			const rel = `${folder}/${entry.name}`;
-			if (entry.isSymbolicLink() && !isInside(root, rel)) return rel;
-			if (entry.isDirectory() && entry.name !== "node_modules") {
-				const found = walk(rel);
-				if (found) return found;
-			}
-		}
-	};
-	for (const folder of WORK_FOLDERS) {
-		const found = walk(folder);
+/**
+ * Links eds has no business with: packages, git's own files, secrets kept
+ * elsewhere, and the settings of editors and agents. eds neither reads nor
+ * writes through them.
+ */
+const NOT_OURS =
+	/^(node_modules|\.git|\.env.*|\.agents|\.claude|\.codex|\.cursor|\.idea|\.vscode)$/;
+
+/** The first link anywhere in the project that leads out of it. */
+function linkOut(root: string, folder = ""): string | undefined {
+	for (const entry of readdirSync(path.join(root, folder), { withFileTypes: true })) {
+		if (NOT_OURS.test(entry.name)) continue;
+		const rel = path.join(folder, entry.name);
+		// A link inside the project isn't followed: what it leads to is walked in its own place.
+		if (entry.isSymbolicLink() && !isInside(root, rel)) return rel;
+		const found = entry.isDirectory() && linkOut(root, rel);
 		if (found) return found;
 	}
 }

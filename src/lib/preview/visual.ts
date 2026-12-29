@@ -6,6 +6,7 @@
  */
 
 import path from "node:path";
+import { blockDir } from "../draft.js";
 import { loadOptional } from "../optional-dep.js";
 
 const INSTALL_HINT =
@@ -14,7 +15,7 @@ const INSTALL_HINT =
 
 /** Directory holding a block's committed baseline screenshots. */
 export function baselineDir(projectRoot: string, blockName: string): string {
-	return path.join(projectRoot, "blocks", blockName, "__snapshots__");
+	return path.join(blockDir(projectRoot, blockName), "__snapshots__");
 }
 
 /** Path of one baseline screenshot (`blocks/<name>/__snapshots__/<name>-<width>.png`). */

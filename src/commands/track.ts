@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import chalk from "chalk";
+import { fail, requireProject } from "../lib/command.js";
 import { blockDir } from "../lib/draft.js";
 import { events } from "../lib/events.js";
 import { logger } from "../lib/logger.js";
@@ -83,12 +84,8 @@ function describeEvents(ev: TrackEvents): string {
  * --draft the change becomes the draft's next version instead of editing blocks/.
  */
 export async function trackBlock(blockName: string, options: TrackOptions = {}): Promise<void> {
-	const projectRoot = findProjectRoot();
-	if (!projectRoot) {
-		logger.error("Not inside an EDS project (no EDS project markers found).");
-		process.exitCode = 1;
-		return;
-	}
+	const projectRoot = requireProject();
+	if (!projectRoot) return;
 
 	logger.logoOnce(ui.logo("Track block"));
 
@@ -96,9 +93,7 @@ export async function trackBlock(blockName: string, options: TrackOptions = {}):
 	try {
 		events = await chosenEvents(options);
 	} catch (err) {
-		logger.error((err as Error).message);
-		process.exitCode = 1;
-		return;
+		return fail((err as Error).message);
 	}
 	if (options.draft) {
 		await trackDraft(projectRoot, blockName, events, options);
@@ -106,11 +101,8 @@ export async function trackBlock(blockName: string, options: TrackOptions = {}):
 	}
 
 	const jsPath = path.join(blockDir(projectRoot, blockName), `${blockName}.js`);
-	if (!existsSync(jsPath)) {
-		logger.error(`Block "${blockName}" not found (no blocks/${blockName}/${blockName}.js).`);
-		process.exitCode = 1;
-		return;
-	}
+	if (!existsSync(jsPath))
+		return fail(`Block "${blockName}" not found (no blocks/${blockName}/${blockName}.js).`);
 	const res = instrumentJs(await readFile(jsPath, "utf-8"), blockName, events);
 	if (!res.changed) {
 		logger.warn(`Not instrumented: ${res.reason}.`);
@@ -141,21 +133,13 @@ async function trackDraft(
 	const { readDraft, draftFromBlock } = await import("../lib/draft.js");
 	const { badBranchName } = await import("../lib/draft-branch.js");
 	const bad = options.branch ? badBranchName(options.branch) : null;
-	if (bad) {
-		logger.error(bad);
-		process.exitCode = 1;
-		return;
-	}
+	if (bad) return fail(bad);
 	const draft =
 		(await readDraft(projectRoot, blockName)) ??
 		(existsSync(blockDir(projectRoot, blockName))
 			? await draftFromBlock(projectRoot, blockName, options.branch)
 			: null);
-	if (!draft) {
-		logger.error(`No block or draft "${blockName}".`);
-		process.exitCode = 1;
-		return;
-	}
+	if (!draft) return fail(`No block or draft "${blockName}".`);
 	const from = draft.versions.at(-1)?.version;
 	const { generateDraft, verifyGeneratedBlock } = await import("./block/from-design.js");
 	let reason = "";
@@ -251,12 +235,8 @@ async function projectPageMeta(root: string): Promise<unknown> {
 }
 
 export async function trackPage(options: TrackPageOptions = {}): Promise<void> {
-	const projectRoot = findProjectRoot();
-	if (!projectRoot) {
-		logger.error("Not inside an EDS project (no EDS project markers found).");
-		process.exitCode = 1;
-		return;
-	}
+	const projectRoot = requireProject();
+	if (!projectRoot) return;
 	const tp = await import("../lib/track-page.js");
 	let layers: string[];
 	try {
@@ -264,20 +244,14 @@ export async function trackPage(options: TrackPageOptions = {}): Promise<void> {
 			options.layer?.length ? options.layer : await currentLayers(projectRoot),
 		);
 	} catch (err) {
-		logger.error((err as Error).message);
-		process.exitCode = 1;
-		return;
+		return fail((err as Error).message);
 	}
 
 	logger.logoOnce(ui.logo("Track page"));
 	if (options.branch) {
 		const { badBranchName } = await import("../lib/draft-branch.js");
 		const bad = badBranchName(options.branch);
-		if (bad) {
-			logger.error(bad);
-			process.exitCode = 1;
-			return;
-		}
+		if (bad) return fail(bad);
 	}
 	// With --branch, the files go on the branch and the working tree is put back as it was.
 	const before = new Map<string, string | null>();
@@ -289,11 +263,9 @@ export async function trackPage(options: TrackPageOptions = {}): Promise<void> {
 		try {
 			await savePageMeta(projectRoot, JSON.parse(options.setPageMeta));
 		} catch (err) {
-			logger.error(
+			return fail(
 				err instanceof SyntaxError ? "--set-page-meta isn't valid JSON." : (err as Error).message,
 			);
-			process.exitCode = 1;
-			return;
 		}
 	}
 	const scripts = path.join(projectRoot, "scripts");
@@ -311,9 +283,7 @@ export async function trackPage(options: TrackPageOptions = {}): Promise<void> {
 	try {
 		pageMeta = pm.parsePageMeta(await projectPageMeta(projectRoot));
 	} catch (err) {
-		logger.error((err as Error).message);
-		process.exitCode = 1;
-		return;
+		return fail((err as Error).message);
 	}
 	const metaPath = path.join(scripts, "page-meta.js");
 	const meta = existsSync(metaPath) ? await readFile(metaPath, "utf-8") : "";
@@ -467,19 +437,12 @@ export async function trackPageFunction(
 	describe: string,
 	options: { agent?: string; model?: string } = {},
 ): Promise<void> {
-	const root = findProjectRoot();
-	if (!root) {
-		logger.error("Not inside an EDS project (no EDS project markers found).");
-		process.exitCode = 1;
-		return;
-	}
-	if (!/^[A-Za-z_$][\w$]*$/.test(name) || !describe.trim()) {
-		logger.error(
+	const root = requireProject();
+	if (!root) return;
+	if (!/^[A-Za-z_$][\w$]*$/.test(name) || !describe.trim())
+		return fail(
 			'Name the function and say what it returns: eds track page-function isLoggedIn "…"',
 		);
-		process.exitCode = 1;
-		return;
-	}
 	const code = await writeFunction(root, name, describe.trim(), options);
 	if (!code) {
 		process.exitCode = 1;
@@ -491,30 +454,21 @@ export async function trackPageFunction(
 
 /** `eds track page-check [--base <url>]`: the site's pages against pageMeta's rules. */
 export async function trackPageCheck(options: { base?: string } = {}): Promise<void> {
-	const root = findProjectRoot();
-	if (!root) {
-		logger.error("Not inside an EDS project (no EDS project markers found).");
-		process.exitCode = 1;
-		return;
-	}
+	const root = requireProject();
+	if (!root) return;
 	const pm = await import("../lib/page-meta.js");
 	const site = await import("../lib/site-sample.js");
 	let config: Awaited<ReturnType<typeof pm.parsePageMeta>>;
 	try {
 		config = pm.parsePageMeta(await projectPageMeta(root));
 	} catch (err) {
-		logger.error((err as Error).message);
-		process.exitCode = 1;
-		return;
+		return fail((err as Error).message);
 	}
 	const base = options.base ? `${options.base.replace(/\/?$/, "/")}` : await site.siteBase(root);
-	if (!base || !/^https:\/\//.test(base)) {
-		logger.error(
+	if (!base || !/^https:\/\//.test(base))
+		return fail(
 			"No site to read: give --base https://main--site--owner.aem.page/, or add a GitHub remote.",
 		);
-		process.exitCode = 1;
-		return;
-	}
 	const paths = await site.sitePaths(base, site.fetchText);
 	const results = await Promise.all(
 		paths.map(async (p) => {

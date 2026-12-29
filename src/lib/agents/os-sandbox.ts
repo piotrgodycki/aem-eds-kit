@@ -169,7 +169,6 @@ const SHARED_DIRS = new Set([
 	".config",
 	".local",
 	".local/share",
-	"Library",
 	"Library/Application Support",
 	"Library/Caches",
 ]);

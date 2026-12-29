@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import chalk from "chalk";
+import { fail, requireProject } from "../../lib/command.js";
 import { loadConfig } from "../../lib/config.js";
 import { acquireRestSlot, restCallLogPath } from "../../lib/figma/pacer.js";
 import { fetchFigmaImage, findFigmaToken } from "../../lib/figma/rest.js";
@@ -14,7 +15,6 @@ import {
 	formatRatio,
 	screenshotRoute,
 } from "../../lib/preview/visual.js";
-import { findProjectRoot } from "../../lib/project.js";
 import * as ui from "../../lib/ui.js";
 import {
 	FRAME_PREFIX,
@@ -49,12 +49,8 @@ export async function visualTest(
 	name: string | undefined,
 	options: TestOptions = {},
 ): Promise<void> {
-	const projectRoot = findProjectRoot();
-	if (!projectRoot) {
-		logger.error("Not inside an EDS project (no EDS project markers found).");
-		process.exitCode = 1;
-		return;
-	}
+	const projectRoot = requireProject();
+	if (!projectRoot) return;
 
 	if (options.design) {
 		await designDiff(projectRoot, name, options);
@@ -150,9 +146,7 @@ export async function visualTest(
 			}
 		}
 	} catch (err) {
-		logger.error(err instanceof Error ? err.message : String(err));
-		process.exitCode = 1;
-		return;
+		return fail(err instanceof Error ? err.message : String(err));
 	} finally {
 		await server.close();
 	}
@@ -181,17 +175,9 @@ async function designDiff(
 	name: string | undefined,
 	options: TestOptions,
 ): Promise<void> {
-	if (!name) {
-		logger.error("Design diff needs a block name: eds block test <name> --design");
-		process.exitCode = 1;
-		return;
-	}
+	if (!name) return fail("Design diff needs a block name: eds block test <name> --design");
 	const b = await loadBlockForPreview(projectRoot, name, options.widths);
-	if (!b) {
-		logger.error(`Block "${name}" has no css/js to render.`);
-		process.exitCode = 1;
-		return;
-	}
+	if (!b) return fail(`Block "${name}" has no css/js to render.`);
 
 	// Figma source from the block's metadata (written by from-design).
 	let fileKey: string | undefined;
@@ -209,21 +195,13 @@ async function designDiff(
 			// ignore
 		}
 	}
-	if (!fileKey || !nodeId) {
-		logger.error(`"${name}" has no Figma source in .eds-meta.json: can't fetch the design image.`);
-		process.exitCode = 1;
-		return;
-	}
+	if (!fileKey || !nodeId)
+		return fail(`"${name}" has no Figma source in .eds-meta.json: can't fetch the design image.`);
 
 	const config = await loadConfig(projectRoot);
 	const token = findFigmaToken(config.figma?.token);
-	if (!token) {
-		logger.error(
-			"Design diff needs a Figma token (FIGMA_TOKEN or figma.token) to render the node.",
-		);
-		process.exitCode = 1;
-		return;
-	}
+	if (!token)
+		return fail("Design diff needs a Figma token (FIGMA_TOKEN or figma.token) to render the node.");
 
 	// Render at the widest Figma-referenced breakpoint (else the widest overall).
 	const figmaBps = b.breakpoints.filter((x) => x.figma);
@@ -286,8 +264,7 @@ async function designDiff(
 			),
 		);
 	} catch (err) {
-		logger.error(err instanceof Error ? err.message : String(err));
-		process.exitCode = 1;
+		fail(err instanceof Error ? err.message : String(err));
 	} finally {
 		await server.close();
 	}

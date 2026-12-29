@@ -7,12 +7,18 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Security
-- `eds` works only inside the project folder. A block or draft name that is a path (`eds draft discard ../../../x`) is refused, where it used to delete, read or change a folder outside. A link in the project's `blocks/`, `scripts/`, `styles/`, `models/`, `templates/`, `icons/`, `.github/` or `tmp/eds-cli/` that leads out of the project stops the command and names the link, and the preview server doesn't serve files through one (EDS-363)
+- `eds` works only inside the project folder. A block or draft name that is a path (`eds draft discard ../../../x`) is refused, where it used to delete, read or change a folder outside, and so is a `draft.json` that names one. A link that leads out of the project stops the command and names the link, except in `node_modules`, `.git`, `.env` files and the settings of editors and agents, which `eds` leaves alone. It is checked again after every agent run, so `eds` never follows a link an agent left. The preview server doesn't follow a link out of the project or to a hidden file (EDS-363)
 - The search for the project no longer leaves the git repository it started in. With `EDS_CONFINED_ONLY=1` it doesn't leave the current folder, so run `eds` in the project's root there (EDS-363)
 - Codex's sandbox lets it write only the block's folder, its own `~/.codex` and temporary files. Before, it could write anywhere outside your home folder. When Codex or Node is installed under `~/Library`, `~/.local` or `~/Documents`, only the tool's own folder in there is readable, not the whole of it (EDS-363)
+- Codex and the project's linters no longer see `EDS_TRACKER_TOKEN` and `STUDIO_KEY` (EDS-363)
+
+## [0.4.167] - 2026-12-29
 
 ### Added
 - `FIGMA_OAUTH_TOKEN`: `eds` reads Figma through REST with the token of a sign-in through a Figma app, next to a personal access token. `figma.token` in the config comes first, then `FIGMA_OAUTH_TOKEN`, then `FIGMA_TOKEN` (EDS-359)
+
+### Changed
+- Every command stops and finds the project the same way, through `fail()` and `requireProject()` in `src/lib/command.ts`, instead of 44 copies of the project check and 150 hand-written error exits. What the CLI prints is the same. The interactive menu now also ends with exit code 1 when it is run outside a project (EDS-365)
 
 ## [0.4.166] - 2026-12-29
 
@@ -715,6 +721,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/aem-eds-kit/commits/main
+[0.4.167]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.167
 [0.4.166]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.166
 [0.4.161]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.161
 [0.4.160]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.160

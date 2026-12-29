@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { checkBlockName } from "../lib/inside.js";
+import { fail, requireProject } from "../lib/command.js";
 import { logger } from "../lib/logger.js";
 import { findClientlibDir, readClientlibCss } from "../lib/migrate/clientlib.js";
 import {
@@ -13,7 +13,6 @@ import {
 	readSuperType,
 } from "../lib/migrate/component.js";
 import { countLeafFields, type UEField } from "../lib/migrate/dialog.js";
-import { findProjectRoot } from "../lib/project.js";
 import * as ui from "../lib/ui.js";
 
 interface MigrateOptions {
@@ -73,12 +72,8 @@ export async function migrateComponent(
 	dirArg: string | undefined,
 	options: MigrateOptions = {},
 ): Promise<void> {
-	const projectRoot = findProjectRoot();
-	if (!projectRoot) {
-		logger.error("Not inside an EDS project (no EDS project markers found).");
-		process.exitCode = 1;
-		return;
-	}
+	const projectRoot = requireProject();
+	if (!projectRoot) return;
 
 	await logger.logoOnceAnimated("Migrate component");
 
@@ -92,11 +87,7 @@ export async function migrateComponent(
 			validate: (v) => existsSync(v.trim()) || "Folder not found",
 		});
 	}
-	if (!componentDir) {
-		logger.error("Provide the path to the classic component folder.");
-		process.exitCode = 1;
-		return;
-	}
+	if (!componentDir) return fail("Provide the path to the classic component folder.");
 	componentDir = path.resolve(componentDir.trim());
 
 	const superRoots = (options.superRoot ?? "")
@@ -167,14 +158,11 @@ export async function migrateComponent(
 		}
 	}
 
-	const blockDir = path.join(projectRoot, "blocks", checkBlockName(blockName));
-	if (existsSync(blockDir)) {
-		logger.error(
+	const blockDir = path.join(projectRoot, "blocks", blockName);
+	if (existsSync(blockDir))
+		return fail(
 			`Block "${blockName}" already exists at blocks/${blockName}. Use --name to pick another.`,
 		);
-		process.exitCode = 1;
-		return;
-	}
 	// CSS: pull it off the component's clientlib if we can find one, else an
 	// empty scoped stub.
 	const clibDir = options.clientlib

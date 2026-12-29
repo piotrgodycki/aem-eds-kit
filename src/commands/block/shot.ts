@@ -1,9 +1,9 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { fail, requireProject } from "../../lib/command.js";
 import { events } from "../../lib/events.js";
 import { logger } from "../../lib/logger.js";
 import { screenshotRoute } from "../../lib/preview/visual.js";
-import { findProjectRoot } from "../../lib/project.js";
 import { startBlockFrameServer } from "./preview.js";
 
 interface ShotOptions {
@@ -55,23 +55,15 @@ export async function shootElement(
 			await server.close();
 		}
 	} catch (err) {
-		logger.error((err as Error).message);
-		process.exitCode = 1;
+		fail((err as Error).message);
 	}
 }
 
 /** `eds block shot <name> --element <selector>`: an element of a block in blocks/. */
 export async function blockShot(name: string, options: ShotOptions): Promise<void> {
-	const root = findProjectRoot();
-	if (!root) {
-		logger.error("Not inside an EDS project (no EDS project markers found).");
-		process.exitCode = 1;
-		return;
-	}
-	if (!/^[a-z0-9-]+$/i.test(name)) {
-		logger.error("A block's name has letters, digits and hyphens only.");
-		process.exitCode = 1;
-		return;
-	}
+	const root = requireProject();
+	if (!root) return;
+	if (!/^[a-z0-9-]+$/i.test(name))
+		return fail("A block's name has letters, digits and hyphens only.");
 	await shootElement(root, name, { dir: path.join(root, "blocks", name) }, options);
 }

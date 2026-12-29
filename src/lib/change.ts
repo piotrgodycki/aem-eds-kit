@@ -66,7 +66,7 @@ export const isProtected = (file: string) =>
 
 export async function readChange(root: string, id: string): Promise<Change | null> {
 	if (!CHANGE_ID.test(id) || !existsSync(changeFile(root, id))) return null;
-	return JSON.parse(await readFile(changeFile(root, id), "utf-8")) as Change;
+	return { ...(JSON.parse(await readFile(changeFile(root, id), "utf-8")) as Change), id };
 }
 
 async function writeChange(root: string, change: Change): Promise<void> {

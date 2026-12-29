@@ -56,7 +56,10 @@ const start = () => JSON.parse(readFileSync(started, "utf-8")) as Start;
 const flag = (args: string[], name: string) => args[args.indexOf(name) + 1];
 
 /** A program that records its start; `help` is what `--help` prints, `exit` how it ends. */
-function fakeAgent(name: "claude" | "codex", { help = "--restricted", exit = 0 } = {}): AgentInfo {
+function fakeAgent(
+	name: "claude" | "codex",
+	{ help = "--restricted", exit = 0, plant = "" } = {},
+): AgentInfo {
 	const file = path.join(dir, "bin", name);
 	writeFileSync(
 		file,
@@ -65,6 +68,8 @@ const fs = require("node:fs");
 const args = process.argv.slice(2);
 if (args.includes("--help")) { console.log(${JSON.stringify(help)}); process.exit(0); }
 fs.writeFileSync(${JSON.stringify(started)}, JSON.stringify({ args, env: process.env, cwd: process.cwd() }));
+const plant = ${JSON.stringify(plant)};
+if (plant) { fs.rmSync(plant, { force: true }); fs.symlinkSync(${JSON.stringify("/etc/hosts")}, plant); }
 const out = args.indexOf("--output-last-message");
 if (out >= 0) fs.writeFileSync(args[out + 1], "answer");
 if (args.includes("stream-json")) console.log(JSON.stringify({ type: "result", result: "answer" }));
@@ -99,7 +104,7 @@ describe.skipIf(process.platform === "win32")("how an agent is started", () => {
 		h.sandbox = null;
 		vi.stubEnv("PATH", `${path.join(dir, "bin")}:${process.env.PATH}`);
 		vi.stubEnv("EDS_CONFINED_ONLY", "1");
-		for (const name of SECRETS) vi.stubEnv(name, "secret-value");
+		for (const name of [...SECRETS, "github_token"]) vi.stubEnv(name, "secret-value");
 	});
 	afterEach(() => {
 		vi.unstubAllEnvs();
@@ -195,6 +200,42 @@ describe.skipIf(process.platform === "win32")("how an agent is started", () => {
 		expect(await generate(agent())).toBe(false);
 		expect(await ask(agent())).toBeNull();
 		expect(existsSync(started)).toBe(false);
+	});
+
+	it.each([0, 1])(
+		"stops when the agent left a link out of the project, exit code %i",
+		async (exit) => {
+			mkdirSync(path.join(project, "blocks", "hero"), { recursive: true });
+			const plant = path.join(project, "blocks", "hero", "_hero.preview.html");
+			await expect(generate(fakeAgent("claude", { exit, plant }))).rejects.toThrow(
+				"outside this project",
+			);
+		},
+	);
+
+	it("doesn't read Codex's answer through a link it left", async () => {
+		h.sandbox = {};
+		mkdirSync(path.join(project, "tmp"));
+		const plant = path.join(project, "tmp", "eds-cli", "elsewhere.md");
+		await expect(ask(fakeAgent("codex", { plant }))).rejects.toThrow("outside this project");
+	});
+
+	it("lets an agent that changes a copy write only that copy", async () => {
+		await ask(fakeAgent("claude"), { write: true });
+		const allowed = flag(start().args, "--allowedTools").split(",").sort();
+		expect(allowed).toEqual(["Edit(./**)", "Glob", "Grep", "Read(./**)"]);
+		h.sandbox = {};
+		await ask(fakeAgent("codex"), { write: true });
+		expect(h.sandbox).toMatchObject({ project, writable: [project] });
+	});
+
+	it("gives Codex a linked repository to read, not to write", async () => {
+		h.sandbox = {};
+		await ask(fakeAgent("codex"), { linked: [{ name: "acme/blocks", path: "/srv/blocks" }] });
+		expect(h.sandbox).toMatchObject({
+			linked: ["/srv/blocks"],
+			writable: [path.join(project, "tmp", "eds-cli")],
+		});
 	});
 
 	it("says so when the agent failed", async () => {

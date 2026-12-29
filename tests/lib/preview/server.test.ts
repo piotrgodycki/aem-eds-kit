@@ -34,6 +34,7 @@ describe("the preview server", () => {
 		await write("site/.git/config", "[remote]");
 		await write("site/certs/local.key", "KEY");
 		await write("site-secrets/x.txt", "SIBLING");
+		await symlink(path.join(base, "site/.git"), path.join(base, "site/public"), "junction");
 		await symlink(path.join(base, "site-secrets"), path.join(base, "site/media"), "junction");
 		server = await startServer(path.join(base, "site"), {}, 18_700);
 	});
@@ -61,6 +62,8 @@ describe("the preview server", () => {
 		"/../site-secrets/x.txt",
 		"/.env%00.js",
 		"/media/x.txt",
+		"/public/config",
+		"/certs/local.pem",
 	])("refuses %s", async (urlPath) => {
 		expect(await get(urlPath)).toMatchObject({ status: 403, body: "Forbidden" });
 	});

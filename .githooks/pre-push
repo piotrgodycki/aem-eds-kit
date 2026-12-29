@@ -8,6 +8,7 @@ branch=$(git rev-parse --abbrev-ref HEAD)
 if [ "$branch" != "main" ] && [ "$branch" != "HEAD" ]; then
 	git fetch -q origin main 2>/dev/null || true
 	node scripts/check-docs.mjs origin/main
+	node scripts/check-test-review.mjs origin/main
 fi
 
 pnpm run lint

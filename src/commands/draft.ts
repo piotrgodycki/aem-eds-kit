@@ -5,6 +5,7 @@ import chalk from "chalk";
 import { detectAgent } from "../lib/agents/detect.js";
 import { invokeAgent, savePromptToFile } from "../lib/agents/invoke.js";
 import { isLocalAgent } from "../lib/agents/local.js";
+import { fail, requireProject } from "../lib/command.js";
 import { loadConfig } from "../lib/config.js";
 import {
 	acceptDraft,
@@ -26,26 +27,15 @@ import { events } from "../lib/events.js";
 import { buildRefinePrompt, repairRequest } from "../lib/figma/prompt-builder.js";
 import { logger } from "../lib/logger.js";
 import { onPath } from "../lib/on-path.js";
-import { findProjectRoot } from "../lib/project.js";
 import * as ui from "../lib/ui.js";
 import type { AgentType } from "../types/index.js";
-
-function projectOrExit(): string | null {
-	const root = findProjectRoot();
-	if (!root) {
-		logger.error("Not inside an EDS project (no EDS project markers found).");
-		process.exitCode = 1;
-	}
-	return root ?? null;
-}
 
 async function draftOrExit(root: string, name: string) {
 	const draft = await readDraft(root, name);
 	if (!draft) {
-		logger.error(
+		fail(
 			`No draft "${name}". Create one with: eds block from-design <design> --name ${name} --draft`,
 		);
-		process.exitCode = 1;
 	}
 	return draft;
 }
@@ -54,7 +44,7 @@ const parseVersion = (v?: string) => (v ? Number.parseInt(v.replace(/^v/i, ""), 
 
 /** `eds draft list` */
 export async function draftList(): Promise<void> {
-	const root = projectOrExit();
+	const root = requireProject();
 	if (!root) return;
 	const drafts = await listDrafts(root);
 	// How far each branch draft is behind, as of the last fetch (no network here).
@@ -86,16 +76,13 @@ export async function draftPreview(
 	name: string,
 	options: { version?: string; port?: string; widths?: string; open?: boolean },
 ): Promise<void> {
-	const root = projectOrExit();
+	const root = requireProject();
 	if (!root) return;
 	const draft = await draftOrExit(root, name);
 	if (!draft) return;
 	const v = parseVersion(options.version) ?? draft.versions.at(-1)?.version;
-	if (!v || !existsSync(versionDir(root, name, v))) {
-		logger.error(`Draft "${name}" has no version ${options.version ?? ""}.`.trim());
-		process.exitCode = 1;
-		return;
-	}
+	if (!v || !existsSync(versionDir(root, name, v)))
+		return fail(`Draft "${name}" has no version ${options.version ?? ""}.`.trim());
 	logger.info(chalk.dim(`  Draft "${name}" v${v} (not in blocks/ until accepted)`));
 	const { previewBlock } = await import("./block/preview.js");
 	await previewBlock(name, { ...options, blockDir: versionDir(root, name, v), version: v });
@@ -107,20 +94,13 @@ export async function draftRefine(
 	feedback: string,
 	options: { agent?: string; model?: string; version?: string; push?: boolean; branch?: string },
 ): Promise<void> {
-	const root = projectOrExit();
+	const root = requireProject();
 	if (!root) return;
-	if (!feedback?.trim()) {
-		logger.error('Say what to change: eds draft refine <name> "<what to change>"');
-		process.exitCode = 1;
-		return;
-	}
+	if (!feedback?.trim())
+		return fail('Say what to change: eds draft refine <name> "<what to change>"');
 	const { badBranchName } = await import("../lib/draft-branch.js");
 	const bad = options.branch ? badBranchName(options.branch) : null;
-	if (bad) {
-		logger.error(bad);
-		process.exitCode = 1;
-		return;
-	}
+	if (bad) return fail(bad);
 	// A block already in blocks/ can be changed without a design: it becomes the draft's v1.
 	const draft =
 		!(await readDraft(root, name)) && existsSync(blockDir(root, name))
@@ -128,20 +108,14 @@ export async function draftRefine(
 			: await draftOrExit(root, name);
 	if (!draft) return;
 	const from = parseVersion(options.version) ?? draft.versions.at(-1)?.version;
-	if (!from || !draft.versions.some((x) => x.version === from)) {
-		logger.error(`Draft "${name}" has no version ${options.version ?? ""}.`.trim());
-		process.exitCode = 1;
-		return;
-	}
+	if (!from || !draft.versions.some((x) => x.version === from))
+		return fail(`Draft "${name}" has no version ${options.version ?? ""}.`.trim());
 	const config = await loadConfig(root);
 	const agent = await detectAgent(
 		(options.agent as AgentType) || (draft.source.agent as AgentType) || config.agent,
 	);
-	if (!agent) {
-		logger.error("No AI agent found (claude, cursor, codex, or a local Ollama / oMLX server).");
-		process.exitCode = 1;
-		return;
-	}
+	if (!agent)
+		return fail("No AI agent found (claude, cursor, codex, or a local Ollama / oMLX server).");
 	const model = isLocalAgent(agent.type)
 		? (options.model ?? agent.model)
 		: (options.model ?? draft.source.model ?? config.model);
@@ -201,7 +175,7 @@ export async function draftAccept(
 	name: string,
 	options: { version?: string; commit?: boolean; branch?: string; onBranch?: boolean },
 ): Promise<void> {
-	const root = projectOrExit();
+	const root = requireProject();
 	if (!root) return;
 	if (!(await draftOrExit(root, name))) return;
 	if (options.onBranch) return acceptOnBranch(root, name, parseVersion(options.version));
@@ -209,9 +183,7 @@ export async function draftAccept(
 	try {
 		accepted = await acceptDraft(root, name, parseVersion(options.version));
 	} catch (err) {
-		logger.error((err as Error).message);
-		process.exitCode = 1;
-		return;
+		return fail((err as Error).message);
 	}
 	logger.success(`Accepted "${name}" v${accepted.version} → blocks/${name}/`);
 	if (!options.commit && !options.branch) {
@@ -271,11 +243,8 @@ async function acceptOnBranch(root: string, name: string, version?: number): Pro
 	const draft = await readDraft(root, name);
 	const v = version ?? draft?.versions.at(-1)?.version;
 	const chosen = draft?.versions.find((x) => x.version === v);
-	if (!draft || !v || !chosen) {
-		logger.error(`Draft "${name}" has no version ${version ?? ""}.`.trim());
-		process.exitCode = 1;
-		return;
-	}
+	if (!draft || !v || !chosen)
+		return fail(`Draft "${name}" has no version ${version ?? ""}.`.trim());
 	const { acceptOnBranch: accept } = await import("../lib/draft-branch.js");
 	try {
 		const r = await accept(root, name, v);
@@ -296,8 +265,7 @@ async function acceptOnBranch(root: string, name: string, version?: number): Pro
 		logger.success(`Accepted "${name}" v${v} on ${r.branch}. Open a pull request from it.`);
 	} catch (err) {
 		const e = err as { stderr?: string; message: string };
-		logger.error(`Accept failed: ${(e.stderr || e.message).trim().split("\n").pop()}`);
-		process.exitCode = 1;
+		fail(`Accept failed: ${(e.stderr || e.message).trim().split("\n").pop()}`);
 	}
 }
 
@@ -318,8 +286,7 @@ export async function pushDraft(root: string, name: string, version: number): Pr
 		return true;
 	} catch (err) {
 		const e = err as { stderr?: string; message: string };
-		logger.error(`Couldn't push v${version}: ${(e.stderr || e.message).trim().split("\n").pop()}`);
-		process.exitCode = 1;
+		fail(`Couldn't push v${version}: ${(e.stderr || e.message).trim().split("\n").pop()}`);
 		return false;
 	}
 }
@@ -333,17 +300,13 @@ export async function draftContent(
 	name: string,
 	options: { version?: string; agent?: string; model?: string; variant?: string },
 ): Promise<void> {
-	const root = projectOrExit();
+	const root = requireProject();
 	if (!root) return;
 	const draft = await draftOrExit(root, name);
 	if (!draft) return;
 	const v =
 		parseVersion(options.version) ?? draft.accepted?.version ?? draft.versions.at(-1)?.version;
-	if (!v) {
-		logger.error(`Draft "${name}" has no version ${options.version ?? ""}.`.trim());
-		process.exitCode = 1;
-		return;
-	}
+	if (!v) return fail(`Draft "${name}" has no version ${options.version ?? ""}.`.trim());
 	const dir = versionDir(root, name, v);
 	const file = path.join(dir, `_${name}.preview.html`);
 	const css = path.join(dir, `${name}.css`);
@@ -368,11 +331,7 @@ export async function draftContent(
 							.filter(Boolean),
 		},
 	);
-	if (!table) {
-		logger.error(`The sample content of "${name}" v${v} has no block in it.`);
-		process.exitCode = 1;
-		return;
-	}
+	if (!table) return fail(`The sample content of "${name}" v${v} has no block in it.`);
 	events.emit({ type: "content", name, version: v, sample, wrote, variants, ...table });
 	logger.info(table.html);
 }
@@ -424,17 +383,14 @@ export async function draftShot(
 	name: string,
 	options: { version?: string; push?: boolean; port?: string; element?: string; width?: string },
 ): Promise<void> {
-	const root = projectOrExit();
+	const root = requireProject();
 	if (!root) return;
 	const draft = await draftOrExit(root, name);
 	if (!draft) return;
 	const v =
 		parseVersion(options.version) ?? draft.accepted?.version ?? draft.versions.at(-1)?.version;
-	if (!v || !draft.versions.some((x) => x.version === v)) {
-		logger.error(`Draft "${name}" has no version ${options.version ?? ""}.`.trim());
-		process.exitCode = 1;
-		return;
-	}
+	if (!v || !draft.versions.some((x) => x.version === v))
+		return fail(`Draft "${name}" has no version ${options.version ?? ""}.`.trim());
 	const dir = versionDir(root, name, v);
 	const { element, width } = options;
 	if (element) {
@@ -471,9 +427,7 @@ export async function draftShot(
 			await server.close();
 		}
 	} catch (err) {
-		logger.error((err as Error).message);
-		process.exitCode = 1;
-		return;
+		return fail((err as Error).message);
 	}
 	events.emit({ type: "shots", name, version: v, files, widths });
 	if (options.push) {
@@ -484,8 +438,7 @@ export async function draftShot(
 			logger.success(`Pushed the screenshots to ${r.branch}.`);
 		} catch (err) {
 			const e = err as { stderr?: string; message: string };
-			logger.error(`Couldn't push: ${(e.stderr || e.message).trim().split("\n").pop()}`);
-			process.exitCode = 1;
+			fail(`Couldn't push: ${(e.stderr || e.message).trim().split("\n").pop()}`);
 		}
 	}
 }
@@ -500,17 +453,14 @@ export async function draftCheck(
 	name: string,
 	options: { version?: string; port?: string },
 ): Promise<void> {
-	const root = projectOrExit();
+	const root = requireProject();
 	if (!root) return;
 	const draft = await draftOrExit(root, name);
 	if (!draft) return;
 	const v =
 		parseVersion(options.version) ?? draft.accepted?.version ?? draft.versions.at(-1)?.version;
-	if (!v || !draft.versions.some((x) => x.version === v)) {
-		logger.error(`Draft "${name}" has no version ${options.version ?? ""}.`.trim());
-		process.exitCode = 1;
-		return;
-	}
+	if (!v || !draft.versions.some((x) => x.version === v))
+		return fail(`Draft "${name}" has no version ${options.version ?? ""}.`.trim());
 	const { checkBlockIn } = await import("./block/check.js");
 	const { lintBlock } = await import("../lib/project-lint.js");
 	const port = Number.parseInt(options.port ?? "8789", 10) || 8789;
@@ -537,8 +487,7 @@ export async function draftCheck(
 		events.emit({ type: "draft-check", name, version: v, findings, lint });
 		if (findings.some((f) => f.level === "error") || lint.some((r) => !r.ok)) process.exitCode = 1;
 	} catch (err) {
-		logger.error((err as Error).message);
-		process.exitCode = 1;
+		fail((err as Error).message);
 	}
 }
 
@@ -551,26 +500,19 @@ export async function draftDescribe(
 	name: string,
 	options: { version?: string; agent?: string; model?: string },
 ): Promise<void> {
-	const root = projectOrExit();
+	const root = requireProject();
 	if (!root) return;
 	const draft = await draftOrExit(root, name);
 	if (!draft) return;
 	const v =
 		parseVersion(options.version) ?? draft.accepted?.version ?? draft.versions.at(-1)?.version;
-	if (!v || !draft.versions.some((x) => x.version === v)) {
-		logger.error(`Draft "${name}" has no version ${options.version ?? ""}.`.trim());
-		process.exitCode = 1;
-		return;
-	}
+	if (!v || !draft.versions.some((x) => x.version === v))
+		return fail(`Draft "${name}" has no version ${options.version ?? ""}.`.trim());
 	const config = await loadConfig(root);
 	const agent = await detectAgent(
 		(options.agent as AgentType) || (draft.source.agent as AgentType) || config.agent,
 	);
-	if (!agent) {
-		logger.error("No AI agent found (claude, codex, or a local Ollama / oMLX server).");
-		process.exitCode = 1;
-		return;
-	}
+	if (!agent) return fail("No AI agent found (claude, codex, or a local Ollama / oMLX server).");
 	const { askAgent } = await import("../lib/agents/ask.js");
 	const { buildDescribePrompt, splitDescription } = await import("../lib/agents/describe.js");
 	const model = isLocalAgent(agent.type)
@@ -582,18 +524,14 @@ export async function draftDescribe(
 		apiKey: config.local?.apiKey,
 	});
 	const described = reply ? splitDescription(reply) : null;
-	if (!described) {
-		logger.error("The agent didn't write a pull request description.");
-		process.exitCode = 1;
-		return;
-	}
+	if (!described) return fail("The agent didn't write a pull request description.");
 	events.emit({ type: "description", name, version: v, ...described });
 	if (!events.enabled) process.stdout.write(`${described.title}\n\n${described.body}\n`);
 }
 
 /** `eds draft reopen <name>`: an accepted draft goes back into review, with its versions and branch. */
 export async function draftReopen(name: string): Promise<void> {
-	const root = projectOrExit();
+	const root = requireProject();
 	if (!root) return;
 	if (!(await draftOrExit(root, name))) return;
 	const draft = await reopenDraft(root, name);
@@ -603,7 +541,7 @@ export async function draftReopen(name: string): Promise<void> {
 
 /** `eds draft undo <name>`: take back the latest change, so the draft is as it was before it. */
 export async function draftUndo(name: string): Promise<void> {
-	const root = projectOrExit();
+	const root = requireProject();
 	if (!root) return;
 	if (!(await draftOrExit(root, name))) return;
 	try {
@@ -612,8 +550,7 @@ export async function draftUndo(name: string): Promise<void> {
 		events.emit({ type: "undone", name, version });
 		logger.success(`Undid the latest change to "${name}": it's back to v${version}.`);
 	} catch (err) {
-		logger.error((err as Error).message);
-		process.exitCode = 1;
+		fail((err as Error).message);
 	}
 }
 
@@ -622,7 +559,7 @@ export async function draftUndo(name: string): Promise<void> {
  * draft/<name> and push it; on a conflict the branch stays as it was.
  */
 export async function draftUpdate(name: string): Promise<void> {
-	const root = projectOrExit();
+	const root = requireProject();
 	if (!root) return;
 	if (!(await draftOrExit(root, name))) return;
 	const { updateFromBase } = await import("../lib/draft-branch.js");
@@ -636,36 +573,31 @@ export async function draftUpdate(name: string): Promise<void> {
 		);
 	} catch (err) {
 		const e = err as { stderr?: string; message: string };
-		logger.error((e.stderr || e.message).trim().split("\n").pop() ?? e.message);
-		process.exitCode = 1;
+		fail((e.stderr || e.message).trim().split("\n").pop() ?? e.message);
 	}
 }
 
 /** `eds draft push <name> [version]` */
 export async function draftPushCommand(name: string, options: { version?: string }): Promise<void> {
-	const root = projectOrExit();
+	const root = requireProject();
 	if (!root) return;
 	const draft = await draftOrExit(root, name);
 	if (!draft) return;
 	const v = parseVersion(options.version) ?? draft.versions.at(-1)?.version;
-	if (!v || !draft.versions.some((x) => x.version === v)) {
-		logger.error(`Draft "${name}" has no version ${options.version ?? ""}.`.trim());
-		process.exitCode = 1;
-		return;
-	}
+	if (!v || !draft.versions.some((x) => x.version === v))
+		return fail(`Draft "${name}" has no version ${options.version ?? ""}.`.trim());
 	await pushDraft(root, name, v);
 }
 
 /** `eds draft discard <name>` */
 export async function draftDiscard(name: string): Promise<void> {
-	const root = projectOrExit();
+	const root = requireProject();
 	if (!root) return;
 	if (await discardDraft(root, name)) {
 		events.emit({ type: "discarded", name });
 		logger.success(`Discarded draft "${name}". blocks/ is unchanged.`);
 	} else {
-		logger.error(`No draft "${name}".`);
-		process.exitCode = 1;
+		fail(`No draft "${name}".`);
 	}
 }
 
@@ -760,26 +692,20 @@ export async function draftFidelity(
 		model?: string;
 	},
 ): Promise<void> {
-	const root = projectOrExit();
+	const root = requireProject();
 	if (!root) return;
 	const draft = await draftOrExit(root, name);
 	if (!draft) return;
 	let v =
 		parseVersion(options.version) ?? draft.accepted?.version ?? draft.versions.at(-1)?.version;
-	if (!v || !draft.versions.some((x) => x.version === v)) {
-		logger.error(`Draft "${name}" has no version ${options.version ?? ""}.`.trim());
-		process.exitCode = 1;
-		return;
-	}
+	if (!v || !draft.versions.some((x) => x.version === v))
+		return fail(`Draft "${name}" has no version ${options.version ?? ""}.`.trim());
 	const { designImageFor, pngSize } = await import("../lib/fidelity.js");
 	const designFile = options.design ? path.resolve(options.design) : designImageFor(root, draft);
-	if (!designFile || !existsSync(designFile)) {
-		logger.error(
+	if (!designFile || !existsSync(designFile))
+		return fail(
 			"No design image for this draft. Give one: --design <exported frame.png> (Figma: Export, PNG).",
 		);
-		process.exitCode = 1;
-		return;
-	}
 	const scale = Math.min(4, Math.max(1, Number.parseFloat(options.scale ?? "1") || 1));
 	const target = Math.max(0, Number.parseFloat(options.target ?? "3") || 3);
 	const rounds = options.fix
@@ -849,7 +775,6 @@ export async function draftFidelity(
 			);
 		logger.info(chalk.dim(`  Design, render and diff: ${m.files.join(", ")}`));
 	} catch (err) {
-		logger.error((err as Error).message);
-		process.exitCode = 1;
+		fail((err as Error).message);
 	}
 }
