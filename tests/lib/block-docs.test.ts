@@ -208,6 +208,12 @@ describe("block documentation", () => {
 		expect((await get(README)).replace(/\r\n/g, "")).not.toContain("\n");
 	});
 
+	it("keeps a backslash and a column end in a help text from breaking the table", async () => {
+		await put("blocks/article/_article.json", model("C:\\img | a\\|b"));
+		await writeBlockReadme(root, "article");
+		expect(await get(README)).toContain("C:\\\\img \\| a\\\\\\|b |");
+	});
+
 	it("leaves a README it never wrote alone when a change touches the block", async () => {
 		await put(README, "# By hand\n");
 		await refreshReadmes(root, ["blocks/article/article.js"]);
@@ -276,6 +282,31 @@ describe("eds block docs", () => {
 			expect(await readFile(outside, "utf-8")).toBe("Not ours.");
 		} finally {
 			await rm(outside, { force: true });
+		}
+	});
+
+	it("pushes what an earlier push left behind, and nothing when all is pushed", async () => {
+		const bare = `${root}-origin.git`;
+		git("remote", "add", "origin", "https://github.com/acme/site.git");
+		git("config", `url.${bare}.pushInsteadOf`, "https://github.com/acme/site.git");
+		const run = async () => {
+			const seen: unknown[] = [];
+			vi.spyOn(events, "emit").mockImplementation((e) => void seen.push(e));
+			await blockDocs("article", { about: "New.", branch: "feature/EDS-1" });
+			return seen;
+		};
+		try {
+			await run();
+			expect(process.exitCode).toBe(1);
+			git("init", "-q", "--bare", bare);
+			const commit = git("rev-parse", "feature/EDS-1");
+			expect(await run()).toContainEqual(
+				expect.objectContaining({ type: "pushed", branch: "feature/EDS-1", commit, pushed: true }),
+			);
+			expect(git("--git-dir", bare, "rev-parse", "feature/EDS-1")).toBe(commit);
+			expect(await run()).not.toContainEqual(expect.objectContaining({ type: "pushed" }));
+		} finally {
+			await rm(bare, { recursive: true, force: true });
 		}
 	});
 

@@ -9,7 +9,14 @@ import {
 } from "../../lib/block-docs.js";
 import { checkOut } from "../../lib/change.js";
 import { fail, requireProject } from "../../lib/command.js";
-import { badBranchName, branchTip, commitFilesOnBranch, gitIn } from "../../lib/draft-branch.js";
+import {
+	badBranchName,
+	branchTip,
+	commitFilesOnBranch,
+	type Git,
+	gitIn,
+	pushBranch,
+} from "../../lib/draft-branch.js";
 import { events } from "../../lib/events.js";
 import { lastLine } from "../../lib/git.js";
 import { refuseLinksOut } from "../../lib/inside.js";
@@ -83,6 +90,10 @@ async function writeOnBranch(root: string, blocks: string[], branch: string, abo
 			const r = await commitFilesOnBranch(root, branch, changed, message, copy);
 			events.emit({ type: "pushed", name: what, version: 0, ...r });
 			logger.success(`${r.pushed ? "Pushed to" : "Committed on"} ${r.branch}.`);
+		} else if ((await isUnpushed(git, branch)) && (await pushBranch(git, branch))) {
+			const commit = await git(["rev-parse", `refs/heads/${branch}`]);
+			events.emit({ type: "pushed", name: known[0], version: 0, branch, commit, pushed: true });
+			logger.success(`Pushed to ${branch}.`);
 		} else logger.info(`Nothing to change on ${branch}.`);
 		await report(root, known, copy);
 	} catch (err) {
@@ -91,6 +102,12 @@ async function writeOnBranch(root: string, blocks: string[], branch: string, abo
 		await rm(copy, { recursive: true, force: true });
 		await rm(index, { force: true });
 	}
+}
+
+/** Whether the branch has commits origin lacks, as after a push that failed. */
+async function isUnpushed(git: Git, branch: string): Promise<boolean> {
+	const range = ["--count", `refs/heads/${branch}`, "--not", "--remotes=origin"];
+	return Number(await git(["rev-list", ...range]).catch(() => "0")) > 0;
 }
 
 async function report(root: string, blocks: string[], files = root): Promise<void> {

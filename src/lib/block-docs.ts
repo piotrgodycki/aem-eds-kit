@@ -100,7 +100,7 @@ async function readBlockFacts(
 
 /** Text for one table cell: no line breaks, no column ends, no HTML. */
 const cell = (text: string) =>
-	text.replace(/\s+/g, " ").trim().replace(/</g, "&lt;").replace(/\|/g, "\\|");
+	text.replace(/\s+/g, " ").trim().replace(/</g, "&lt;").replace(/[\\|]/g, "\\$&");
 
 function table(head: string[], rows: string[][]): string[] {
 	const line = (cells: string[]) =>
