@@ -1,5 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
+import { confinedOnly } from "./agents/confine.js";
+import { refuseLinksOut } from "./inside.js";
 import type { EdsProject } from "./schemas.js";
 import { edsProjectSchema } from "./schemas.js";
 
@@ -22,21 +24,19 @@ const ROOT_MARKERS = [
 
 /**
  * Walk up from `startDir` looking for an EDS project root - the first ancestor
- * directory that contains any of {@link ROOT_MARKERS}.
+ * directory that contains any of {@link ROOT_MARKERS}. The search stays in the
+ * git repository it started in, and with `EDS_CONFINED_ONLY=1` in the folder
+ * itself, so eds never works on a folder nobody chose.
  */
 export function findProjectRoot(startDir: string = process.cwd()): string | undefined {
 	let dir = path.resolve(startDir);
-	const { root } = path.parse(dir);
-
-	while (dir !== root) {
-		if (ROOT_MARKERS.some((m) => existsSync(path.join(dir, m)))) {
-			return dir;
-		}
-		dir = path.dirname(dir);
+	while (!ROOT_MARKERS.some((m) => existsSync(path.join(dir, m)))) {
+		const parent = path.dirname(dir);
+		if (parent === dir || confinedOnly() || existsSync(path.join(dir, ".git"))) return undefined;
+		dir = parent;
 	}
-	// Also check the filesystem root itself (the loop stops before testing it).
-	if (ROOT_MARKERS.some((m) => existsSync(path.join(root, m)))) return root;
-	return undefined;
+	refuseLinksOut(dir);
+	return dir;
 }
 
 export function detectProject(rootDir: string): EdsProject {

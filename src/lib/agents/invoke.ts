@@ -7,9 +7,10 @@ import chalk from "chalk";
 import type { ResultPromise } from "execa";
 import type { AgentInfo } from "../../types/index.js";
 import { events, type PlanLimit, type TokenUsage } from "../events.js";
+import { refuseLinksOut } from "../inside.js";
 import { logger } from "../logger.js";
 import * as ui from "../ui.js";
-import { claudeCanConfine, confinedOnly, confinedToProject } from "./confine.js";
+import { agentRefusal, claudeCanConfine } from "./confine.js";
 import { withoutTokens } from "./env.js";
 import {
 	chatLocal,
@@ -133,10 +134,9 @@ export async function invokeAgent(
 ): Promise<boolean> {
 	const { execa } = await import("execa");
 	const prompt = await readFile(promptFile, "utf-8");
-	if (confinedOnly() && !(await confinedToProject(agent.type))) {
-		logger.error(
-			`${agent.type} can read files outside this project, and EDS_CONFINED_ONLY=1 allows only agents that can't. Use Claude Code (a version with --restricted) or a local model.`,
-		);
+	const refusal = await agentRefusal(agent.type);
+	if (refusal) {
+		logger.error(refusal);
 		return false;
 	}
 
@@ -233,6 +233,9 @@ export async function invokeAgent(
 		const msg = (err instanceof Error ? err.message : String(err)).split("\n")[0].slice(0, 300);
 		logger.error(`Agent ${agent.type} failed: ${msg}`);
 		return false;
+	} finally {
+		// eds isn't confined as the agent is, so it must not follow a link the agent left.
+		refuseLinksOut(cwd);
 	}
 }
 
