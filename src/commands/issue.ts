@@ -5,6 +5,7 @@ import { askAgent } from "../lib/agents/ask.js";
 import { detectAgent } from "../lib/agents/detect.js";
 import { BLOCK_NAME } from "../lib/agents/invoke.js";
 import { isLocalAgent } from "../lib/agents/local.js";
+import { fail } from "../lib/command.js";
 import { loadConfig } from "../lib/config.js";
 import { blockDir, readDraft, versionDir } from "../lib/draft.js";
 import { events } from "../lib/events.js";
@@ -93,13 +94,10 @@ async function readNotes(o: IssueOptions): Promise<IssueNotes | null> {
 export async function issueWrite(options: IssueOptions): Promise<void> {
 	const root = findProjectRoot(process.cwd()) ?? process.cwd();
 	const notes = await readNotes(options);
-	if (!notes) {
-		logger.error(
+	if (!notes)
+		return fail(
 			'Give a kind and a title: eds issue write --kind epic|feature|bug|task --title "..." --notes "..."',
 		);
-		process.exitCode = 1;
-		return;
-	}
 	const reply = await askOnce(root, buildIssuePrompt(notes), options);
 	if (reply === null) {
 		process.exitCode = 1;
@@ -124,11 +122,8 @@ export async function issueTests(options: TestsOptions): Promise<void> {
 	const root = findProjectRoot(process.cwd()) ?? process.cwd();
 	const { block, problem, element, device } = options;
 	const code = BLOCK_NAME.test(block) ? await blockCode(root, block) : null;
-	if (!code || !problem.trim()) {
-		logger.error(code ? "Say what's wrong: --problem" : `There's no block or draft "${block}".`);
-		process.exitCode = 1;
-		return;
-	}
+	if (!code || !problem.trim())
+		return fail(code ? "Say what's wrong: --problem" : `There's no block or draft "${block}".`);
 	const reply = await askOnce(
 		root,
 		buildTestsPrompt({ block, code, problem, element, device }),
@@ -136,9 +131,7 @@ export async function issueTests(options: TestsOptions): Promise<void> {
 	);
 	const cases = reply === null ? [] : parseTestCases(reply);
 	if (!cases.length) {
-		if (reply !== null) logger.error("The agent suggested nothing to test. Try again.");
-		process.exitCode = 1;
-		return;
+		if (reply !== null) return fail("The agent suggested nothing to test. Try again.");
 	}
 	events.emit({ type: "test-cases", block, cases });
 	if (events.enabled) return;

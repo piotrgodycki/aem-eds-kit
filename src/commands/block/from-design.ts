@@ -7,6 +7,7 @@ import ora from "ora";
 import { detectAgent, detectAllAgents } from "../../lib/agents/detect.js";
 import { invokeAgent, savePromptToFile } from "../../lib/agents/invoke.js";
 import { isLocalAgent } from "../../lib/agents/local.js";
+import { fail, requireProject } from "../../lib/command.js";
 import { loadConfig } from "../../lib/config.js";
 import { captureVersion, type Draft, stageBlock, versionDir } from "../../lib/draft.js";
 import { events } from "../../lib/events.js";
@@ -25,7 +26,6 @@ import {
 } from "../../lib/figma/prompt-builder.js";
 import { findFigmaToken } from "../../lib/figma/rest.js";
 import { logger } from "../../lib/logger.js";
-import { findProjectRoot } from "../../lib/project.js";
 import { lintBlock } from "../../lib/project-lint.js";
 import { kebabCaseRegex } from "../../lib/schemas.js";
 import {
@@ -308,14 +308,8 @@ export async function blockFromDesign(
 	figmaUrlArg: string | undefined,
 	optionsArg: FromDesignOptions,
 ): Promise<void> {
-	const projectRoot = findProjectRoot();
-	if (!projectRoot) {
-		logger.error(
-			"Not inside an EDS project (no EDS project markers found). Run this from your project root.",
-		);
-		process.exitCode = 1;
-		return;
-	}
+	const projectRoot = requireProject("Run this from your project root.");
+	if (!projectRoot) return;
 
 	await logger.logoOnceAnimated("Design → EDS block");
 
@@ -326,11 +320,7 @@ export async function blockFromDesign(
 	// zero-config, token-free, MCP-free try-it that still runs the real pipeline.
 	if (!designUrl && options.sample) {
 		const sample = resolveBundledSample();
-		if (!sample) {
-			logger.error("Bundled sample design not found (samples/hero.svg).");
-			process.exitCode = 1;
-			return;
-		}
+		if (!sample) return fail("Bundled sample design not found (samples/hero.svg).");
 		designUrl = sample;
 		options = { name: "hero", provider: "figma", ...options };
 		logger.info(
@@ -341,11 +331,7 @@ export async function blockFromDesign(
 	// `--json` is for tools: no prompts, so a design must be given up front.
 	if (events.enabled) {
 		options = { ...options, yes: true };
-		if (!designUrl) {
-			logger.error("--json needs a design (a URL or a local file) or --sample.");
-			process.exitCode = 1;
-			return;
-		}
+		if (!designUrl) return fail("--json needs a design (a URL or a local file) or --sample.");
 	}
 
 	// No URL given → run the interactive, step-by-step wizard.
@@ -361,16 +347,10 @@ export async function blockFromDesign(
 
 	// Provider: explicit --provider wins, else inferred from the URL host, else figma.
 	const explicitProvider = options.provider;
-	if (explicitProvider && !(explicitProvider in PROVIDER_NAMES)) {
-		logger.error(`Unknown --provider "${explicitProvider}". Use: figma, framer, stitch or web.`);
-		process.exitCode = 1;
-		return;
-	}
-	if (options.source && !CONTENT_SOURCES.includes(options.source)) {
-		logger.error(`Unknown --source "${options.source}". Use: ${CONTENT_SOURCES.join(", ")}.`);
-		process.exitCode = 1;
-		return;
-	}
+	if (explicitProvider && !(explicitProvider in PROVIDER_NAMES))
+		return fail(`Unknown --provider "${explicitProvider}". Use: figma, framer, stitch or web.`);
+	if (options.source && !CONTENT_SOURCES.includes(options.source))
+		return fail(`Unknown --source "${options.source}". Use: ${CONTENT_SOURCES.join(", ")}.`);
 	const provider: DesignProvider = explicitProvider ?? detectProvider(designUrl) ?? "figma";
 	const providerName = PROVIDER_NAMES[provider];
 
@@ -416,13 +396,10 @@ export async function blockFromDesign(
 				: designUrl
 					? inferBlockName(slugFromUrl(designUrl))
 					: "");
-	if (!kebabCaseRegex.test(blockName)) {
-		logger.error(
+	if (!kebabCaseRegex.test(blockName))
+		return fail(
 			`Invalid block name "${blockName}". Use --name with a kebab-case name (e.g., --name hero-banner).`,
 		);
-		process.exitCode = 1;
-		return;
-	}
 
 	// The Figma file slug names the whole file, not the selected node: so when a
 	// specific frame is selected and no --name was given, the inferred name is
@@ -476,11 +453,9 @@ export async function blockFromDesign(
 				await secureAuthFile(storageStatePath);
 				logger.info(`  ${ui.icon.pass} Session saved  ${chalk.dim(storageStatePath)}`);
 			} catch (e) {
-				logger.error(
+				return fail(
 					`Could not capture the ${providerName} session: ${e instanceof Error ? e.message : String(e)}`,
 				);
-				process.exitCode = 1;
-				return;
 			}
 		} else {
 			logger.info(
@@ -712,11 +687,7 @@ export async function blockFromDesign(
 	if (options.draft) {
 		const { badBranchName } = await import("../../lib/draft-branch.js");
 		const bad = options.branch ? badBranchName(options.branch) : null;
-		if (bad) {
-			logger.error(bad);
-			process.exitCode = 1;
-			return;
-		}
+		if (bad) return fail(bad);
 		await generateDraft({
 			projectRoot,
 			blockName,

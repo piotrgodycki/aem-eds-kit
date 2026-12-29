@@ -2,9 +2,9 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import chalk from "chalk";
+import { fail, requireProject } from "../lib/command.js";
 import { INTEGRATIONS, integrationById, wrapBlock } from "../lib/integrations.js";
 import { logger } from "../lib/logger.js";
-import { findProjectRoot } from "../lib/project.js";
 import * as ui from "../lib/ui.js";
 
 const DELAYED_HEADER = `// delayed.js - third-party / non-critical scripts.
@@ -17,12 +17,8 @@ const DELAYED_HEADER = `// delayed.js - third-party / non-critical scripts.
  * for non-critical third-party code.
  */
 export async function integrate(type: string | undefined): Promise<void> {
-	const projectRoot = findProjectRoot();
-	if (!projectRoot) {
-		logger.error("Not inside an EDS project (no EDS project markers found).");
-		process.exitCode = 1;
-		return;
-	}
+	const projectRoot = requireProject();
+	if (!projectRoot) return;
 
 	logger.logoOnce(ui.logo("Integrate - third-party service"));
 
@@ -36,13 +32,10 @@ export async function integrate(type: string | undefined): Promise<void> {
 		}));
 
 	const integration = integrationById(chosenId);
-	if (!integration) {
-		logger.error(
+	if (!integration)
+		return fail(
 			`Unknown integration "${chosenId}". Options: ${INTEGRATIONS.map((i) => i.id).join(", ")}`,
 		);
-		process.exitCode = 1;
-		return;
-	}
 
 	const values: Record<string, string> = {};
 	for (const f of integration.fields) {

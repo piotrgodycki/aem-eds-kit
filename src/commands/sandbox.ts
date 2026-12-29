@@ -1,5 +1,6 @@
 import path from "node:path";
 import chalk from "chalk";
+import { fail } from "../lib/command.js";
 import { logger } from "../lib/logger.js";
 import { onPath } from "../lib/on-path.js";
 import { openUrl } from "../lib/open-url.js";
@@ -109,8 +110,7 @@ export async function sandboxLogin(): Promise<void> {
 			await saveToken(token);
 			logger.success(`Authorized as ${await getUser(token)}.`);
 		} catch (err) {
-			logger.error(`Device flow failed: ${(err as Error).message}`);
-			process.exitCode = 1;
+			fail(`Device flow failed: ${(err as Error).message}`);
 		}
 		return;
 	}
@@ -152,8 +152,7 @@ export async function sandboxLogin(): Promise<void> {
 		await saveToken(token);
 		logger.success(`Authorized as ${login}.`);
 	} catch {
-		logger.error("That token didn't work (check the scopes).");
-		process.exitCode = 1;
+		fail("That token didn't work (check the scopes).");
 	}
 }
 
@@ -229,9 +228,7 @@ export async function sandboxNew(name: string, options: SandboxNewOptions = {}):
 			}
 		}
 	} catch (err) {
-		logger.error(`Create failed: ${(err as Error).message}`);
-		process.exitCode = 1;
-		return;
+		return fail(`Create failed: ${(err as Error).message}`);
 	}
 
 	logger.info("");
@@ -291,9 +288,7 @@ export async function sandboxList(): Promise<void> {
 			names = out ? out.split("\n").filter(Boolean) : [];
 		}
 	} catch (err) {
-		logger.error(`List failed: ${(err as Error).message}`);
-		process.exitCode = 1;
-		return;
+		return fail(`List failed: ${(err as Error).message}`);
 	}
 
 	logger.info(ui.heading("Sandboxes", `${names.length} tagged ${SANDBOX_TOPIC}`));

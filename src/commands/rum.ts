@@ -1,7 +1,7 @@
 import chalk from "chalk";
+import { fail, requireProject } from "../lib/command.js";
 import { events } from "../lib/events.js";
 import { logger } from "../lib/logger.js";
-import { findProjectRoot } from "../lib/project.js";
 import { type Device, fetchBundles, summarizeRum, THRESHOLDS } from "../lib/rum.js";
 import { rumSites } from "../lib/rum-sites.js";
 import * as ui from "../lib/ui.js";
@@ -32,24 +32,15 @@ export async function rum(options: RumOptions): Promise<void> {
 	const device = (
 		["mobile", "desktop", "all"].includes(options.device ?? "") ? options.device : "mobile"
 	) as Device;
-	if (!domain || !/^[a-z0-9.-]+$/.test(domain)) {
-		logger.error("Name the site's domain: eds rum --domain www.example.com");
-		process.exitCode = 1;
-		return;
-	}
-	if (!key) {
-		logger.error(
+	if (!domain || !/^[a-z0-9.-]+$/.test(domain))
+		return fail("Name the site's domain: eds rum --domain www.example.com");
+	if (!key)
+		return fail(
 			"Set the site's RUM domain key in EDS_RUM_DOMAINKEY (Adobe gives one per site; aem-eds-studio keeps it in the keychain).",
 		);
-		process.exitCode = 1;
-		return;
-	}
 	const { bundles, refused } = await fetchBundles(domain, key, days);
-	if (refused && !bundles.length) {
-		logger.error(`The RUM domain key was refused for ${domain}. Check the key and the domain.`);
-		process.exitCode = 1;
-		return;
-	}
+	if (refused && !bundles.length)
+		return fail(`The RUM domain key was refused for ${domain}. Check the key and the domain.`);
 	const summary = summarizeRum(bundles, device);
 	events.emit({ type: "rum", domain, days, device, ...summary });
 
@@ -79,12 +70,8 @@ export async function rum(options: RumOptions): Promise<void> {
 
 /** `eds rum --sites`: the domains the project is known by, to pick the one RUM records. */
 async function listSites(): Promise<void> {
-	const root = findProjectRoot();
-	if (!root) {
-		logger.error("Not inside an EDS project (no EDS project markers found).");
-		process.exitCode = 1;
-		return;
-	}
+	const root = requireProject();
+	if (!root) return;
 	const sites = await rumSites(root);
 	events.emit({ type: "rum-sites", sites });
 	if (!sites.length) {

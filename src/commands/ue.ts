@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import chalk from "chalk";
+import { fail, requireProject } from "../lib/command.js";
 import { events } from "../lib/events.js";
 import { logger } from "../lib/logger.js";
 import { openUrl } from "../lib/open-url.js";
@@ -41,12 +42,8 @@ async function scanBlocks(root: string): Promise<{ name: string; hasModelFile: b
 
 /** `eds ue check` - report Universal Editor readiness (offline, no network). */
 export async function ueCheck(): Promise<void> {
-	const root = findProjectRoot();
-	if (!root) {
-		logger.error("Not inside an EDS project (no EDS project markers found).");
-		process.exitCode = 1;
-		return;
-	}
+	const root = requireProject();
+	if (!root) return;
 
 	logger.logoOnce(ui.logo("Universal Editor - readiness"));
 
@@ -114,23 +111,17 @@ export async function ueOpen(page = "/", options: UeOpenOptions = {}): Promise<v
 	const root = findProjectRoot() ?? process.cwd();
 	const address = options.author ?? (await detectAuthoring(root)).mountpoint ?? "";
 	const author = authorHost(address);
-	if (!author) {
-		logger.error(
+	if (!author)
+		return fail(
 			options.author
 				? `"${options.author}" isn't an AEM author, e.g. author-p1-e2.adobeaemcloud.com.`
 				: "Name your AEM author: eds ue open <path> --author author-p1-e2.adobeaemcloud.com",
 		);
-		process.exitCode = 1;
-		return;
-	}
 
 	const paths = (await readJson(path.join(root, "paths.json"))) as { mappings?: string[] } | null;
 	const contentPath = contentPathOf(paths?.mappings ?? [], page);
-	if (!contentPath) {
-		logger.error(`paths.json has no mapping for ${page}, so its path in AEM isn't known.`);
-		process.exitCode = 1;
-		return;
-	}
+	if (!contentPath)
+		return fail(`paths.json has no mapping for ${page}, so its path in AEM isn't known.`);
 
 	const link = editorLink({ author, contentPath, org: options.org });
 	events.emit({ type: "ue-link", path: page, contentPath, url: link });

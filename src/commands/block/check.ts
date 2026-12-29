@@ -1,7 +1,7 @@
 import chalk from "chalk";
+import { fail, requireProject } from "../../lib/command.js";
 import { logger } from "../../lib/logger.js";
 import { auditRoute, type Finding } from "../../lib/preview/content-check.js";
-import { findProjectRoot } from "../../lib/project.js";
 import * as ui from "../../lib/ui.js";
 import {
 	FRAME_PREFIX,
@@ -61,12 +61,8 @@ export async function blockCheck(
 	name: string | undefined,
 	options: CheckOptions = {},
 ): Promise<void> {
-	const projectRoot = findProjectRoot();
-	if (!projectRoot) {
-		logger.error("Not inside an EDS project (no EDS project markers found).");
-		process.exitCode = 1;
-		return;
-	}
+	const projectRoot = requireProject();
+	if (!projectRoot) return;
 
 	const names = name ? [name] : await listPreviewableBlocks(projectRoot);
 	if (!names.length) {
@@ -105,9 +101,7 @@ export async function blockCheck(
 			}
 		}
 	} catch (err) {
-		logger.error(err instanceof Error ? err.message : String(err));
-		process.exitCode = 1;
-		return;
+		return fail(err instanceof Error ? err.message : String(err));
 	} finally {
 		await server.close();
 	}

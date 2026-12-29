@@ -2,11 +2,11 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import chalk from "chalk";
 import { CDN_TYPES, type CdnType, cdnCheck, cdnFiles, hostName } from "../lib/cdn.js";
+import { fail, requireProject } from "../lib/command.js";
 import { githubRepo } from "../lib/draft-branch.js";
 import { events } from "../lib/events.js";
 import { originUrl } from "../lib/git.js";
 import { logger } from "../lib/logger.js";
-import { findProjectRoot } from "../lib/project.js";
 import * as ui from "../lib/ui.js";
 
 /** The site's live origin on the main branch, from the GitHub remote or --origin. */
@@ -22,31 +22,17 @@ export async function cdnSetup(
 	type: string,
 	options: { host?: string; origin?: string },
 ): Promise<void> {
-	const root = findProjectRoot();
-	if (!root) {
-		logger.error("Not inside an EDS project (no EDS project markers found).");
-		process.exitCode = 1;
-		return;
-	}
-	if (!(CDN_TYPES as readonly string[]).includes(type)) {
-		logger.error(`Pick the CDN: ${CDN_TYPES.join(", ")}.`);
-		process.exitCode = 1;
-		return;
-	}
+	const root = requireProject();
+	if (!root) return;
+	if (!(CDN_TYPES as readonly string[]).includes(type))
+		return fail(`Pick the CDN: ${CDN_TYPES.join(", ")}.`);
 	const host = hostName(options.host);
-	if (!host) {
-		logger.error("Name the production domain: --host www.example.com");
-		process.exitCode = 1;
-		return;
-	}
+	if (!host) return fail("Name the production domain: --host www.example.com");
 	const origin = await originOf(root, options.origin);
-	if (!origin) {
-		logger.error(
+	if (!origin)
+		return fail(
 			"No GitHub remote to find the origin from: give it with --origin main--<repo>--<owner>.aem.live",
 		);
-		process.exitCode = 1;
-		return;
-	}
 	const dir = path.join("cdn", type);
 	const written: string[] = [];
 	for (const f of cdnFiles(type as CdnType, host, origin)) {
@@ -67,11 +53,7 @@ const MARK = { pass: chalk.green("✓"), fail: chalk.red("✗"), warn: chalk.yel
 /** `eds cdn check <domain>`: the live domain against the BYO CDN and go-live guides. */
 export async function cdnCheckCommand(domain: string): Promise<void> {
 	const host = hostName(domain);
-	if (!host) {
-		logger.error("Name the production domain: eds cdn check www.example.com");
-		process.exitCode = 1;
-		return;
-	}
+	if (!host) return fail("Name the production domain: eds cdn check www.example.com");
 	const checks = await cdnCheck(host);
 	events.emit({ type: "cdn-check", host, checks });
 	logger.info(ui.heading(`CDN check, ${host}`));

@@ -2,9 +2,10 @@ import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { parse as parseYaml } from "yaml";
+import { requireProject } from "../lib/command.js";
 import { globalConfigExists } from "../lib/config.js";
 import { logger } from "../lib/logger.js";
-import { detectProject, findProjectRoot } from "../lib/project.js";
+import { detectProject } from "../lib/project.js";
 import * as ui from "../lib/ui.js";
 import type { DoctorCheckResult } from "../types/index.js";
 
@@ -13,12 +14,8 @@ interface DoctorOptions {
 }
 
 export async function doctor(options: DoctorOptions = {}): Promise<void> {
-	const projectRoot = findProjectRoot();
-	if (!projectRoot) {
-		logger.error("Not inside an EDS project (no EDS project markers found).");
-		process.exitCode = 1;
-		return;
-	}
+	const projectRoot = requireProject();
+	if (!projectRoot) return;
 
 	const project = detectProject(projectRoot);
 	if (!options.json) {

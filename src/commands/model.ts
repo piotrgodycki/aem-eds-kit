@@ -1,10 +1,10 @@
 import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { fail, requireProject } from "../lib/command.js";
 import { logger } from "../lib/logger.js";
 import type { Field } from "../lib/model/helpers.js";
 import { PARTIALS, partialById } from "../lib/model/partials.js";
-import { findProjectRoot } from "../lib/project.js";
 import * as ui from "../lib/ui.js";
 
 interface ModelAddOptions {
@@ -24,12 +24,8 @@ export async function modelAdd(
 	partialArgs: string[],
 	options: ModelAddOptions = {},
 ): Promise<void> {
-	const projectRoot = findProjectRoot();
-	if (!projectRoot) {
-		logger.error("Not inside an EDS project (no EDS project markers found).");
-		process.exitCode = 1;
-		return;
-	}
+	const projectRoot = requireProject();
+	if (!projectRoot) return;
 
 	logger.logoOnce(ui.logo("Model - add partials"));
 
@@ -48,28 +44,18 @@ export async function modelAdd(
 					)
 					.map((e) => e.name)
 			: [];
-		if (dirs.length === 0) {
-			logger.error("No block with a _<name>.json model found. Create one with `eds block create`.");
-			process.exitCode = 1;
-			return;
-		}
+		if (dirs.length === 0)
+			return fail("No block with a _<name>.json model found. Create one with `eds block create`.");
 		blockName = await select({
 			message: "Which block's model?",
 			choices: dirs.map((d) => ({ name: d, value: d })),
 		});
 	}
-	if (!blockName) {
-		logger.error("Provide a block name.");
-		process.exitCode = 1;
-		return;
-	}
+	if (!blockName) return fail("Provide a block name.");
 
 	const modelFile = path.join(projectRoot, "blocks", blockName, `_${blockName}.json`);
-	if (!existsSync(modelFile)) {
-		logger.error(`No model at blocks/${blockName}/_${blockName}.json. Create the block first.`);
-		process.exitCode = 1;
-		return;
-	}
+	if (!existsSync(modelFile))
+		return fail(`No model at blocks/${blockName}/_${blockName}.json. Create the block first.`);
 
 	// Resolve which partials to add.
 	let ids = partialArgs;
@@ -96,17 +82,11 @@ export async function modelAdd(
 	try {
 		model = JSON.parse(await readFile(modelFile, "utf-8"));
 	} catch {
-		logger.error(`Could not parse ${modelFile}.`);
-		process.exitCode = 1;
-		return;
+		return fail(`Could not parse ${modelFile}.`);
 	}
 	const models: Json[] = Array.isArray(model.models) ? model.models : [];
 	const target = models.find((m) => m.id === blockName) ?? models[0];
-	if (!target) {
-		logger.error("Model has no `models[]` entry to add fields to.");
-		process.exitCode = 1;
-		return;
-	}
+	if (!target) return fail("Model has no `models[]` entry to add fields to.");
 	target.fields = Array.isArray(target.fields) ? target.fields : [];
 
 	// Add fields by name (never duplicate).

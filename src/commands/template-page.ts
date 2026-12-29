@@ -1,3 +1,4 @@
+import { fail } from "../lib/command.js";
 import { events } from "../lib/events.js";
 import { logger } from "../lib/logger.js";
 import { daEditUrl, daPageExists } from "../lib/template/da.js";
@@ -15,11 +16,6 @@ interface TemplatePageOptions {
 
 /** A new page's address: lower case, as EDS serves it, and not a folder. */
 const PAGE = /^(\/[a-z0-9]+(-[a-z0-9]+)*)+$/;
-
-function fail(message: string): void {
-	logger.error(message);
-	process.exitCode = 1;
-}
 
 /**
  * `eds template page <spec>`: a new page in DA that starts as the template, with

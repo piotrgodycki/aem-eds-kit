@@ -13,6 +13,7 @@ import {
 import { detectAgent } from "../lib/agents/detect.js";
 import { readLinked } from "../lib/agents/linked.js";
 import { isLocalAgent } from "../lib/agents/local.js";
+import { fail } from "../lib/command.js";
 import { loadConfig } from "../lib/config.js";
 import { listDrafts } from "../lib/draft.js";
 import { events } from "../lib/events.js";
@@ -64,18 +65,10 @@ export async function ask(
 ): Promise<void> {
 	const root = findProjectRoot(process.cwd()) ?? process.cwd();
 	const input = await readInput(message, options.input);
-	if (!input.message.trim()) {
-		logger.error('Say what to ask: eds ask "<message>"');
-		process.exitCode = 1;
-		return;
-	}
+	if (!input.message.trim()) return fail('Say what to ask: eds ask "<message>"');
 	const config = await loadConfig(root);
 	const agent = await detectAgent((options.agent as AgentType) || config.agent);
-	if (!agent) {
-		logger.error("No AI agent found (claude, codex, or a local Ollama / oMLX server).");
-		process.exitCode = 1;
-		return;
-	}
+	if (!agent) return fail("No AI agent found (claude, codex, or a local Ollama / oMLX server).");
 	const model = isLocalAgent(agent.type)
 		? (options.model ?? agent.model)
 		: (options.model ?? config.model);
