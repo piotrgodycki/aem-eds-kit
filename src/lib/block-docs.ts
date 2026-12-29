@@ -47,10 +47,13 @@ export interface BlockDocs extends BlockFacts {
 const README = "README.md";
 const START = "<!-- eds:docs (written by `eds block docs` from the code, edit the text above) -->";
 const END = "<!-- /eds:docs -->";
-const GENERATED = /<!-- eds:docs\b[^\n]*-->[\s\S]*?<!-- \/eds:docs -->/;
+// Stops at another start, so a lost end marker never takes a person's text with it.
+const GENERATED = /<!-- eds:docs\b(?:(?!<!-- eds:docs\b)[\s\S])*?<!-- \/eds:docs -->/;
 const MAX_CHANGES = 10;
 
 const unique = <T>(values: T[]) => [...new Set(values)];
+
+const unixLines = (text: string) => text.replace(/\r\n/g, "\n");
 
 const readText = (file: string) => readFile(file, "utf-8").catch(() => "");
 
@@ -140,33 +143,24 @@ const titleOf = (name: string) =>
 		.map((w) => w.charAt(0).toUpperCase() + w.slice(1))
 		.join(" ");
 
-/** The README's own text above the generated part, split into its paragraphs. */
-const written = (readme: string) =>
-	readme
-		.split(/<!-- eds:docs\b/)[0]
-		.trim()
-		.split(/\n\s*\n/)
-		.filter(Boolean);
+/** A line that starts something other than plain text: a heading, list, quote, table, picture or HTML. */
+const NOT_PLAIN = /^\s*(#|>|\||<|```|!\[|[-*+]\s|\d+[.)]\s)/;
 
-const isAbout = (paragraph: string) => !/^(#|<!--|```|\||!\[)/.test(paragraph);
-
-/** What the block is for: the first paragraph under the title. */
-function aboutIn(readme: string): string | null {
-	// The agent may put the sentence on the line right under the title.
-	const [first, second] = written(readme).map((p) => p.replace(/^# [^\n]*\n?/, "").trim());
-	const about = first || second;
-	return about && isAbout(about) ? about.replace(/\s+/g, " ") : null;
+/** The README around its first paragraph, which says what the block is for. */
+function parts(readme: string): { title: string; about: string; rest: string } {
+	const lines = readme.trimStart().split("\n");
+	const title = lines[0].startsWith("# ") ? (lines.shift() ?? "") : "";
+	while (lines.length && !lines[0].trim()) lines.shift();
+	const end = lines.findIndex((line) => !line.trim() || NOT_PLAIN.test(line));
+	const about = lines.splice(0, end === -1 ? lines.length : end);
+	return { title, about: about.join(" ").trim(), rest: lines.join("\n").trim() };
 }
 
 /** The README with `about` as its first paragraph; everything else stays. */
 function withAbout(readme: string, name: string, about: string): string {
+	const { title, rest } = parts(readme);
 	const text = about.replace(/\s+/g, " ").trim();
-	const title = /^\s*(# [^\n]*)\n?/.exec(readme);
-	const head = title?.[1] ?? `# ${titleOf(name)}`;
-	const rest = readme.slice(title?.[0].length ?? 0).replace(/^\s+/, "");
-	const [first] = rest.split(/\n\s*\n/);
-	const after = first && isAbout(first) ? rest.slice(first.length).replace(/^\s+/, "") : rest;
-	return `${[head, text, after.trimEnd()].filter(Boolean).join("\n\n")}\n`;
+	return `${[title || `# ${titleOf(name)}`, text, rest].filter(Boolean).join("\n\n")}\n`;
 }
 
 /** The README with its generated part written again from `facts`. */
@@ -186,11 +180,12 @@ export async function writeBlockReadme(
 	about?: string,
 ): Promise<boolean> {
 	const file = path.join(dir, README);
-	const before = await readText(file);
+	const saved = await readText(file);
+	const before = unixLines(saved);
 	const text = about ? withAbout(before, name, about) : before;
 	const after = withFacts(text, name, await readBlockFacts(root, name, dir));
 	if (after === before) return false;
-	await writeFile(file, after);
+	await writeFile(file, saved.includes("\r\n") ? after.replace(/\n/g, "\r\n") : after);
 	return true;
 }
 
@@ -203,9 +198,10 @@ export async function refreshReadmes(root: string, files: string[]): Promise<voi
 	}
 }
 
-export async function readBlockDocs(root: string, name: string): Promise<BlockDocs> {
-	const facts = await readBlockFacts(root, name);
-	const readme = await readText(path.join(root, "blocks", name, README));
+/** The block's documentation. `files` holds the project's files when they aren't the working tree. */
+export async function readBlockDocs(root: string, name: string, files = root): Promise<BlockDocs> {
+	const facts = await readBlockFacts(files, name);
+	const readme = unixLines(await readText(path.join(files, "blocks", name, README)));
 	const log = await git(root, [
 		"log",
 		`-${MAX_CHANGES}`,
@@ -216,7 +212,7 @@ export async function readBlockDocs(root: string, name: string): Promise<BlockDo
 	]);
 	return {
 		name,
-		about: aboutIn(readme),
+		about: parts(readme).about || null,
 		readme: !GENERATED.test(readme)
 			? "missing"
 			: withFacts(readme, name, facts) === readme

@@ -14,6 +14,7 @@ import {
 	acceptOnBranch,
 	badBranchName,
 	behindBase,
+	commitFilesOnBranch,
 	draftBranch,
 	githubRepo,
 	previewUrl,
@@ -109,6 +110,11 @@ describe("drafts on a branch", { timeout: 30_000 }, () => {
 		await writeFile(path.join(versionDir(root, "hero", 1), "README.md"), "# Hero\n");
 		await pushVersion(root, "hero", 1);
 		expect(git(bare, "show", "draft/hero:.hlxignore")).toBe("*.md");
+		await writeFile(path.join(root, ".hlxignore"), "test/*\n");
+		await commitFilesOnBranch(root, "draft/hero", [".hlxignore"], "own ignore");
+		await rm(path.join(root, ".hlxignore"));
+		await pushVersion(root, "hero", 1);
+		expect(git(bare, "show", "draft/hero:.hlxignore")).toBe("test/*\n*.md");
 		expect(git(bare, "show", "draft/hero:blocks/hero/README.md")).toBe("# Hero");
 		expect(git(root, "status", "--porcelain")).toBe("");
 	});

@@ -162,7 +162,7 @@ export async function changeRound(
 }
 
 /** The files of a commit or tree, written to an empty folder. */
-async function checkOut(git: Git, tree: string, copy: string, index: string): Promise<void> {
+export async function checkOut(git: Git, tree: string, copy: string, index: string): Promise<void> {
 	await rm(copy, { recursive: true, force: true });
 	await mkdir(copy, { recursive: true });
 	const env = { GIT_INDEX_FILE: index };

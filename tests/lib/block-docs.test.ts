@@ -27,7 +27,7 @@ const model = (help = "Up to 60 characters") =>
 		definitions: [
 			{
 				id: "article",
-				plugins: { xwalk: { page: { template: { model: "article", filter: "article" } } } },
+				plugins: { xwalk: { page: { template: { model: "article", filter: "links" } } } },
 			},
 			{
 				id: "link",
@@ -52,6 +52,12 @@ const model = (help = "Up to 60 characters") =>
 						],
 					},
 					{
+						component: "checkbox-group",
+						name: "tags",
+						label: "Tags",
+						options: [{ name: "New", value: "new" }],
+					},
+					{
 						component: "container",
 						name: "cta",
 						label: "Button",
@@ -66,7 +72,7 @@ const model = (help = "Up to 60 characters") =>
 			},
 			{ id: "link", fields: [{ component: "aem-content", name: "href", label: "Address" }] },
 		],
-		filters: [{ id: "article", components: ["link"] }],
+		filters: [{ id: "links", components: ["link"] }],
 	});
 
 beforeEach(async () => {
@@ -78,7 +84,7 @@ beforeEach(async () => {
 	await put("blocks/article/_article.json", model());
 	await put(
 		"blocks/article/article.js",
-		"import { a } from '../../scripts/aem.js';\nexport default function decorate(block) {\n  block.dispatchEvent(new CustomEvent('article_open'));\n  window.dataLayer.push({ event: 'article_click' });\n}\n",
+		"import { a } from '../../scripts/aem.js';\nexport default function decorate(block) {\n  block.dispatchEvent(new CustomEvent('article_open'));\n  window.dataLayer.push({ event: 'article_click' });\n  window.adobeDataLayer.push({ event: 'article_seen' });\n  block.dispatchEvent(new Event('article_ready'));\n}\n",
 	);
 	await put(
 		"blocks/article/article.css",
@@ -104,7 +110,7 @@ describe("block documentation", () => {
 			files: ["_article.json", "article.css", "article.js"],
 			imports: ["../../scripts/aem.js"],
 			breakpoints: [600, 900],
-			events: ["article_click", "article_open"],
+			events: ["article_click", "article_open", "article_ready", "article_seen"],
 			rows: [],
 		});
 		expect(docs.fields.map((g) => g.item)).toEqual([undefined, "Link item"]);
@@ -112,6 +118,7 @@ describe("block documentation", () => {
 			["Title", "Text", true],
 			["Link text", "Text", false],
 			["Side", "One of: Left, Right", false],
+			["Tags", "Any of: New", false],
 			["Button: Page", "Link", false],
 		]);
 		expect(docs.changes.map((c) => c.text)).toEqual(["Add the article block"]);
@@ -156,6 +163,48 @@ describe("block documentation", () => {
 		expect((await readBlockDocs(root, "article")).about).toBe("For the front page.");
 	});
 
+	it.each([
+		["a heading right under it", "# A\n\nOld.\n## Notes\nKEEP\n", "Old."],
+		["a list", "# A\n\n- KEEP\n", ""],
+		["a quote", "# A\n\n> KEEP\n", ""],
+		["no title", "Old words.\n\nKEEP\n", "Old words."],
+	])("changes what the block is for next to %s, and nothing else", async (_what, before, old) => {
+		await put(README, before);
+		await writeBlockReadme(root, "article", undefined, "New.");
+		const readme = await get(README);
+		expect(readme).toContain("KEEP");
+		if (old) expect(readme).not.toContain(old);
+		expect((await readBlockDocs(root, "article")).about).toBe("New.");
+	});
+
+	it("doesn't take the marker for the text when no blank line parts them", async () => {
+		await writeBlockReadme(root, "article", undefined, "Intro.");
+		await writeFile(path.join(root, README), (await get(README)).replace("Intro.\n\n", "Intro.\n"));
+		await writeBlockReadme(root, "article", undefined, "New.");
+		expect((await get(README)).match(/<!-- eds:docs/g)).toHaveLength(1);
+	});
+
+	it("keeps a person's text when the end marker was lost", async () => {
+		await writeBlockReadme(root, "article");
+		await writeFile(
+			path.join(root, README),
+			(await get(README)).replace("<!-- /eds:docs -->", "KEEP below"),
+		);
+		await writeBlockReadme(root, "article");
+		await put("blocks/article/_article.json", model("Up to 70"));
+		await writeBlockReadme(root, "article");
+		expect(await get(README)).toContain("KEEP below");
+		expect(await get(README)).toContain("Up to 70");
+	});
+
+	it("reads and writes a README with Windows line ends", async () => {
+		await writeBlockReadme(root, "article", undefined, "Intro.");
+		await writeFile(path.join(root, README), (await get(README)).replace(/\n/g, "\r\n"));
+		expect((await readBlockDocs(root, "article")).readme).toBe("current");
+		await writeBlockReadme(root, "article", undefined, "New.");
+		expect((await get(README)).replace(/\r\n/g, "")).not.toContain("\n");
+	});
+
 	it("leaves a README it never wrote alone when a change touches the block", async () => {
 		await put(README, "# By hand\n");
 		await refreshReadmes(root, ["blocks/article/article.js"]);
@@ -175,8 +224,38 @@ describe("eds block docs", () => {
 		expect(git("status", "--short")).toBe("");
 	});
 
+	it("writes every block's README with --write", async () => {
+		await put("blocks/quote/quote.js", "");
+		await blockDocs(undefined, { write: true });
+		expect(existsSync(path.join(root, README))).toBe(true);
+		expect(existsSync(path.join(root, "blocks/quote/README.md"))).toBe(true);
+		expect(await get(".hlxignore")).toBe("*.md\n");
+	});
+
+	it("writes on top of what the branch has, not of the working tree", async () => {
+		await blockDocs("article", { about: "First sentence.", branch: "feature/EDS-1" });
+		await blockDocs("article", { write: true });
+		await put("blocks/article/article.css", ".article.wide { gap: 0; }");
+		await blockDocs("article", { branch: "feature/EDS-1" });
+		expect(process.exitCode).toBeUndefined();
+		const readme = git("show", `feature/EDS-1:${README}`);
+		expect(readme).toContain("First sentence.");
+		expect(readme).toContain("Layout changes at: 600 px, 900 px");
+		await blockDocs("article", { branch: "feature/EDS-2" });
+		expect(git("show", `feature/EDS-2:${README}`)).toContain("Layout changes at: 600 px, 900 px");
+	});
+
+	it("says a block has to be committed before its README goes on a branch", async () => {
+		await put("blocks/quote/quote.js", "");
+		await blockDocs("quote", { branch: "feature/EDS-1" });
+		expect(process.exitCode).toBe(1);
+		expect(() => git("rev-parse", "--verify", "--quiet", "feature/EDS-1")).toThrow();
+	});
+
 	it("commits on a branch and leaves the working tree as it was", async () => {
 		await put(".hlxignore", "test/*\n");
+		git("add", ".hlxignore");
+		git("commit", "-qm", "ignore");
 		await blockDocs("article", { about: "An article teaser.", branch: "feature/EDS-1" });
 		expect(git("show", `feature/EDS-1:${README}`)).toContain("An article teaser.");
 		expect(git("show", "feature/EDS-1:.hlxignore")).toBe("test/*\n*.md");

@@ -68,6 +68,10 @@ export async function baseCommit(git: Git): Promise<string> {
 	throw new Error("This project's git repository has no commits yet.");
 }
 
+/** The branch's last commit, or the one it will start from. */
+export const branchTip = (git: Git, branch: string) =>
+	git(["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`]).catch(() => baseCommit(git));
+
 async function filesUnder(dir: string, prefix = ""): Promise<string[]> {
 	const out: string[] = [];
 	for (const e of await readdir(dir, { withFileTypes: true })) {
@@ -90,9 +94,7 @@ async function commitVersion(
 	message: string,
 ): Promise<string> {
 	const git = await gitIn(root);
-	const parent = await git(["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`]).catch(() =>
-		baseCommit(git),
-	);
+	const parent = await branchTip(git, branch);
 	const index = path.join(root, "tmp", "eds-cli", `draft-index-${name}`);
 	const env = { GIT_INDEX_FILE: index };
 	try {
@@ -231,19 +233,18 @@ export async function pushBranch(git: Git, branch: string): Promise<string | nul
 /**
  * Commit project files as they are on disk onto `branch` (made from the default
  * branch the first time) with a private index, and push it. The working tree
- * and the current branch are never touched.
+ * and the current branch are never touched. `from` holds the files when they
+ * aren't in the working tree.
  */
 export async function commitFilesOnBranch(
 	root: string,
 	branch: string,
 	files: string[],
 	message: string,
+	from = root,
 ): Promise<{ branch: string; commit: string; preview?: string; pushed: boolean }> {
 	const git = await gitIn(root);
-	const base = await baseCommit(git);
-	const parent = await git(["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`]).catch(
-		() => base,
-	);
+	const parent = await branchTip(git, branch);
 	const index = path.join(root, "tmp", "eds-cli", "branch-index");
 	await mkdir(path.dirname(index), { recursive: true });
 	const env = { GIT_INDEX_FILE: index };
@@ -251,8 +252,8 @@ export async function commitFilesOnBranch(
 	try {
 		await git(["read-tree", parent], env);
 		for (const rel of files) {
-			if (existsSync(path.join(root, rel))) {
-				const blob = await git(["hash-object", "-w", path.join(root, rel)]);
+			if (existsSync(path.join(from, rel))) {
+				const blob = await git(["hash-object", "-w", path.join(from, rel)]);
 				await git(["update-index", "--add", "--cacheinfo", `100644,${blob},${rel}`], env);
 			} else await git(["rm", "--cached", "-q", "--ignore-unmatch", rel], env);
 		}

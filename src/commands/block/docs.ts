@@ -1,4 +1,4 @@
-import { readFile, rm, writeFile } from "node:fs/promises";
+import { rm } from "node:fs/promises";
 import path from "node:path";
 import {
 	type BlockDocs,
@@ -7,8 +7,9 @@ import {
 	readBlockDocs,
 	writeBlockReadme,
 } from "../../lib/block-docs.js";
+import { checkOut } from "../../lib/change.js";
 import { fail, requireProject } from "../../lib/command.js";
-import { badBranchName, commitFilesOnBranch } from "../../lib/draft-branch.js";
+import { badBranchName, branchTip, commitFilesOnBranch, gitIn } from "../../lib/draft-branch.js";
 import { events } from "../../lib/events.js";
 import { lastLine } from "../../lib/git.js";
 import { logger } from "../../lib/logger.js";
@@ -43,18 +44,13 @@ export async function blockDocs(name: string | undefined, options: DocsOptions):
 	if (bad) return fail(bad);
 
 	const blocks = name ? [name] : all;
-	if (options.branch) {
-		if (!(await writeOnBranch(root, blocks, options.branch, options.about))) return;
-	} else if (options.write || options.about !== undefined)
-		await writeReadmes(root, blocks, options.about);
-
-	const docs: BlockDocs[] = [];
-	for (const block of blocks) docs.push(await readBlockDocs(root, block));
-	events.emit({ type: "block-docs", blocks: docs });
-	show(docs);
+	const { write, about, branch } = options;
+	if (branch) return writeOnBranch(root, blocks, branch, about);
+	if (write || about !== undefined) await writeReadmes(root, blocks, about);
+	await report(root, blocks);
 }
 
-/** Writes the READMEs; returns the project files that changed. */
+/** Writes the READMEs in `root`; returns the project files that changed. */
 async function writeReadmes(root: string, blocks: string[], about?: string): Promise<string[]> {
 	const changed: string[] = [];
 	for (const block of blocks)
@@ -64,33 +60,38 @@ async function writeReadmes(root: string, blocks: string[], about?: string): Pro
 	return changed;
 }
 
+/** Works on a copy of the branch's files, so the README says what the code on that branch does. */
 async function writeOnBranch(root: string, blocks: string[], branch: string, about?: string) {
-	const files = [...blocks.map((b) => `blocks/${b}/README.md`), HLXIGNORE];
-	const before = new Map<string, string | null>();
-	for (const rel of files)
-		before.set(rel, await readFile(path.join(root, rel), "utf-8").catch(() => null));
+	const copy = path.join(root, "tmp", "eds-cli", "docs");
+	const index = `${copy}-index`;
 	try {
-		const changed = await writeReadmes(root, blocks, about);
-		if (!changed.length) return fail("The README already says this.");
-		const what = blocks.length === 1 ? blocks[0] : "blocks";
-		const r = await commitFilesOnBranch(
-			root,
-			branch,
-			changed,
-			`${what}: documentation (eds block docs)`,
-		);
-		events.emit({ type: "pushed", name: what, version: 0, ...r });
-		logger.success(`${r.pushed ? "Pushed to" : "Committed on"} ${r.branch}.`);
-		return true;
+		const git = await gitIn(root);
+		await checkOut(git, await branchTip(git, branch), copy, index);
+		const there = new Set(await projectBlocks(copy));
+		const known = blocks.filter((b) => there.has(b));
+		if (!known.length) return fail(`${blocks.join(", ")} isn't committed yet. Commit it first.`);
+		const changed = await writeReadmes(copy, known, about);
+		if (changed.length) {
+			const what = known.length === 1 ? known[0] : "blocks";
+			const message = `${what}: documentation (eds block docs)`;
+			const r = await commitFilesOnBranch(root, branch, changed, message, copy);
+			events.emit({ type: "pushed", name: what, version: 0, ...r });
+			logger.success(`${r.pushed ? "Pushed to" : "Committed on"} ${r.branch}.`);
+		} else logger.info(`Nothing to change on ${branch}.`);
+		await report(root, known, copy);
 	} catch (err) {
-		return fail(`Couldn't commit it: ${lastLine(err as { stderr?: string; message: string })}`);
+		fail(`Couldn't write it: ${lastLine(err as { stderr?: string; message: string })}`);
 	} finally {
-		for (const [rel, text] of before) {
-			const file = path.join(root, rel);
-			if (text === null) await rm(file, { force: true });
-			else await writeFile(file, text);
-		}
+		await rm(copy, { recursive: true, force: true });
+		await rm(index, { force: true });
 	}
+}
+
+async function report(root: string, blocks: string[], files = root): Promise<void> {
+	const docs: BlockDocs[] = [];
+	for (const block of blocks) docs.push(await readBlockDocs(root, block, files));
+	events.emit({ type: "block-docs", blocks: docs });
+	show(docs);
 }
 
 function show(docs: BlockDocs[]): void {
