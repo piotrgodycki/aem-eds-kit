@@ -620,14 +620,14 @@
 
       <section class="cmd" id="block-test">
         <h2>eds block test <span class="accent">[name]</span></h2>
-        <p><strong>Visual regression.</strong> Renders each block (one, or all of them with no name) in headless Chromium, screenshots <strong>the block element itself</strong> - not a mostly empty viewport - at every breakpoint, and diffs it (pixelmatch) against a committed baseline in <code>blocks/&lt;name&gt;/__snapshots__/</code>. It fails when the changed-pixel ratio crosses the threshold (default 1%) and writes the diff image to <code>tmp/eds-cli/visual-diff/</code>. <code>--update</code> (re)writes the baselines after an intended change; <code>--design</code> diffs the rendered block against its Figma design image instead. Needs the browser once: <code>npx playwright install chromium</code>. Exits non-zero on failure, so it fits CI.</p>
+        <p><strong>Visual regression.</strong> Renders each block (one, or all of them with no name) in headless Chromium, screenshots <strong>the block element itself</strong> - not a mostly empty viewport - at every breakpoint, and diffs it (pixelmatch) against a committed baseline in <code>blocks/&lt;name&gt;/__snapshots__/</code>. It fails when the changed-pixel ratio crosses the threshold (default 1%) and writes the diff image to <code>tmp/eds-cli/visual-diff/</code>. <code>--update</code> (re)writes the baselines after an intended change; <code>--design</code> diffs the rendered block against its Figma design image instead. Needs the browser once: <code>npx playwright install chromium</code>. Exits non-zero on failure, so it fits CI. A name with no block behind it is a failure too, and so is a <code>--threshold</code> that is not a ratio from 0 to 1.</p>
         <pre><span class="c">$</span> eds block test                     <span class="d"># all blocks vs baselines</span>
 <span class="c">$</span> eds block test hero --update       <span class="d"># accept an intended change</span>
 <span class="c">$</span> eds block test hero --design       <span class="d"># render vs Figma design image</span>
 <span class="c">$</span> eds block test --threshold 0.02</pre>
         <table class="flags">
           <tr><td>--update</td><td>(Re)write baseline screenshots instead of comparing</td></tr>
-          <tr><td>--threshold &lt;ratio&gt;</td><td>Max changed-pixel ratio before failing (default <code>0.01</code>)</td></tr>
+          <tr><td>--threshold &lt;ratio&gt;</td><td>Max changed-pixel ratio before failing, from 0 to 1 (default <code>0.01</code>)</td></tr>
           <tr><td>--design</td><td>Compare against the block's Figma design image (needs a token)</td></tr>
           <tr><td>--widths &lt;list&gt;</td><td>Breakpoint widths</td></tr>
           <tr><td>--port &lt;port&gt;</td><td>Internal preview server port (default 8788)</td></tr>
@@ -672,7 +672,7 @@
 
       <section class="cmd" id="block-check">
         <h2>eds block check <span class="accent">[name]</span></h2>
-        <p><strong>Content, link &amp; a11y.</strong> Renders each block after <code>decorate()</code> and flags missing image <code>alt</code>, missing image dimensions (CLS risk), links and buttons with no accessible name, empty <code>href</code>s and inline event handlers. It also warns when the preview mock (<code>_&lt;name&gt;.preview.html</code>) nests cell content one <code>&lt;div&gt;</code> deeper than real EDS markup (row &gt; cell &gt; content) - a <code>decorate()</code> written against such a mock misreads real content. Exits non-zero on any error, or on any warning with <code>--strict</code>.</p>
+        <p><strong>Content, link &amp; a11y.</strong> Renders each block after <code>decorate()</code> and flags missing image <code>alt</code>, missing image dimensions (CLS risk), links and buttons with no accessible name, empty <code>href</code>s and inline event handlers. It also warns when the preview mock (<code>_&lt;name&gt;.preview.html</code>) nests cell content one <code>&lt;div&gt;</code> deeper than real EDS markup (row &gt; cell &gt; content) - a <code>decorate()</code> written against such a mock misreads real content. Exits non-zero on any error, or on any warning with <code>--strict</code>. A name with no block behind it is an error.</p>
         <pre><span class="c">$</span> eds block check
 <span class="c">$</span> eds block check hero --strict</pre>
         <table class="flags">

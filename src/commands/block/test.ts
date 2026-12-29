@@ -63,7 +63,8 @@ export async function visualTest(
 		return;
 	}
 
-	const threshold = Number(options.threshold ?? "0.01");
+	const asked = options.threshold?.trim() ?? "0.01";
+	const threshold = asked === "" ? Number.NaN : Number(asked);
 	if (!(threshold >= 0 && threshold <= 1))
 		return fail(`--threshold is a ratio from 0 to 1, such as 0.01. Got "${options.threshold}".`);
 
@@ -212,10 +213,6 @@ async function designDiff(
 		(m, x) => (x.width > m.width ? x : m),
 		b.breakpoints[0],
 	).width;
-
-	const threshold = Number(options.threshold ?? "0.01");
-	if (!(threshold >= 0 && threshold <= 1))
-		return fail(`--threshold is a ratio from 0 to 1, such as 0.01. Got "${options.threshold}".`);
 
 	const port = Number.parseInt(options.port ?? "8788", 10);
 	const server = await startFrameServer(

@@ -7,7 +7,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Fixed
-- `eds block check` and `eds block test` fail for a block that is not in `blocks/`. Before, a mistyped name printed a summary of zero and passed, in CI too (EDS-383)
+- `eds block check` and `eds block test` fail for a block that has no code in `blocks/`. Before, a mistyped name printed a summary of zero and passed, in CI too (EDS-383)
 - `eds block test --threshold` takes a ratio from 0 to 1 and refuses anything else. Before, a value such as `abc` let every difference pass (EDS-383)
 
 ## [0.4.173] - 2026-12-29

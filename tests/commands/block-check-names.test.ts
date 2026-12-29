@@ -34,28 +34,46 @@ describe("the blocks a check runs on", () => {
 		expect(await blocksToCheck(h.root, "hero")).toEqual(["hero"]);
 	});
 
+	it("take the header when it is named, and leave it out otherwise", async () => {
+		await mkdir(path.join(h.root, "blocks/header"), { recursive: true });
+		await writeFile(path.join(h.root, "blocks/header/header.js"), "export default () => {};");
+
+		expect(await blocksToCheck(h.root, "header")).toEqual(["header"]);
+		expect(await blocksToCheck(h.root)).toEqual(["cards", "hero"]);
+	});
+
+	it("refuse a folder with no code in it", async () => {
+		await mkdir(path.join(h.root, "blocks/empty"), { recursive: true });
+		await expect(blocksToCheck(h.root, "empty")).rejects.toThrow("with a .css or .js file");
+	});
+
 	it("never include a name that is not a folder in blocks/", async () => {
-		await expect(blocksToCheck(h.root, "nope")).rejects.toThrow('No block "nope" in blocks/.');
+		await expect(blocksToCheck(h.root, "nope")).rejects.toThrow(
+			'No block "nope" with a .css or .js file in blocks/.',
+		);
 		await expect(blocksToCheck(h.root, "../blocks/hero")).rejects.toThrow("No block");
 	});
 
 	it("block check fails for a block that does not exist", async () => {
 		await blockCheck("nope");
 		expect(process.exitCode).toBe(1);
-		expect(errors).toEqual(['No block "nope" in blocks/.']);
+		expect(errors).toEqual(['No block "nope" with a .css or .js file in blocks/.']);
 	});
 
 	it("block test fails for a block that does not exist", async () => {
 		await visualTest("nope");
 		expect(process.exitCode).toBe(1);
-		expect(errors).toEqual(['No block "nope" in blocks/.']);
+		expect(errors).toEqual(['No block "nope" with a .css or .js file in blocks/.']);
 	});
 
-	it.each(["abc", "1%", "-0.1", "2"])("block test refuses --threshold %s", async (threshold) => {
-		await visualTest("hero", { threshold });
-		expect(process.exitCode).toBe(1);
-		expect(errors).toEqual([
-			`--threshold is a ratio from 0 to 1, such as 0.01. Got "${threshold}".`,
-		]);
-	});
+	it.each(["abc", "1%", "-0.1", "2", "", " "])(
+		"block test refuses --threshold %s",
+		async (threshold) => {
+			await visualTest("hero", { threshold });
+			expect(process.exitCode).toBe(1);
+			expect(errors).toEqual([
+				`--threshold is a ratio from 0 to 1, such as 0.01. Got "${threshold}".`,
+			]);
+		},
+	);
 });
