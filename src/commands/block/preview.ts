@@ -260,7 +260,7 @@ export async function startFrameServer(
 }
 
 /** Content blocks that can be previewed (has css/js, not header/footer), sorted. */
-export async function listPreviewableBlocks(projectRoot: string): Promise<string[]> {
+async function listPreviewableBlocks(projectRoot: string): Promise<string[]> {
 	return (await listBlocksWithCode(projectRoot)).filter((name) => !CHROME_BLOCKS.has(name));
 }
 
