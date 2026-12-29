@@ -64,7 +64,7 @@ interface FromDesignOptions {
 	serve?: boolean;
 	/** Design source. Defaults to figma. */
 	provider?: DesignProvider;
-	/** Design frame widths for preview breakpoints (comma-separated, e.g. 390,768,1440). */
+	/** Design frame widths for preview breakpoints (comma-separated, e.g. 390,768,1920). */
 	widths?: string;
 	/** Force the Figma MCP adapter even when a REST token is available. */
 	mcp?: boolean;

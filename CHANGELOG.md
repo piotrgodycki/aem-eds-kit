@@ -13,10 +13,27 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Changed
 - `eds pr scope` no longer lists a block for testing when only its README changed (EDS-375)
 
+## [0.4.172] - 2026-12-29
+
+### Changed
+- Full HD and an iPhone are the default widths. A block with no widths from its design is previewed, screenshotted and tested at 390, 768 and 1920 instead of 375, 768 and 1280, so its first `eds block test` makes new baselines, and the old 375 and 1280 pictures in `__snapshots__/` can be deleted. A block that has its design's widths keeps them (EDS-358)
+- `eds block shot` and `eds draft shot --element` default to 1920, the picture of a template shows a 1920px wide page, and a web page used as a design is read at 1920 instead of 1440 (EDS-358)
+- The agent caps a block's content at the width it has in the design, not at the frame's width (EDS-358)
+
+## [0.4.171] - 2026-12-29
+
+
+### Changed
+- Contributing: TypeScript 7 for type checking, the same version as AEM EDS Studio. `tsconfig.json` names the Node types, which TypeScript 7 no longer loads on its own (EDS-356)
+
 ## [0.4.170] - 2026-12-29
 
 ### Changed
 - `eds draft content <name> <version>` refuses a version the draft does not have, like the other draft commands. They now pick the version, the agent and the model in one place (EDS-367)
+
+### Fixed
+- One value in `.edsrc.json` or `~/.eds/config.json` that `eds` does not expect no longer drops the whole config silently. Only its own section is ignored, in the file that has it, with a warning that names the section and the file (EDS-369)
+- A `.edsrc.json` that is not valid JSON is named in a warning, and `eds track event` and `eds track page` stop before they write anything, instead of writing over it (EDS-369)
 
 ## [0.4.167] - 2026-12-29
 
@@ -727,6 +744,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/aem-eds-kit/commits/main
+[0.4.172]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.172
+[0.4.171]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.171
 [0.4.170]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.170
 [0.4.167]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.167
 [0.4.166]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.166
