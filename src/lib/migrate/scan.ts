@@ -175,25 +175,56 @@ const USES_JAVA = /data-sly-use(?:\.\w+)?\s*=\s*"(?:\$\{\s*')?((?:[a-z_]\w*\.)+[
 const INCLUDES = /resourceType\s*=\s*'([^']+)'/g;
 
 /**
- * The same call from a component's own scripts, its client library included.
- * A folder inside it that is a component of its own keeps its scripts.
+ * A component's own scripts, its client library included. A folder inside it
+ * that is a component of its own keeps its scripts.
  */
-async function scriptCalls(
+async function ownScripts(
 	root: string,
 	c: RawComponent,
 	all: string[],
 	dirs: string[],
-): Promise<string | undefined> {
+): Promise<string> {
 	const nested = dirs.filter((d) => d.startsWith(`${c.dir}/`));
 	const scripts = all.filter(
 		(f) =>
 			f.startsWith(`${c.dir}/`) && f.endsWith(".js") && !nested.some((d) => f.startsWith(`${d}/`)),
 	);
-	for (const file of scripts) {
-		const call = AEM_ENDPOINT.exec(await readFile(path.join(root, file), "utf-8"))?.[1];
-		if (call) return call;
+	const texts = await Promise.all(scripts.map((f) => readFile(path.join(root, f), "utf-8")));
+	return texts.join("\n");
+}
+
+/** A namespace the project's scripts keep on the page: `window.site = window.site || {}`. */
+const NAMESPACE = /window\.(\w+)\s*=\s*window\.\1\s*\|\|/g;
+
+/**
+ * A component whose script only works on what a component needing a decision
+ * keeps in the browser (a filter over the product grid's store) has nothing to
+ * show without it, so it goes with that decision.
+ */
+function followSharedState(
+	components: ScannedComponent[],
+	scripts: Map<string, string>,
+	siteScripts: string,
+): void {
+	const all = `${siteScripts}\n${[...scripts.values()].join("\n")}`;
+	const spaces = [...new Set([...all.matchAll(NAMESPACE)].map((m) => m[1]))];
+	if (!spaces.length) return;
+	const shared = new RegExp(`\\b(?:${spaces.join("|")})\\.\\w+`, "g");
+	const users = new Map<string, ScannedComponent[]>();
+	for (const c of components)
+		for (const name of new Set(scripts.get(c.resourceType)?.match(shared)))
+			users.set(name, [...(users.get(name) ?? []), c]);
+	const decided = new Set(components.filter((c) => c.kind === "decision"));
+	// What the site's own scripts use too (the app every component joins) ties nothing together.
+	for (const name of siteScripts.match(shared) ?? []) users.delete(name);
+	for (const [name, list] of users) {
+		const owners = list.filter((c) => decided.has(c));
+		if (!owners.length || owners.length !== list.length - 1) continue;
+		const follower = list.find((c) => !decided.has(c)) as ScannedComponent;
+		follower.kind = "decision";
+		follower.becomes = undefined;
+		follower.why = `Its script works on what ${owners[0].name} keeps in the browser (${name}), and that needs a decision.`;
 	}
-	return undefined;
 }
 
 async function readComponent(root: string, file: string, all: string[]): Promise<RawComponent> {
@@ -481,9 +512,17 @@ export async function scanAemProject(root: string): Promise<MigrationScan | null
 	}
 
 	const dirs = raw.map((c) => c.dir);
+	const scripts = new Map<string, string>();
+	const siteFiles = all.filter(
+		(f) =>
+			f.includes("jcr_root/apps/") && f.endsWith(".js") && !dirs.some((d) => f.startsWith(`${d}/`)),
+	);
+	const siteScripts = (await Promise.all(siteFiles.map(read))).join("\n");
 	for (const c of raw) {
+		const script = await ownScripts(root, c, all, dirs);
+		scripts.set(c.resourceType, script);
 		c.needs ??= modelNeeds(c, sources);
-		c.calls ??= await scriptCalls(root, c, all, dirs);
+		c.calls ??= AEM_ENDPOINT.exec(script)?.[1];
 	}
 
 	const byType = new Map(raw.map((c) => [c.resourceType, c]));
@@ -510,5 +549,6 @@ export async function scanAemProject(root: string): Promise<MigrationScan | null
 		.sort((a, b) => b.uses - a.uses || a.name.localeCompare(b.name));
 	markIncluded(scan.components, raw);
 	fieldsFollowForms(scan.components, usage);
+	followSharedState(scan.components, scripts, siteScripts);
 	return scan;
 }

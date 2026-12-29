@@ -281,6 +281,31 @@ describe("scanAemProject", () => {
 		});
 	});
 
+	it("sends a script that works on a decision's browser data with it", async () => {
+		const space = "window.site = window.site || {};";
+		await put(`${apps}/grid/.content.xml`, component('jcr:title="Grid"'));
+		await put(
+			`${apps}/grid/grid.html`,
+			'<div data-sly-use.p="com.adobe.cq.commerce.api.Product"></div>',
+		);
+		await put(`${apps}/grid/clientlib/grid.js`, `${space} site.store = {}; site.app = 1;`);
+		await put(`${apps}/filter/.content.xml`, component('jcr:title="Filter"'));
+		await put(`${apps}/filter/filter.html`, "<div></div>");
+		await put(`${apps}/filter/clientlib/filter.js`, `${space} show(site.store, site.app);`);
+		await put("ui.apps/src/main/content/jcr_root/apps/site/clientlibs/app.js", "site.app = 0;");
+		await put(`${apps}/menu/.content.xml`, component('jcr:title="Menu"'));
+		await put(`${apps}/menu/menu.html`, "<nav></nav>");
+		await put(`${apps}/menu/clientlib/menu.js`, `${space} site.app = 2;`);
+
+		const scan = await scanAemProject(root);
+		const of = (name: string) => scan?.components.find((c) => c.name === name);
+		expect(of("filter")).toMatchObject({
+			kind: "decision",
+			why: "Its script works on what grid keeps in the browser (site.store), and that needs a decision.",
+		});
+		expect(of("menu")?.kind).toBe("agent");
+	});
+
 	it("keeps a proxy that only changes the dialog as what it is built on", async () => {
 		await put(`${apps}/title/_cq_dialog/.content.xml`, `<jcr:root ${NS}/>`);
 		const scan = await scanAemProject(root);

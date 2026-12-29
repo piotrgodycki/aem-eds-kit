@@ -11,7 +11,7 @@ Each `*.json` here is one project:
 - `kinds`: for every component, the kind a person gave it (`none`, `standard`, `agent` or `decision`). Where the scan disagrees, the run lists it.
 - `baseline`: how many components the scan gets right today. Raise it in the pull request that improves the score.
 
-The kinds were checked once by a second reviewer who rated all 141 components without seeing the scan. Where that review was right, the kind here follows it, even where the scan still disagrees: We.Retail's `structure/productfilter` only filters what the commerce product grid loads, which no general rule reads from the source, so it stays a known miss.
+The kinds were checked once by a second reviewer who rated all 141 components without seeing the scan. Where that review was right, the kind here follows it.
 
 The benchmark compares kinds only. The counts of pages, policies and styles, and which components are in use, are covered by the tests.
 
