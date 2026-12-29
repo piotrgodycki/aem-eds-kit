@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.170] - 2026-12-29
+
 ### Changed
 - `eds draft content <name> <version>` refuses a version the draft does not have, like the other draft commands. They now pick the version, the agent and the model in one place (EDS-367)
 
@@ -721,6 +723,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/aem-eds-kit/commits/main
+[0.4.170]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.170
 [0.4.167]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.167
 [0.4.166]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.166
 [0.4.161]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.161
