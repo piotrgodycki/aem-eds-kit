@@ -33,7 +33,24 @@ export async function confinedToProject(
 	return type !== "cursor";
 }
 
-/** `EDS_CONFINED_ONLY=1`: refuse agents that could read outside the project. */
+/** `EDS_CONFINED_ONLY=1`, which the studio sets: `--allow-outside` doesn't count. */
 export function confinedOnly(): boolean {
 	return process.env.EDS_CONFINED_ONLY === "1";
+}
+
+let outsideAllowed = false;
+
+/** `--allow-outside`: only a flag, so a project's own config can't turn it on. */
+export function allowOutside(allowed: boolean): void {
+	outsideAllowed = allowed;
+}
+
+/** Why eds won't run this agent here, or undefined when it may. */
+export async function agentRefusal(type: AgentType): Promise<string | undefined> {
+	if (await confinedToProject(type)) return undefined;
+	if (outsideAllowed && !confinedOnly()) return undefined;
+	const instead = "Use Claude Code (a version with --restricted) or a local model";
+	return confinedOnly()
+		? `${type} can read files outside this project, and EDS_CONFINED_ONLY=1 allows only agents that can't. ${instead}.`
+		: `${type} can read and write files outside this project, so eds doesn't run it. ${instead}, or add --allow-outside to run it anyway.`;
 }

@@ -3,7 +3,9 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import chalk from "chalk";
 import { fail, requireProject } from "../../lib/command.js";
+import { blockDir as blockDirOf } from "../../lib/draft.js";
 import { events } from "../../lib/events.js";
+import { isInside } from "../../lib/inside.js";
 import { logger } from "../../lib/logger.js";
 import { openUrl } from "../../lib/open-url.js";
 import {
@@ -38,7 +40,8 @@ interface PreviewOptions {
 	version?: number;
 }
 
-const DEFAULT_WIDTHS = [375, 768, 1280];
+/** An iPhone, a tablet and Full HD. */
+const DEFAULT_WIDTHS = [390, 768, 1920];
 
 const TEXT_MIME: Record<string, string> = {
 	".css": "text/css; charset=utf-8",
@@ -120,7 +123,7 @@ export async function loadBlockForPreview(
 	/** Where the block's files are, when not in blocks/<name>/ (a draft version). */
 	dir?: string,
 ): Promise<LoadedBlock | null> {
-	const blockDir = dir ?? path.join(projectRoot, "blocks", name);
+	const blockDir = dir ?? blockDirOf(projectRoot, name);
 	if (
 		!existsSync(path.join(blockDir, `${name}.css`)) &&
 		!existsSync(path.join(blockDir, `${name}.js`))
@@ -211,7 +214,7 @@ function serveBlockFrom(name: string, dir: string) {
 		const prefix = `/blocks/${name}/`;
 		if (!urlPath.startsWith(prefix)) return undefined;
 		const file = path.join(dir, urlPath.slice(prefix.length));
-		if (!file.startsWith(dir) || !existsSync(file)) return undefined;
+		if (!isInside(dir, file) || !existsSync(file)) return undefined;
 		return { body: await readFile(file, "utf-8"), type: mimeFor(file) };
 	};
 }
@@ -299,7 +302,7 @@ export async function startPreview(
 	const projectRoot = requireProject();
 	if (!projectRoot) return null;
 
-	const blockDir = options.blockDir ?? path.join(projectRoot, "blocks", name);
+	const blockDir = options.blockDir ?? blockDirOf(projectRoot, name);
 	if (!existsSync(blockDir)) {
 		fail(`Block "${name}" not found at ${path.relative(projectRoot, blockDir)}/.`);
 		return null;

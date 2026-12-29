@@ -6,6 +6,7 @@
  */
 
 import path from "node:path";
+import { blockDir } from "../draft.js";
 import { loadOptional } from "../optional-dep.js";
 
 const INSTALL_HINT =
@@ -14,7 +15,7 @@ const INSTALL_HINT =
 
 /** Directory holding a block's committed baseline screenshots. */
 export function baselineDir(projectRoot: string, blockName: string): string {
-	return path.join(projectRoot, "blocks", blockName, "__snapshots__");
+	return path.join(blockDir(projectRoot, blockName), "__snapshots__");
 }
 
 /** Path of one baseline screenshot (`blocks/<name>/__snapshots__/<name>-<width>.png`). */
@@ -68,13 +69,13 @@ export async function screenshotRoute(
 	}
 }
 
-/** The top of a page as a small picture (640x400 of a 1280px wide page), for a list of pages. */
+/** The top of a page as a small picture (640x400 of a 1920px wide page), for a list of pages. */
 export async function screenshotTop(url: string): Promise<Buffer> {
 	const browser = await openBrowser();
 	try {
 		const page = await browser.newPage({
-			viewport: { width: 1280, height: 800 },
-			deviceScaleFactor: 0.5,
+			viewport: { width: 1920, height: 1200 },
+			deviceScaleFactor: 1 / 3,
 		});
 		await page.goto(url, { waitUntil: "load" });
 		// A site's own scripts may keep the network busy for good, so the wait for quiet has a limit.

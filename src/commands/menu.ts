@@ -105,11 +105,11 @@ async function runAction(action: string): Promise<void> {
 			return;
 		}
 		case "sandbox": {
+			const { isRepoName, sandboxNew } = await import("./sandbox.js");
 			const name = await input({
 				message: "Sandbox repo name",
-				validate: (v) => /^[a-z0-9][a-z0-9._-]*$/i.test(v.trim()) || "Use a valid repo name",
+				validate: (v) => isRepoName(v.trim()) || "Use a valid repo name",
 			});
-			const { sandboxNew } = await import("./sandbox.js");
 			await sandboxNew(name.trim(), {});
 			return;
 		}

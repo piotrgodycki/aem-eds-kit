@@ -6,6 +6,34 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.177] - 2026-12-29
+
+### Security
+- `eds` refuses an agent that can't be kept inside the project: Cursor, Codex on Windows or without bubblewrap, and a Claude Code without `--restricted`. `--allow-outside` runs it anyway. When you name no agent, `eds` picks one it may run (EDS-379)
+- `eds sandbox new` refuses a name that is a path, where it used to clone into a folder outside the current one (EDS-379)
+
+## [0.4.175] - 2026-12-29
+
+### Security
+- `eds` works only inside the project folder. A block or draft name that is a path (`eds draft discard ../../../x`) is refused, where it used to delete, read or change a folder outside, and so is a `draft.json` or `change.json` that names one. A link that leads out of the project stops the command and names the link, except in `node_modules`, `.git`, `.env` files and the settings of editors and agents, which `eds` leaves alone. When another link in the project opens one of those folders, its links count too. `eds scaffold env` and `eds init` make no file through a `.env` that is a link. It is checked again after every agent run, so `eds` never follows a link an agent left. The preview server doesn't follow a link out of the project or to a hidden file (EDS-363)
+- The search for the project no longer leaves the git repository it started in. With `EDS_CONFINED_ONLY=1` it doesn't leave the current folder, so run `eds` in the project's root there (EDS-363)
+- Codex's sandbox lets it write only the block's folder, its own `~/.codex` and temporary files. Before, it could write anywhere outside your home folder. When Codex or Node is installed under `~/Library`, `~/.local` or `~/Documents`, only the tool's own folder in there is readable, not the whole of it (EDS-363)
+- Codex and the project's linters no longer see `EDS_TRACKER_TOKEN` and `STUDIO_KEY` (EDS-363)
+
+## [0.4.173] - 2026-12-29
+
+### Fixed
+- `eds content put` previews an AEM page on the site named with `--org` and `--site`. A project with a stage and a production AEM on the same code has a site for each, and the preview always went to the one named after the repository (EDS-371)
+
+## [0.4.172] - 2026-12-29
+
+### Changed
+- Full HD and an iPhone are the default widths. A block with no widths from its design is previewed, screenshotted and tested at 390, 768 and 1920 instead of 375, 768 and 1280, so its first `eds block test` makes new baselines, and the old 375 and 1280 pictures in `__snapshots__/` can be deleted. A block that has its design's widths keeps them (EDS-358)
+- `eds block shot` and `eds draft shot --element` default to 1920, the picture of a template shows a 1920px wide page, and a web page used as a design is read at 1920 instead of 1440 (EDS-358)
+- The agent caps a block's content at the width it has in the design, not at the frame's width (EDS-358)
+
+## [0.4.171] - 2026-12-29
+
 
 ### Changed
 - Contributing: TypeScript 7 for type checking, the same version as AEM EDS Studio. `tsconfig.json` names the Node types, which TypeScript 7 no longer loads on its own (EDS-356)
@@ -728,6 +756,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/aem-eds-kit/commits/main
+[0.4.177]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.177
+[0.4.175]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.175
+[0.4.173]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.173
+[0.4.172]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.172
+[0.4.171]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.171
 [0.4.170]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.170
 [0.4.167]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.167
 [0.4.166]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.166
