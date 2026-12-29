@@ -112,11 +112,16 @@ describe("eds content in an AEM project", () => {
 		);
 		await contentPut("/quiz", { author, file: "change.json", site: "site-prod" });
 		await contentPut("/quiz", { author, file: "change.json" });
-		vi.unstubAllGlobals();
+		expect(emitted.at(-1)).toMatchObject({ preview: "https://p" });
+		// Without a GitHub remote, only a page with both named is previewed.
 		vi.mocked(originRepo).mockResolvedValue(null);
+		await contentPut("/quiz", { author, file: "change.json", org: "other", site: "site-prod" });
+		await contentPut("/quiz", { author, file: "change.json" });
+		vi.unstubAllGlobals();
 		expect(asked.mock.calls.map(([url]) => url)).toEqual([
 			"https://admin.hlx.page/preview/acme/site-prod/main/quiz",
 			"https://admin.hlx.page/preview/acme/site/main/quiz",
+			"https://admin.hlx.page/preview/other/site-prod/main/quiz",
 		]);
 	});
 
