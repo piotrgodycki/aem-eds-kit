@@ -418,7 +418,7 @@
           <tr><td>--draft</td><td>Generate a draft for review instead of writing <code>blocks/&lt;name&gt;/</code> (see <a href="#draft">eds draft</a>)</td></tr>
           <tr><td>--yes</td><td>Skip confirmation prompts</td></tr>
         </table>
-        <p class="note">Set a Figma Personal Access Token (scope <code>file_content:read</code>) via <code>FIGMA_TOKEN</code> or <code>figma.token</code> in config to use the REST path instead of MCP. The two have separate limits, set by Figma per plan and seat. REST limits follow the plan that owns the file, even if your seat elsewhere is higher. A REST 429 with a short Retry-After is waited out; a monthly cap stops the run instead of spending MCP calls. REST calls are paced per minute across parallel runs (<code>figma.restPerMinute</code>, see <a href="#config">Configuration</a>).</p>
+        <p class="note">Set a Figma Personal Access Token (scope <code>file_content:read</code>) via <code>FIGMA_TOKEN</code> or <code>figma.token</code> in config to use the REST path instead of MCP. A tool that signs people in through a Figma app passes their OAuth token as <code>FIGMA_OAUTH_TOKEN</code>. REST and MCP have separate limits, set by Figma per plan and seat. REST limits follow the plan that owns the file, even if your seat elsewhere is higher. A REST 429 with a short Retry-After is waited out; a monthly cap stops the run instead of spending MCP calls. REST calls are paced per minute across parallel runs (<code>figma.restPerMinute</code>, see <a href="#config">Configuration</a>).</p>
         <table class="flags" id="figma-limits">
           <tr><td>Path</td><td>What one block costs · Figma's limit</td></tr>
           <tr><td>Local PNG/SVG export</td><td>No Figma API call, so no API limit</td></tr>
@@ -1009,7 +1009,7 @@
         <table class="flags">
           <tr><td>agent</td><td><code>claude</code> | <code>cursor</code> | <code>codex</code> | <code>ollama</code> | <code>omlx</code> | <code>local</code></td></tr>
           <tr><td>model</td><td>Block-generation model (default: the fastest, Haiku; <code>--model</code> overrides)</td></tr>
-          <tr><td>figma.token</td><td>Personal Access Token (<code>file_content:read</code>) for the REST path; or <code>FIGMA_TOKEN</code>. A secret - keep it out of the repo</td></tr>
+          <tr><td>figma.token</td><td>Personal Access Token (<code>file_content:read</code>) for the REST path; or <code>FIGMA_TOKEN</code>, or <code>FIGMA_OAUTH_TOKEN</code> from a sign-in through a Figma app. A secret - keep it out of the repo</td></tr>
           <tr><td>figma.rest&shy;PerMinute</td><td>REST calls per minute across all parallel runs (default 10; 15 on Organization, 20 on Enterprise)</td></tr>
           <tr><td>local.*</td><td><code>baseUrl</code>, <code>model</code>, <code>contextTokens</code> (Ollama context size), <code>apiKey</code> (bearer token) for a local model server</td></tr>
           <tr><td>admin.*</td><td><code>org</code>, <code>site</code>, <code>ref</code> defaults for <code>eds preview</code> / <code>publish</code> (in <code>.edsrc.json</code>)</td></tr>

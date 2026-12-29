@@ -23,6 +23,7 @@ import {
 	PROVIDER_NAMES,
 	repairRequest,
 } from "../../lib/figma/prompt-builder.js";
+import { findFigmaToken } from "../../lib/figma/rest.js";
 import { logger } from "../../lib/logger.js";
 import { findProjectRoot } from "../../lib/project.js";
 import { lintBlock } from "../../lib/project-lint.js";
@@ -433,7 +434,7 @@ export async function blockFromDesign(
 
 	// Load config early: we need the Figma token (if any) to resolve the design.
 	const config = await loadConfig(projectRoot);
-	const figmaToken = config.figma?.token ?? process.env.FIGMA_TOKEN ?? process.env.FIGMA_PAT;
+	const figmaToken = findFigmaToken(config.figma?.token);
 
 	// Gated scrape sources (Google Stitch, private Framer / pages) need a logged-in
 	// session. With --auth, reuse a saved session or capture one once via a headed

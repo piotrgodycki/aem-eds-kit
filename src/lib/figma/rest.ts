@@ -63,12 +63,12 @@ export const timing = {
  */
 async function figmaGet(
 	url: string,
-	token: string,
+	token: FigmaToken,
 	pace?: () => Promise<void>,
 	retried = false,
 ): Promise<Response> {
 	await pace?.();
-	const res = await fetch(url, { headers: { "X-Figma-Token": token } });
+	const res = await fetch(url, { headers: authHeader(token) });
 	if (res.status !== 429) return res;
 	const h = (k: string) => res.headers.get(k) ?? undefined;
 	const raw = h("retry-after");
@@ -85,11 +85,34 @@ async function figmaGet(
 	);
 }
 
+/** A way into Figma REST (scope: file_content:read). Figma takes each kind in a header of its own. */
+export interface FigmaToken {
+	value: string;
+	/** From a sign-in through a Figma app, not a Personal Access Token. */
+	oauth: boolean;
+}
+
+/** `figma.token` from the config, else FIGMA_OAUTH_TOKEN, else FIGMA_TOKEN (or FIGMA_PAT). */
+export function findFigmaToken(
+	configured?: string,
+	env: NodeJS.ProcessEnv = process.env,
+): FigmaToken | undefined {
+	if (configured) return { value: configured, oauth: false };
+	if (env.FIGMA_OAUTH_TOKEN) return { value: env.FIGMA_OAUTH_TOKEN, oauth: true };
+	const personal = env.FIGMA_TOKEN || env.FIGMA_PAT;
+	return personal ? { value: personal, oauth: false } : undefined;
+}
+
+function authHeader(token: FigmaToken): Record<string, string> {
+	return token.oauth
+		? { Authorization: `Bearer ${token.value}` }
+		: { "X-Figma-Token": token.value };
+}
+
 interface FigmaRestOptions {
 	fileKey: string;
 	nodeId?: string;
-	/** Figma Personal Access Token (scope: file_content:read). */
-	token: string;
+	token: FigmaToken;
 	/** Called before each API request; waits for a per-minute slot (see pacer.ts). */
 	pace?: () => Promise<void>;
 }
