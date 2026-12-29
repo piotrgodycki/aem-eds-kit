@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.186] - 2026-12-29
+
 ### Added
 - `eds cdn show [folder]` lists the CDN rules a repository holds: redirects, origins, traffic rules and changed headers of Adobe's own CDN (YAML files with `kind: CDN`), each with its file and line. The folder can be another repository than the site's. It only reads. The values of request headers, cookies and parameters are left out, because they may be secrets. With `--json` it is a `cdn-config` event (EDS-390)
 
@@ -793,6 +795,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/aem-eds-kit/commits/main
+[0.4.186]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.186
 [0.4.183]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.183
 [0.4.182]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.182
 [0.4.181]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.181
