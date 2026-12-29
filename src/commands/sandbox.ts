@@ -94,7 +94,7 @@ function noAuth(): void {
 
 /** `eds sandbox login` - authorize GitHub via Device Flow, or store a token. */
 export async function sandboxLogin(): Promise<void> {
-	await logger.logoOnceAnimated("Sandbox - GitHub login");
+	logger.logoOnce(ui.logo("Sandbox - GitHub login"));
 	const { input } = await import("../lib/prompts.js");
 
 	if (CLIENT_ID) {
@@ -170,7 +170,7 @@ export async function sandboxNew(name: string, options: SandboxNewOptions = {}):
 	const auth = await resolveAuth();
 	if (!auth) return noAuth();
 
-	await logger.logoOnceAnimated("Sandbox");
+	logger.logoOnce(ui.logo("Sandbox"));
 	const interactive = !options.yes;
 	const { select, confirm } = await import("../lib/prompts.js");
 
