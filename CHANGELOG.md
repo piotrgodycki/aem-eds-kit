@@ -12,6 +12,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Codex's sandbox lets it write only the block's folder, its own `~/.codex` and temporary files. Before, it could write anywhere outside your home folder. When Codex or Node is installed under `~/Library`, `~/.local` or `~/Documents`, only the tool's own folder in there is readable, not the whole of it (EDS-363)
 - Codex and the project's linters no longer see `EDS_TRACKER_TOKEN` and `STUDIO_KEY` (EDS-363)
 
+### Fixed
+- `eds content put` previews an AEM page on the site named with `--org` and `--site`. A project with a stage and a production AEM on the same code has a site for each, and the preview always went to the one named after the repository (EDS-371)
+
 ## [0.4.172] - 2026-12-29
 
 ### Changed
