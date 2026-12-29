@@ -27,6 +27,7 @@ describe("local agents: file contract", () => {
 	it("reads a README out of a labelled fence, and gives it to a refine round", async () => {
 		const reply = "```md blocks/hero/README.md\n# Hero\n```\n";
 		expect(parseFiles(reply)).toEqual([{ path: "blocks/hero/README.md", content: "# Hero" }]);
+		expect(parseFiles("blocks/hero/README.md\n```\n# Hero\n```\n")).toEqual(parseFiles(reply));
 		const root = await mkdtemp(path.join(tmpdir(), "eds-local-md-"));
 		try {
 			await writeBlockFiles(root, "hero", parseFiles(reply));

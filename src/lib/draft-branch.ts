@@ -68,9 +68,13 @@ export async function baseCommit(git: Git): Promise<string> {
 	throw new Error("This project's git repository has no commits yet.");
 }
 
-/** The branch's last commit, or the one it will start from. */
-export const branchTip = (git: Git, branch: string) =>
-	git(["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`]).catch(() => baseCommit(git));
+/** The branch's last commit, here or on origin, else the one it will start from. */
+export const branchTip = (git: Git, branch: string) => {
+	const commit = (ref: string) => git(["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]);
+	return commit(`refs/heads/${branch}`)
+		.catch(() => commit(`refs/remotes/origin/${branch}`))
+		.catch(() => baseCommit(git));
+};
 
 async function filesUnder(dir: string, prefix = ""): Promise<string[]> {
 	const out: string[] = [];

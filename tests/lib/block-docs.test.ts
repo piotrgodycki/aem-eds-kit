@@ -11,6 +11,7 @@ import {
 	refreshReadmes,
 	writeBlockReadme,
 } from "../../src/lib/block-docs.js";
+import { events } from "../../src/lib/events.js";
 
 let root = "";
 const git = (...args: string[]) =>
@@ -166,6 +167,8 @@ describe("block documentation", () => {
 	it.each([
 		["a heading right under it", "# A\n\nOld.\n## Notes\nKEEP\n", "Old."],
 		["a list", "# A\n\n- KEEP\n", ""],
+		["a fence", "# A\n\n~~~\nKEEP\n~~~\n", ""],
+		["a badge", "# A\n\n[![KEEP](b.svg)](ci)\n", ""],
 		["a quote", "# A\n\n> KEEP\n", ""],
 		["no title", "Old words.\n\nKEEP\n", "Old words."],
 	])("changes what the block is for next to %s, and nothing else", async (_what, before, old) => {
@@ -243,6 +246,36 @@ describe("eds block docs", () => {
 		expect(readme).toContain("Layout changes at: 600 px, 900 px");
 		await blockDocs("article", { branch: "feature/EDS-2" });
 		expect(git("show", `feature/EDS-2:${README}`)).toContain("Layout changes at: 600 px, 900 px");
+	});
+
+	it("continues a branch that is only on origin", async () => {
+		const main = git("branch", "--show-current");
+		git("switch", "-qc", "theirs");
+		await put(README, "# Article\n\nTheir words.\n");
+		git("add", "-A");
+		git("commit", "-qm", "theirs");
+		git("update-ref", "refs/remotes/origin/feature/EDS-1", "HEAD");
+		git("switch", "-q", main);
+		await blockDocs("article", { branch: "feature/EDS-1" });
+		expect(git("show", `feature/EDS-1:${README}`)).toContain("Their words.");
+		expect(git("log", "-1", "--format=%s", "feature/EDS-1^")).toBe("theirs");
+	});
+
+	it("refuses the branch that is checked out", async () => {
+		git("switch", "-qc", "feature/EDS-1");
+		await blockDocs("article", { branch: "feature/EDS-1" });
+		expect(process.exitCode).toBe(1);
+		expect(git("status", "--short")).toBe("");
+	});
+
+	it("reports the README as it is on the branch", async () => {
+		const seen: unknown[] = [];
+		vi.spyOn(events, "emit").mockImplementation((e) => void seen.push(e));
+		await blockDocs("article", { about: "New.", branch: "feature/EDS-1" });
+		expect(seen.at(-1)).toMatchObject({
+			type: "block-docs",
+			blocks: [{ name: "article", about: "New.", readme: "current" }],
+		});
 	});
 
 	it("says a block has to be committed before its README goes on a branch", async () => {

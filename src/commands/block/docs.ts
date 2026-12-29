@@ -66,10 +66,14 @@ async function writeOnBranch(root: string, blocks: string[], branch: string, abo
 	const index = `${copy}-index`;
 	try {
 		const git = await gitIn(root);
+		if ((await git(["branch", "--show-current"])) === branch)
+			return fail(`You are on ${branch}. Use --write, then commit the README yourself.`);
 		await checkOut(git, await branchTip(git, branch), copy, index);
 		const there = new Set(await projectBlocks(copy));
 		const known = blocks.filter((b) => there.has(b));
-		if (!known.length) return fail(`${blocks.join(", ")} isn't committed yet. Commit it first.`);
+		const missing = blocks.filter((b) => !there.has(b));
+		if (!known.length) return fail(`Not on ${branch} yet, commit first: ${missing.join(", ")}`);
+		if (missing.length) logger.warn(`Left out, not on ${branch} yet: ${missing.join(", ")}`);
 		const changed = await writeReadmes(copy, known, about);
 		if (changed.length) {
 			const what = known.length === 1 ? known[0] : "blocks";

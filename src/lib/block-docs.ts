@@ -144,7 +144,7 @@ const titleOf = (name: string) =>
 		.join(" ");
 
 /** A line that starts something other than plain text: a heading, list, quote, table, picture or HTML. */
-const NOT_PLAIN = /^\s*(#|>|\||<|```|!\[|[-*+]\s|\d+[.)]\s)/;
+const NOT_PLAIN = /^\s*(#|>|\||<|```|~~~|\[?!\[|[-*+]\s|\d+[.)]\s)/;
 
 /** The README around its first paragraph, which says what the block is for. */
 function parts(readme: string): { title: string; about: string; rest: string } {
