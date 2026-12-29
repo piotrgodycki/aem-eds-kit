@@ -4,7 +4,7 @@
  * own rights. eds writes them, so an agent never makes up what is sent to AEM.
  */
 
-const PAGES = "/adobe/experimental/aspm-expires-20251231/pages";
+export const PAGES = "/adobe/experimental/aspm-expires-20251231/pages";
 const PUBLISH = "/adobe/experimental/aemmcpserver-expires-20991231/publish-content";
 
 export interface PageText {
@@ -44,7 +44,7 @@ const literal = (value: unknown) =>
 		(c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`,
 	);
 
-const script = (values: Record<string, unknown>, body: string) =>
+export const script = (values: Record<string, unknown>, body: string) =>
 	[...Object.entries(values).map(([k, v]) => `const ${k} = ${literal(v)};`), body].join("\n");
 
 /** Reads every text an author can edit; settings, links and AEM's own properties are left out. */

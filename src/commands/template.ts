@@ -71,7 +71,7 @@ export async function templateNew(nameArg: string, options: TemplateOptions = {}
 	const projectRoot = requireProject();
 	if (!projectRoot) return;
 
-	await logger.logoOnceAnimated("Page template");
+	logger.logoOnce(ui.logo("Page template"));
 
 	const { input, select, confirm } = await import("../lib/prompts.js");
 	const interactive = !options.yes;

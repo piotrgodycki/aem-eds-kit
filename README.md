@@ -43,7 +43,7 @@ Every command has `--help`; the full reference is on the **[docs page](https://p
 | [`eds draft`](https://piotrgodycki.github.io/aem-eds-kit/docs.html#draft) | Review rounds before a block reaches the repo, or change one already there (`undo` takes the latest change back); a draft can live on a branch (yours, e.g. `feature/EDS-1`, or `draft/<name>`) with its own aem.page preview, how far a version is from its design in %, and agent rounds that work it down to a target (`fidelity --fix`), the checks a developer asks for before merging (`check`), screenshots (`shot`, or one element with its size, font, colours and spacing drawn on for QA), an English pull request text (`describe`), the block as a table to paste into a document, in any of its styles (`content`), sample content and images taken from the site itself, and kept up to date with `main` (`update`, `reopen`); a version that fails its checks gets one repair round |
 | [`eds ask`](https://piotrgodycki.github.io/aem-eds-kit/docs.html#ask) | Ask your agent about the project: one read-only turn, also across the repositories it works with; it may propose an action |
 | [`eds change`](https://piotrgodycki.github.io/aem-eds-kit/docs.html#change) | Any project file changed from a request in words, e.g. a new block without a design, styles or Universal Editor models: your agent works on a copy, you read the diff, and `accept` commits it on a branch |
-| [`eds content`](https://piotrgodycki.github.io/aem-eds-kit/docs.html#content) | A page's texts, in DA or AEM, changed from a request in words: your agent proposes the change, you see what differs, and `put` writes it and previews the page after your yes. For AEM pages the write goes through your own Claude Code or Codex, signed in with your Adobe ID. With a stage and a production AEM on the same code, `--author` and `--site` name the one to change |
+| [`eds content`](https://piotrgodycki.github.io/aem-eds-kit/docs.html#content) | A page's texts, in DA or AEM, changed from a request in words: your agent proposes the change, you see what differs, and `put` writes it and previews the page after your yes. For AEM pages the write goes through your own Claude Code or Codex, signed in with your Adobe ID. With a stage and a production AEM on the same code, `--author` and `--site` name the one to change. `list` gives the site's pages and which of them are published |
 | [`eds issue write`](https://piotrgodycki.github.io/aem-eds-kit/docs.html#issue-write) | An issue written by your agent from a few notes and attached screenshots or files (epic, feature, bug or task, in its own sections or the team's template, read-only), changed again as the person asks, for them to edit and accept before anything opens it |
 | [`eds issue tests`](https://piotrgodycki.github.io/aem-eds-kit/docs.html#issue-tests) | What to test once a bug in a block is fixed: scenarios and edge cases your agent suggests from the block's code (read-only) |
 | [`eds block create` · `list` · `preview`](https://piotrgodycki.github.io/aem-eds-kit/docs.html#create) | New empty block, list, live preview of a block (or all of them) |
@@ -65,7 +65,7 @@ Every command has `--help`; the full reference is on the **[docs page](https://p
 | [`eds repo check`](https://piotrgodycki.github.io/aem-eds-kit/docs.html#repo-check) | Who can merge into `main`: a pull request, approvals, code owners and required checks. `eds scaffold codeowners` names the developers who approve |
 | [`eds figma setup`](https://piotrgodycki.github.io/aem-eds-kit/docs.html#figma-setup) | Connect your agent to Figma MCP |
 
-`--json` on `block from-design`, `draft`, `change`, `ask`, `agents` and `ue open` prints one event per line, for tools.
+`--json` prints one event per line, for tools, on nearly every command. `doctor`, `audit loading`, `audit security` and `block list` print one JSON document instead.
 
 **What the agent can reach.** Claude Code runs in its `--restricted` mode where the installed version has it: its file tools stay inside the project, with no shell or web, and it writes only the block's folder. Codex runs in an OS sandbox (macOS `sandbox-exec`, Linux bubblewrap) that hides your home folder except the project, `~/.codex` and the folder Codex or Node is installed in, and lets it write only the block's folder, `~/.codex` and temporary files. Neither reads the project's `.env` files, keys, `.npmrc` or `.git`. In `eds change` either one may write project files, but only in a copy whose diff you accept, and never a dotfile, a tool's configuration or a package manifest. No agent may write a linter's configuration into a block. A local model never touches files (eds writes its answer). Cursor hands the prompt to the running Cursor app, and Codex on Windows has no sandbox: both can read any file you can. `eds` itself works only inside the project: a name that is a path is refused, and so is a link that leads out of it. `eds` refuses an agent that can reach further. `--allow-outside` runs it anyway, but not with `EDS_CONFINED_ONLY=1`, which aem-eds-studio sets. `eds agents` says which agents stay inside the project.
 
@@ -97,7 +97,7 @@ It runs `eds` for every step, so new capabilities land in this CLI first. Downlo
 | Validation | Zod |
 | Parsing | yaml, fast-xml-parser (AEM dialogs) |
 | Browser (optional) | Playwright / headless Chromium: scraping, preview, visual tests; pixelmatch, pngjs |
-| Figma | REST API, Model Context Protocol SDK (optional) |
+| Figma | REST API, or the agent's own Figma MCP connection |
 | Build, test, lint | tsup, Vitest, Biome |
 | CI / release | GitHub Actions with pnpm; published to npm with provenance (OIDC) and GitHub Packages; site on GitHub Pages |
 
@@ -112,7 +112,7 @@ pnpm run build && pnpm link --global   # `eds` from this checkout
 
 `pnpm install` turns on the git hooks in `.githooks`. Before every push, `pre-push` runs the docs gate, the test review gate, lint, knip, typecheck and the tests, so a pull request rarely comes back red (`git push --no-verify` skips it). CI on a pull request runs one job, Ubuntu on Node 22. Node 24, Windows and macOS run weekly and by hand (Actions, CI, Run workflow).
 
-Merging a new version to `main` releases it (npm, GitHub Packages, tag, release notes). See [CONTRIBUTING rules](https://github.com/piotrgodycki/aem-eds-kit/blob/main/CLAUDE.md).
+Merging a new version to `main` releases it (npm, GitHub Packages, tag, release notes). The working rules are in [CLAUDE.md](https://github.com/piotrgodycki/aem-eds-kit/blob/main/CLAUDE.md), and the map of the code in [CODING_STANDARDS.md](https://github.com/piotrgodycki/aem-eds-kit/blob/main/CODING_STANDARDS.md).
 
 ## Trademarks
 

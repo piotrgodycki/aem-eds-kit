@@ -10,7 +10,7 @@ import path from "node:path";
 import type { Draft } from "./draft.js";
 import { designCachePath, urlCachePath } from "./figma/design-source.js";
 import { isInside } from "./inside.js";
-import { loadOptional } from "./optional-dep.js";
+import { loadImageLibs } from "./optional-dep.js";
 
 /** Where a draft's design image is: the exported file it came from, or the cached render or scrape. */
 export function designImageFor(root: string, draft: Draft): string | null {
@@ -44,18 +44,10 @@ interface Fidelity {
 	diffPng: Buffer;
 }
 
-// biome-ignore lint/suspicious/noExplicitAny: optional deps, no types installed
-async function imgLibs(): Promise<{ PNG: any; pixelmatch: any }> {
-	// biome-ignore lint/suspicious/noExplicitAny: optional deps, no types installed
-	const png = await loadOptional<{ PNG: any }>("pngjs");
-	// biome-ignore lint/suspicious/noExplicitAny: optional deps, no types installed
-	const pm = await loadOptional<{ default: any }>("pixelmatch");
-	if (!png || !pm)
-		throw new Error(
-			"Measuring against the design needs pngjs and pixelmatch: npm i -D pngjs pixelmatch",
-		);
-	return { PNG: png.PNG, pixelmatch: pm.default };
-}
+const imgLibs = () =>
+	loadImageLibs(
+		"Measuring against the design needs pngjs and pixelmatch: npm i -D pngjs pixelmatch",
+	);
 
 /**
  * The design against the render. Both sit at the top left of a canvas in the
