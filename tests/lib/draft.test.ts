@@ -206,6 +206,11 @@ describe("drafts", () => {
 			true,
 		);
 
+		// The version comes with its README, for the pull request.
+		expect(
+			await readFile(path.join(versionDir(h.root, "hero", fixed ?? 1), "README.md"), "utf-8"),
+		).toContain("- Files: ");
+
 		const broken = await generateDraft({ ...common, from: fixed ?? 1, run: brokenRound });
 		expect(broken).toBe(2);
 		expect((await readDraft(h.root, "hero"))?.versions.at(-1)?.ok).toBe(false);
@@ -224,6 +229,7 @@ describe("drafts", () => {
 
 		const restore = await stageBlock(h.root, "hero");
 		await agentWrites(h.root, ".hero { color: blue; }\n");
+		await writeFile(path.join(h.root, "blocks", "hero", "README.md"), "# Hero\n");
 		await captureVersion(h.root, "hero", { source, ok: true });
 		restore();
 
@@ -234,6 +240,8 @@ describe("drafts", () => {
 		expect(git("branch", "--show-current")).toBe("feature/hero");
 		expect(git("log", "-1", "--format=%s")).toBe("feat(blocks): hero from https://example.com/");
 		expect(git("show", "--name-only", "--format=", "HEAD").split("\n").sort()).toEqual([
+			".hlxignore",
+			"blocks/hero/README.md",
 			"blocks/hero/hero.css",
 			"blocks/hero/hero.js",
 		]);

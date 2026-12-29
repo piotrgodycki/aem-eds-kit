@@ -21,6 +21,15 @@ describe("pull request scope", () => {
 		});
 	});
 
+	it("has nothing to test when only a block's README changed", () => {
+		expect(classifyFiles(["blocks/hero/README.md"])).toEqual({
+			blocks: [],
+			shared: [],
+			authoring: [],
+			other: ["blocks/hero/README.md"],
+		});
+	});
+
 	it("counts a block's pages with a few examples, header on every page", () => {
 		const pages = [
 			{ path: "/", blocks: new Set(["hero"]) },

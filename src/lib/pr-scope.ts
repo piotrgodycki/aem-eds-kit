@@ -20,12 +20,15 @@ const SHARED = /^(styles|scripts|fonts)\/|^head\.html$|^404\.html$/;
 const AUTHORING =
 	/^component-(models|definition|filters)\.json$|^models\/|^blocks\/[^/]+\/_[^/]+\.json$/;
 
+const DOCS = /^blocks\/[^/]+\/README\.md$/;
+
 /** The changed files sorted by what QA has to look at. */
 export function classifyFiles(files: string[]): FileScope {
 	const scope: FileScope = { blocks: [], shared: [], authoring: [], other: [] };
 	const blocks = new Set<string>();
 	for (const file of files) {
-		const block = /^blocks\/([^/]+)\//.exec(file)?.[1];
+		// A block's README changes nothing on a page, so QA has nothing to look at.
+		const block = DOCS.test(file) ? undefined : /^blocks\/([^/]+)\//.exec(file)?.[1];
 		if (block) blocks.add(block);
 		if (AUTHORING.test(file)) scope.authoring.push(file);
 		else if (SHARED.test(file)) scope.shared.push(file);

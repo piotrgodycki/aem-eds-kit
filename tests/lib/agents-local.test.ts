@@ -5,6 +5,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
 	chatLocal,
+	currentBlockFiles,
 	fileContract,
 	parseFiles,
 	pickModel,
@@ -23,11 +24,27 @@ const stream = (chunks: string[]) =>
 	);
 
 describe("local agents: file contract", () => {
+	it("reads a README out of a labelled fence, and gives it to a refine round", async () => {
+		const reply = "```md blocks/hero/README.md\n# Hero\n```\n";
+		expect(parseFiles(reply)).toEqual([{ path: "blocks/hero/README.md", content: "# Hero" }]);
+		expect(parseFiles("blocks/hero/README.md\n```\n# Hero\n```\n")).toEqual(parseFiles(reply));
+		const root = await mkdtemp(path.join(tmpdir(), "eds-local-md-"));
+		try {
+			await writeBlockFiles(root, "hero", parseFiles(reply));
+			expect(await currentBlockFiles(root, "hero")).toContain(
+				"=== FILE: blocks/hero/README.md ===",
+			);
+		} finally {
+			await rm(root, { recursive: true, force: true });
+		}
+	});
+
 	it("tells the model the exact files and format", () => {
 		const c = fileContract("hero");
 		expect(c).toContain("=== FILE: blocks/hero/hero.js ===");
 		expect(c).toContain("=== END FILE ===");
 		expect(c).toContain("blocks/hero/_hero.json");
+		expect(c).toContain("blocks/hero/README.md");
 	});
 
 	it("parses delimited files, stripping a code fence inside the markers", () => {

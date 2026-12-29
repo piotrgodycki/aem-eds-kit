@@ -3,11 +3,18 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { captureVersion, readDraft, reopenDraft, stageBlock } from "../../src/lib/draft.js";
+import {
+	captureVersion,
+	readDraft,
+	reopenDraft,
+	stageBlock,
+	versionDir,
+} from "../../src/lib/draft.js";
 import {
 	acceptOnBranch,
 	badBranchName,
 	behindBase,
+	commitFilesOnBranch,
 	draftBranch,
 	githubRepo,
 	previewUrl,
@@ -94,6 +101,22 @@ describe("drafts on a branch", { timeout: 30_000 }, () => {
 		const draft = await readDraft(root, "hero");
 		expect(draft?.branch).toBe("draft/hero");
 		expect(draft?.versions.map((v) => v.commit)).toEqual([first.commit, second.commit]);
+	});
+
+	it("leaves Markdown out of the site in the commit that brings the block's README", async () => {
+		await round(".hero { color: red; }\n");
+		await pushVersion(root, "hero", 1);
+		expect(() => git(bare, "show", "draft/hero:.hlxignore")).toThrow();
+		await writeFile(path.join(versionDir(root, "hero", 1), "README.md"), "# Hero\n");
+		await pushVersion(root, "hero", 1);
+		expect(git(bare, "show", "draft/hero:.hlxignore")).toBe("*.md");
+		await writeFile(path.join(root, ".hlxignore"), "test/*\n");
+		await commitFilesOnBranch(root, "draft/hero", [".hlxignore"], "own ignore");
+		await rm(path.join(root, ".hlxignore"));
+		await pushVersion(root, "hero", 1);
+		expect(git(bare, "show", "draft/hero:.hlxignore")).toBe("test/*\n*.md");
+		expect(git(bare, "show", "draft/hero:blocks/hero/README.md")).toBe("# Hero");
+		expect(git(root, "status", "--porcelain")).toBe("");
 	});
 
 	it("commits versions of a block that is also in the working tree, and accepts an earlier one", async () => {
