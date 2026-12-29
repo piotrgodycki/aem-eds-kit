@@ -59,11 +59,17 @@
       <h2><a href="https://github.com/piotrgodycki/aem-eds-kit/commits/main">Unreleased</a> <span class="cl-date">on main, not yet on npm</span></h2>
       <h3>Security</h3>
       <ul>
+        <li><code>eds</code> refuses an agent that can't be kept inside the project: Cursor, Codex on Windows or without bubblewrap, and a Claude Code without <code>--restricted</code>. <code>--allow-outside</code> runs it anyway. When you name no agent, <code>eds</code> picks one it may run (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/379">EDS-379</a>)</li>
+        <li><code>eds sandbox new</code> refuses a name that is a path, where it used to clone into a folder outside the current one (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/379">EDS-379</a>)</li>
+      </ul>
+    </section>
+    <section class="cl-version" id="v0-4-175">
+      <h2><a href="https://www.npmjs.com/package/aem-eds-kit/v/0.4.175">v0.4.175</a> <span class="cl-date">2026-12-29</span></h2>
+      <h3>Security</h3>
+      <ul>
         <li><code>eds</code> works only inside the project folder. A block or draft name that is a path (<code>eds draft discard ../../../x</code>) is refused, where it used to delete, read or change a folder outside, and so is a <code>draft.json</code> or <code>change.json</code> that names one. A link that leads out of the project stops the command and names the link, except in <code>node_modules</code>, <code>.git</code>, <code>.env</code> files and the settings of editors and agents, which <code>eds</code> leaves alone. When another link in the project opens one of those folders, its links count too. <code>eds scaffold env</code> and <code>eds init</code> make no file through a <code>.env</code> that is a link. It is checked again after every agent run, so <code>eds</code> never follows a link an agent left. The preview server doesn't follow a link out of the project or to a hidden file (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/363">EDS-363</a>)</li>
         <li>The search for the project no longer leaves the git repository it started in. With <code>EDS_CONFINED_ONLY=1</code> it doesn't leave the current folder, so run <code>eds</code> in the project's root there (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/363">EDS-363</a>)</li>
         <li>Codex's sandbox lets it write only the block's folder, its own <code>~/.codex</code> and temporary files. Before, it could write anywhere outside your home folder. When Codex or Node is installed under <code>~/Library</code>, <code>~/.local</code> or <code>~/Documents</code>, only the tool's own folder in there is readable, not the whole of it (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/363">EDS-363</a>)</li>
-        <li><code>eds</code> refuses an agent that can't be kept inside the project: Cursor, Codex on Windows or without bubblewrap, and a Claude Code without <code>--restricted</code>. <code>--allow-outside</code> runs it anyway. When you name no agent, <code>eds</code> picks one it may run (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/379">EDS-379</a>)</li>
-        <li><code>eds sandbox new</code> refuses a name that is a path, where it used to clone into a folder outside the current one (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/379">EDS-379</a>)</li>
         <li>Codex and the project's linters no longer see <code>EDS_TRACKER_TOKEN</code> and <code>STUDIO_KEY</code> (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/363">EDS-363</a>)</li>
       </ul>
     </section>
