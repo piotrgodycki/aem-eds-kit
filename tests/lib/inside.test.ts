@@ -10,7 +10,7 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { loadBlockForPreview } from "../../src/commands/block/preview.js";
+import { loadBlockForPreview, startBlockFrameServer } from "../../src/commands/block/preview.js";
 import { contentPut } from "../../src/commands/content.js";
 import { draftDiscard } from "../../src/commands/draft.js";
 import { modelAdd } from "../../src/commands/model.js";
@@ -25,6 +25,7 @@ import {
 	stageBlock,
 	undoVersion,
 } from "../../src/lib/draft.js";
+import { designImageFor } from "../../src/lib/fidelity.js";
 import { isInside } from "../../src/lib/inside.js";
 import { logger } from "../../src/lib/logger.js";
 import { baselineDir } from "../../src/lib/preview/visual.js";
@@ -143,6 +144,8 @@ describe("a link that leads out of the project", () => {
 		for (const name of ["node_modules/shared", ".claude", ".env.local"])
 			linkDir(other, path.join(site, name));
 		expect(findProjectRoot(site)).toBe(site);
+		linkDir(other, path.join(site, "blocks", "x.git"));
+		expect(() => findProjectRoot(site)).toThrow("x.git");
 	});
 
 	it.skipIf(process.platform === "win32")("stops eds when it leads to nowhere", () => {
@@ -194,6 +197,32 @@ describe("a draft.json that came with the repository", () => {
 			JSON.stringify({ name: "teaser", status: "open", source: {}, versions: [good] }),
 		);
 		expect((await listDrafts(site)).map((d) => d.name)).toEqual(["teaser"]);
+	});
+});
+
+describe("a draft's files", () => {
+	it("serves a version's own files, not the next folder's", async () => {
+		const drafts = path.join(site, "tmp", "eds-cli", "drafts", "hero");
+		for (const version of ["v1", "v10"]) write(path.join(drafts, version, "hero.js"), version);
+		const { server } = await startBlockFrameServer(site, "hero", path.join(drafts, "v1"), 18_750);
+		try {
+			const get = async (file: string) => (await fetch(`${server.url}blocks/hero/${file}`)).text();
+			expect(await get("hero.js")).toBe("v1");
+			expect(await get("..%2Fv10%2Fhero.js")).not.toBe("v10");
+			expect(await get("..%2F..%2F..%2F..%2F..%2F..%2Fother%2Fother.js")).not.toBe(JS);
+		} finally {
+			await server.close();
+		}
+	});
+
+	it("takes no design picture from outside the project", () => {
+		write(path.join(other, "design.png"));
+		write(path.join(site, "design.png"));
+		const from = (source: object) =>
+			designImageFor(site, { name: "hero", status: "open", versions: [], source });
+		expect(from({ designRef: "design.png" })).toBe(path.join(site, "design.png"));
+		expect(from({ designRef: "../other/design.png" })).toBeNull();
+		expect(from({ designRef: path.join(other, "design.png") })).toBeNull();
 	});
 });
 

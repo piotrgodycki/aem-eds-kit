@@ -47,6 +47,7 @@ export interface Change {
 /** What the agent says about its change, at the end of its reply. */
 export type ChangeSummary = Pick<Change, "title" | "description" | "note">;
 
+const COMMIT = /^[0-9a-f]{40,64}$/;
 const CHANGE_ID = /^[a-z0-9]+-[a-f0-9]+$/;
 const changesDir = (root: string) => path.join(root, "tmp", "eds-cli", "changes");
 const changeDir = (root: string, id: string) => path.join(changesDir(root), id);
@@ -66,7 +67,11 @@ export const isProtected = (file: string) =>
 
 export async function readChange(root: string, id: string): Promise<Change | null> {
 	if (!CHANGE_ID.test(id) || !existsSync(changeFile(root, id))) return null;
-	return { ...(JSON.parse(await readFile(changeFile(root, id), "utf-8")) as Change), id };
+	const change = JSON.parse(await readFile(changeFile(root, id), "utf-8")) as Change;
+	// They go to git as arguments, where a text such as --output=<file> is an option.
+	if (change.id !== id || ![change.base, change.commit].every((c) => COMMIT.test(c)))
+		throw new Error(`${path.relative(root, changeFile(root, id))} is damaged.`);
+	return change;
 }
 
 async function writeChange(root: string, change: Change): Promise<void> {
