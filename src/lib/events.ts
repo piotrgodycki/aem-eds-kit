@@ -15,6 +15,7 @@ import type { BlockDocs } from "./block-docs.js";
 import type { ChangedFile } from "./change.js";
 import type { LivePage } from "./live-check.js";
 import type { MigrationScan } from "./migrate/scan.js";
+import type { PageList } from "./page-list.js";
 import type { Finding } from "./preview/content-check.js";
 import type { LintResult } from "./project-lint.js";
 
@@ -245,6 +246,8 @@ type EdsEvent =
 			path: string;
 			texts: PageText[];
 	  }
+	/** The site's pages, from DA or AEM (eds content list). */
+	| ({ type: "site-pages" } & PageList)
 	| {
 			/** A change to a page the agent made, kept for a person to accept (eds content propose). */
 			type: "content-proposal";

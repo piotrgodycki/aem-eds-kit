@@ -1,6 +1,6 @@
 # aem-eds-kit: working rules
 
-Read `CODING_STANDARDS.md` before changing anything. The short version:
+Read `CODING_STANDARDS.md` before changing anything: it starts with how the code is laid out and the one way to do each recurring job, with the file to copy. The short version:
 
 - **One issue, one branch, one PR.** Open a GitHub issue `EDS-NNN: …` (NNN = the issue number), work on `feature/EDS-NNN` or `bug/EDS-NNN`, open a PR with `Fixes #NNN` and merge it (merge commit) once CI is green.
 - **Every change updates the docs in the same PR:** `CHANGELOG.md`, `README.md` (also the npm page) and the site (`site/docs.html`, `site/index.html`, the guides). CI's docs gate (`scripts/check-docs.mjs`) fails a PR that changes `src/` without a changelog entry, or the CLI surface (`src/bin/eds.ts`) without README and `docs.html`.
