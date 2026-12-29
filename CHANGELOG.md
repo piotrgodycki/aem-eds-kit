@@ -6,6 +6,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+- Contributing: TypeScript 7 for type checking, the same version as AEM EDS Studio. `tsconfig.json` names the Node types, which TypeScript 7 no longer loads on its own (EDS-356)
+
 ## [0.4.166] - 2026-12-29
 
 ### Added
