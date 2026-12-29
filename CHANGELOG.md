@@ -6,6 +6,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- `eds content list`: the site's pages in DA or AEM, each with its place in the tree, whether it is published, changed since or never published, and its address in the editor (EDS-381)
+
 ### Fixed
 - `eds content put` previews an AEM page on the site named with `--org` and `--site`. A project with a stage and a production AEM on the same code has a site for each, and the preview always went to the one named after the repository (EDS-371)
 

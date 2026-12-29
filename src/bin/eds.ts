@@ -1006,11 +1006,11 @@ cdn
 		});
 	});
 
-// eds content get | propose | put
+// eds content list | get | propose | put
 const content = program
 	.command("content")
 	.description(
-		"A page's content, in DA or AEM: read it, have the agent change it, write it after a yes",
+		"The site's pages, in DA or AEM: list them, read one, have the agent change it, write it after a yes",
 	);
 const contentFlags = (c: ReturnType<typeof content.command>) =>
 	c
@@ -1029,6 +1029,16 @@ const contentFlags = (c: ReturnType<typeof content.command>) =>
 			"aem",
 		)
 		.option("--agent <agent>", "claude, codex, cursor, ollama or omlx (default: .edsrc.json)");
+contentFlags(
+	content
+		.command("list")
+		.description("The site's pages in DA (DA_TOKEN for access) or AEM, and which are published"),
+).action(async (options) => {
+	await withEvents("content list", async () => {
+		const { contentList } = await import("../commands/content.js");
+		await contentList(options);
+	});
+});
 contentFlags(
 	content
 		.command("get <path>")

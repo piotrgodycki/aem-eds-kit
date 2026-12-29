@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { callAem } from "../../src/lib/aem/call.js";
 import { askAgent } from "../../src/lib/agents/ask.js";
 import { events } from "../../src/lib/events.js";
+import { logger } from "../../src/lib/logger.js";
 import { originRepo } from "../../src/lib/site-pages.js";
 
 vi.mock("../../src/lib/aem/call.js", async (original) => ({
@@ -23,7 +24,7 @@ vi.mock("../../src/lib/agents/detect.js", () => ({
 	detectAgent: async (type?: string) => ({ type: type ?? "claude", path: "agent", name: "agent" }),
 }));
 
-const { contentGet, contentPropose, contentPublish, contentPut } = await import(
+const { contentGet, contentList, contentPropose, contentPublish, contentPut } = await import(
 	"../../src/commands/content.js"
 );
 const author = "author-p1-e2.adobeaemcloud.com";
@@ -130,6 +131,82 @@ describe("eds content in an AEM project", () => {
 		await contentPublish("/quiz", { author });
 		expect(emitted.at(-1)).toMatchObject({ type: "admin", ok: false, status: 403 });
 		expect(process.exitCode).toBe(1);
+	});
+
+	it("lists the site's pages in one read, and says why when it can't", async () => {
+		const row = ["/content/my-site/quiz", "Quiz", null, null, null];
+		vi.mocked(callAem).mockResolvedValueOnce({ status: 200, pages: [row], more: true });
+		await contentList({ author, connection: "studio" });
+		expect(vi.mocked(callAem).mock.calls.map((c) => [c[1], c[2].tool])).toEqual([
+			["studio", "read-api"],
+		]);
+		expect(emitted.at(-1)).toMatchObject({
+			type: "site-pages",
+			source: "aem",
+			more: true,
+			pages: [{ at: "/quiz", path: "/quiz", title: "Quiz", state: "new" }],
+		});
+
+		emitted.length = 0;
+		const said = vi.spyOn(logger, "error").mockImplementation(() => {});
+		for (const [status, why] of [
+			[403, /isn't allowed/],
+			[404, /paths\.json/],
+			[500, /500/],
+		] as const) {
+			process.exitCode = undefined;
+			vi.mocked(callAem).mockResolvedValueOnce({ status });
+			await contentList({ author });
+			expect(process.exitCode).toBe(1);
+			expect(said.mock.lastCall?.[0]).toMatch(why);
+		}
+		vi.mocked(callAem).mockClear();
+		writeFileSync(path.join(process.cwd(), "paths.json"), '{"mappings":["/content/a/x:/x"]}');
+		await contentList({ author });
+		expect(callAem).not.toHaveBeenCalled();
+		expect(emitted.some((e) => e.type === "site-pages")).toBe(false);
+	});
+
+	it("lists a DA site with the state the live site of that name gives", async () => {
+		const asked: string[] = [];
+		vi.stubEnv("DA_TOKEN", "secret");
+		vi.stubGlobal("fetch", async (url: string, init: { headers?: Record<string, string> }) => {
+			asked.push(`${url} ${init.headers?.Authorization ?? ""}`.trim());
+			return url.startsWith("https://admin.da.live/")
+				? Response.json([{ path: "/acme/shop/quiz.html", name: "quiz", ext: "html" }])
+				: new Response(null, { status: 404 });
+		});
+		await contentList({ org: "acme", site: "shop" });
+		vi.unstubAllGlobals();
+		vi.unstubAllEnvs();
+		expect(asked).toEqual([
+			"https://admin.da.live/list/acme/shop Bearer secret",
+			"https://main--shop--acme.aem.live/quiz.plain.html",
+		]);
+		expect(emitted.at(-1)).toMatchObject({
+			type: "site-pages",
+			source: "da",
+			more: false,
+			pages: [{ path: "/quiz", state: "new" }],
+		});
+		expect(callAem).not.toHaveBeenCalled();
+	});
+
+	it("prints each page by the path the other commands take", async () => {
+		writeFileSync(
+			path.join(process.cwd(), "paths.json"),
+			'{"mappings":["/content/a/en/:/","/content/a/es/:/es/"]}',
+		);
+		vi.mocked(callAem).mockResolvedValueOnce({
+			status: 200,
+			more: true,
+			pages: [["/content/a/en/quiz", "Quiz", null, null, "2026-01-02"]],
+		});
+		const out = vi.spyOn(process.stdout, "write").mockReturnValue(true);
+		const warned = vi.spyOn(logger, "warn").mockImplementation(() => {});
+		await contentList({ author });
+		expect(out.mock.calls.map(([line]) => line)).toEqual(["live    /quiz  Quiz\n"]);
+		expect(warned).toHaveBeenCalledOnce();
 	});
 
 	it("goes no further with an agent Adobe doesn't accept", async () => {

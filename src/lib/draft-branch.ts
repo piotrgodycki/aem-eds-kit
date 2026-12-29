@@ -55,6 +55,10 @@ export function previewUrl(remote: { owner: string; repo: string }, branch: stri
 	return `https://${host(branch)}--${host(remote.repo)}--${host(remote.owner)}.aem.page/`;
 }
 
+/** Where visitors read the site: main on aem.live, with no slash at the end. */
+export const liveUrl = (remote: { owner: string; repo: string }): string =>
+	previewUrl(remote, "main").replace(/\.aem\.page\/$/, ".aem.live");
+
 /** The commit a draft's first version branches off: the remote's default branch, else HEAD. */
 export async function baseCommit(git: Git): Promise<string> {
 	for (const ref of ["refs/remotes/origin/HEAD", "HEAD"]) {
