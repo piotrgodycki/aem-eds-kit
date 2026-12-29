@@ -3,6 +3,7 @@ import { readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import chalk from "chalk";
 import { fail, requireProject } from "../lib/command.js";
+import { readProjectConfig, saveProjectConfig } from "../lib/config.js";
 import { events } from "../lib/events.js";
 import { logger } from "../lib/logger.js";
 import { findProjectRoot } from "../lib/project.js";
@@ -212,26 +213,11 @@ async function currentLayers(root: string): Promise<string[]> {
 async function savePageMeta(root: string, raw: unknown): Promise<void> {
 	const { parsePageMeta } = await import("../lib/page-meta.js");
 	const pageMeta = parsePageMeta(raw);
-	const file = path.join(root, ".edsrc.json");
-	let config: Record<string, unknown> = {};
-	try {
-		config = JSON.parse(await readFile(file, "utf-8")) as Record<string, unknown>;
-	} catch {
-		// no config yet
-	}
-	await writeFile(file, `${JSON.stringify({ ...config, pageMeta }, null, 2)}\n`);
+	await saveProjectConfig(root, { ...(await readProjectConfig(root)), pageMeta });
 }
 
-/** pageMeta from the project's .edsrc.json as written, so a mistake in it is reported, not dropped. */
-async function projectPageMeta(root: string): Promise<unknown> {
-	try {
-		return (
-			JSON.parse(await readFile(path.join(root, ".edsrc.json"), "utf-8")) as { pageMeta?: unknown }
-		).pageMeta;
-	} catch {
-		return undefined;
-	}
-}
+/** pageMeta as written, so a mistake in it is reported, not dropped. */
+const projectPageMeta = async (root: string) => (await readProjectConfig(root)).pageMeta;
 
 export async function trackPage(options: TrackPageOptions = {}): Promise<void> {
 	const projectRoot = requireProject();

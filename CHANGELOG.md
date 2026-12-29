@@ -6,6 +6,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+- One value in `.edsrc.json` or `~/.eds/config.json` that `eds` does not expect no longer drops the whole config silently. Only its own section is ignored, in the file that has it, with a warning that names the section and the file (EDS-369)
+- A `.edsrc.json` that is not valid JSON is named in a warning, and `eds track event` and `eds track page --set-page-meta` stop instead of writing over it (EDS-369)
+
 ## [0.4.167] - 2026-12-29
 
 ### Added

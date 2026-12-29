@@ -3,6 +3,7 @@ import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import chalk from "chalk";
 import { requireProject } from "../lib/command.js";
+import { projectAdmin } from "../lib/config.js";
 import { logger } from "../lib/logger.js";
 import { STANDARD_BLOCKS } from "../lib/scaffold/blocks.js";
 import { mergeSectionFilter } from "../lib/scaffold/ue.js";
@@ -40,16 +41,6 @@ async function projectBlocks(projectRoot: string): Promise<string[]> {
 	return (await readdir(dir, { withFileTypes: true }))
 		.filter((e) => e.isDirectory())
 		.map((e) => e.name);
-}
-
-async function readEdsrcAdmin(projectRoot: string): Promise<{ org?: string; site?: string }> {
-	const rc = path.join(projectRoot, ".edsrc.json");
-	if (!existsSync(rc)) return {};
-	try {
-		return JSON.parse(await readFile(rc, "utf-8")).admin ?? {};
-	} catch {
-		return {};
-	}
 }
 
 /** Register seeded blocks in component-filters.json so UE lets authors add them. */
@@ -135,7 +126,7 @@ export async function templateNew(nameArg: string, options: TemplateOptions = {}
 
 	// Route the content per authoring model.
 	if (model === "da") {
-		const admin = await readEdsrcAdmin(projectRoot);
+		const admin = await projectAdmin(projectRoot);
 		const org = options.org ?? admin.org ?? detected.org;
 		const site = options.site ?? admin.site ?? detected.site;
 		const wantPush =
