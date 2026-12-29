@@ -214,6 +214,12 @@ describe("block documentation", () => {
 		expect(await get(README)).toContain("C:\\\\img \\| a\\\\\\|b |");
 	});
 
+	it("keeps a help text with a line break and HTML in one cell, as text", async () => {
+		await put("blocks/article/_article.json", model("Use <h2>\nor less"));
+		await writeBlockReadme(root, "article");
+		expect(await get(README)).toContain("Use &lt;h2> or less |");
+	});
+
 	it("leaves a README it never wrote alone when a change touches the block", async () => {
 		await put(README, "# By hand\n");
 		await refreshReadmes(root, ["blocks/article/article.js"]);
