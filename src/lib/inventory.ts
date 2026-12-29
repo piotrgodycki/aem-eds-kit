@@ -139,6 +139,19 @@ class Finds {
 /** Every first capture group of `re` in `text`. */
 const all = (re: RegExp, text: string) => [...text.matchAll(re)].map((m) => m[1]).filter(Boolean);
 
+const GOOGLE_EVENT = /dataLayer\.push\(\s*\{[^}]*?\bevent\s*:\s*['"`]([\w:./-]+)['"`]/g;
+const ADOBE_EVENT = /adobeDataLayer\.push\(\s*\{[^}]*?\bevent\s*:\s*['"`]([\w:./-]+)['"`]/g;
+const DOM_EVENT =
+	/new CustomEvent\(\s*['"`]([\w:./-]+)['"`]|dispatchEvent\(\s*new Event\(\s*['"`]([\w:./-]+)['"`]/g;
+
+/** The events a script sends: DOM events of its own, and pushes to either data layer. */
+const domEvents = (js: string) => [...js.matchAll(DOM_EVENT)].map((m) => m[1] ?? m[2]);
+export const codeEvents = (js: string) => [
+	...domEvents(js),
+	...all(GOOGLE_EVENT, js),
+	...all(ADOBE_EVENT, js),
+];
+
 function contentSource(fstab: string | null): Inventory["content"] {
 	if (!fstab) return null;
 	try {
@@ -185,18 +198,11 @@ export async function inspectProject(root: string): Promise<Inventory> {
 		for (const [name, re] of THIRD_PARTIES) if (re.test(text)) thirdParties.add(name, rel);
 		if (!isCode) continue;
 		// Data layer: what is pushed, by event name; the layer itself when only data goes in.
-		for (const e of all(/dataLayer\.push\(\s*\{[^}]*?\bevent\s*:\s*['"`]([\w:./-]+)['"`]/g, text))
-			dataLayer.add(`dataLayer: ${e}`, rel);
-		for (const e of all(
-			/adobeDataLayer\.push\(\s*\{[^}]*?\bevent\s*:\s*['"`]([\w:./-]+)['"`]/g,
-			text,
-		))
-			dataLayer.add(`adobeDataLayer: ${e}`, rel);
+		for (const e of all(GOOGLE_EVENT, text)) dataLayer.add(`dataLayer: ${e}`, rel);
+		for (const e of all(ADOBE_EVENT, text)) dataLayer.add(`adobeDataLayer: ${e}`, rel);
 		if (/\bdataLayer\s*=|window\.dataLayer\b/.test(text)) dataLayer.add("dataLayer (Google)", rel);
 		if (/adobeDataLayer/.test(text)) dataLayer.add("adobeDataLayer (Adobe Client Data Layer)", rel);
-		for (const e of all(/new CustomEvent\(\s*['"`]([\w:./-]+)['"`]/g, text)) events.add(e, rel);
-		for (const e of all(/dispatchEvent\(\s*new Event\(\s*['"`]([\w:./-]+)['"`]/g, text))
-			events.add(e, rel);
+		for (const e of domEvents(text)) events.add(e, rel);
 		for (const m of all(/getMetadata\(\s*['"`]([\w:.-]+)['"`]/g, text)) metadata.add(m, rel);
 		for (const m of all(/<meta\s+name=["']([\w:.-]+)["']/g, text)) metadata.add(m, rel);
 		for (const r of all(/sampleRUM\(\s*['"`]([\w:.-]+)['"`]/g, text)) rum.add(r, rel);

@@ -11,6 +11,7 @@ import { stripVTControlCharacters } from "node:util";
 import type { DoctorCheckResult } from "../types/index.js";
 import type { PageText } from "./aem/page-texts.js";
 import type { AskAction } from "./agents/ask.js";
+import type { BlockDocs } from "./block-docs.js";
 import type { ChangedFile } from "./change.js";
 import type { LivePage } from "./live-check.js";
 import type { MigrationScan } from "./migrate/scan.js";
@@ -315,6 +316,11 @@ type EdsEvent =
 			repo: string;
 			branch: string;
 			checks: DoctorCheckResult[];
+	  }
+	| {
+			/** Each block's documentation, read from its code (eds block docs). */
+			type: "block-docs";
+			blocks: BlockDocs[];
 	  }
 	| {
 			/** Pages, views and clicks per block (eds block usage). */

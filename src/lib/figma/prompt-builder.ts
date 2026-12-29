@@ -5,7 +5,7 @@ import { PARTIALS } from "../model/partials.js";
 import { IMAGE_FALLBACK_JS_PATH } from "../scaffold/image-fallback.js";
 import type { FigmaUrlParts } from "../schemas.js";
 
-const PROMPT_VERSION = "0.7.8";
+const PROMPT_VERSION = "0.7.9";
 
 export { PROMPT_VERSION };
 
@@ -342,6 +342,9 @@ export default function decorate(block) {
 /* Map Figma design tokens to CSS custom properties; reuse project tokens below where they match */
 /* Mobile-first; exact values from Step 2 */
 \`\`\`
+
+### \`README.md\`
+Only a \`# Title\` and one or two plain sentences for an author: what the block is for, and when to use each variant. No more: the CLI adds the fields, styles and events from the code.
 ${ueModelSection}${contentSourceSection}
 ## Placeholders & assets: be visible before Universal Editor takes over
 Content images and copy come from **authoring** (the document / DAM via UE), not the repo. Do **not** ship design-tool / scraped CDN URLs (Figma, Framer and Stitch asset links are short-lived) and do **not** bundle content photos into the repo.
@@ -434,7 +437,8 @@ The block already exists in \`blocks/${ctx.blockName}/\` and the author reviewed
 3. Make the smallest change that satisfies the request. Keep everything else byte-for-byte unless the change requires otherwise.
 4. Preserve the EDS conventions already in place: full-width section / constrained inner content, mobile-first, vanilla JS/CSS, block-prefixed class names, \`decorate(block)\` reads authored DOM (no hardcoded copy), accessibility, no \`console.log\`. If the block has a UE model, keep field \`name\`s and \`decorate()\` in sync.
 5. ${designHint || "Use the values already in the files; infer sensibly if the request is purely stylistic."}
-6. **The block must load.** If \`${ctx.blockName}.js\` is empty or has no \`export default function decorate(block)\`, write one that renders the authored content, even when the request only names CSS: without it the block never runs.
+6. **\`README.md\`** starts with one or two sentences on what the block is for. Write them if they are missing, change them only when this change alters what the block is for, and leave the part between the \`eds:docs\` markers to the CLI.
+7. **The block must load.** If \`${ctx.blockName}.js\` is empty or has no \`export default function decorate(block)\`, write one that renders the authored content, even when the request only names CSS: without it the block never runs.
 
 ## Constraints
 - **One pass, then stop**: apply the change, don't loop or re-verify to "pixel perfect"; the author re-checks in the preview and may ask again.

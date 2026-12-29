@@ -7,8 +7,9 @@
  */
 
 import { existsSync } from "node:fs";
-import { mkdir, readdir, rm } from "node:fs/promises";
+import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { HLXIGNORE, ignoringMarkdown } from "./block-docs.js";
 import { acceptMessage, readDraft, versionDir, writeDraft } from "./draft.js";
 import { onPath } from "./on-path.js";
 
@@ -107,12 +108,30 @@ async function commitVersion(
 				env,
 			);
 		}
+		if (existsSync(path.join(dir, "README.md"))) await ignoreReadme(git, parent, index);
 		const tree = await git(["write-tree"], env);
 		const commit = await git(["commit-tree", tree, "-p", parent, "-m", message]);
 		await git(["update-ref", `refs/heads/${branch}`, commit]);
 		return commit;
 	} finally {
 		await rm(index, { force: true });
+	}
+}
+
+/** Keeps READMEs off the site in the commit that brings one. */
+async function ignoreReadme(git: Git, parent: string, index: string): Promise<void> {
+	const before = await git(["show", `${parent}:${HLXIGNORE}`]).catch(() => "");
+	const next = ignoringMarkdown(before);
+	if (!next) return;
+	const file = `${index}-ignore`;
+	try {
+		await writeFile(file, next);
+		const blob = await git(["hash-object", "-w", file]);
+		await git(["update-index", "--add", "--cacheinfo", `100644,${blob},${HLXIGNORE}`], {
+			GIT_INDEX_FILE: index,
+		});
+	} finally {
+		await rm(file, { force: true });
 	}
 }
 

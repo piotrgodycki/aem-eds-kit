@@ -55,6 +55,18 @@
     <p class="lead">All notable changes to this project are documented here. The format is based on <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>, and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
     <p>Each fix links to its issue; the issue links to the pull request that closed it. Source: <a href="https://github.com/piotrgodycki/aem-eds-kit/blob/main/CHANGELOG.md" style="color:var(--accent)">CHANGELOG.md</a>.</p>
 
+    <section class="cl-version" id="unreleased">
+      <h2><a href="https://github.com/piotrgodycki/aem-eds-kit/commits/main">Unreleased</a> <span class="cl-date">on main, not yet on npm</span></h2>
+      <h3>Added</h3>
+      <ul>
+        <li><code>eds block docs [name]</code> reads a block's documentation from its code, with no agent: the fields an author fills in with their help, its styles, files, imports, breakpoints, the events it sends and its last changes. <code>--write</code> keeps it in <code>blocks/&lt;name&gt;/README.md</code>, where your own text above and below stays. <code>--about "&lt;text&gt;"</code> says what the block is for, and <code>--branch</code> writes it on a branch and leaves your files alone. With <code>--json</code> it is a <code>block-docs</code> event (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/375">EDS-375</a>)</li>
+        <li>A block built or changed with the agent comes with its README. The agent writes only what the block is for, in the same run. <code>eds change</code> brings the README of a block it touches up to date. <code>*.md</code> is added to <code>.hlxignore</code>, so READMEs aren't served on the site (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/375">EDS-375</a>)</li>
+      </ul>
+      <h3>Changed</h3>
+      <ul>
+        <li><code>eds pr scope</code> no longer lists a block for testing when only its README changed (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/375">EDS-375</a>)</li>
+      </ul>
+    </section>
     <section class="cl-version" id="v0-4-170">
       <h2><a href="https://www.npmjs.com/package/aem-eds-kit/v/0.4.170">v0.4.170</a> <span class="cl-date">2026-12-29</span></h2>
       <h3>Changed</h3>

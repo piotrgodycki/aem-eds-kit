@@ -7,6 +7,7 @@ import ora from "ora";
 import { detectAgent, detectAllAgents } from "../../lib/agents/detect.js";
 import { invokeAgent, savePromptToFile } from "../../lib/agents/invoke.js";
 import { isLocalAgent } from "../../lib/agents/local.js";
+import { keepReadmesOffSite, writeBlockReadme } from "../../lib/block-docs.js";
 import { fail, requireProject } from "../../lib/command.js";
 import { loadConfig } from "../../lib/config.js";
 import { captureVersion, type Draft, stageBlock, versionDir } from "../../lib/draft.js";
@@ -800,6 +801,9 @@ export async function blockFromDesign(
 		agentType: agent.type,
 	});
 
+	await writeBlockReadme(projectRoot, blockName);
+	await keepReadmesOffSite(projectRoot);
+
 	if (!ok) {
 		logger.warn(
 			`Block "${blockName}" generated with issues: review the output above before publishing.`,
@@ -895,6 +899,7 @@ export async function generateDraft(opts: {
 		}
 		ok = check.ok;
 		await opts.writeMeta(dir);
+		await writeBlockReadme(projectRoot, blockName);
 		version = await captureVersion(projectRoot, blockName, {
 			source: opts.source,
 			feedback: opts.feedback,

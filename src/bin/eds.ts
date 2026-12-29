@@ -803,6 +803,25 @@ block
 		});
 	});
 
+// eds block docs [name]
+block
+	.command("docs [name]")
+	.description(
+		"A block's documentation read from its code, with no agent: fields, styles, files, breakpoints, events and changes (no name: every block)",
+	)
+	.option("--write", "Write it to blocks/<name>/README.md; your own text there stays")
+	.option("--about <text>", "What the block is for, the README's first paragraph (writes it)")
+	.option(
+		"--branch <branch>",
+		"Write it on this branch and push it, e.g. feature/EDS-1; your files stay as they are",
+	)
+	.action(async (name: string | undefined, options) => {
+		await withEvents("block docs", async () => {
+			const { blockDocs } = await import("../commands/block/docs.js");
+			await blockDocs(name, options);
+		});
+	});
+
 // eds block usage
 block
 	.command("usage")

@@ -18,6 +18,10 @@ interface Field {
 	value?: unknown;
 	valueType?: string;
 	options?: Option[];
+	required?: boolean;
+	description?: string;
+	/** The fields of a `container`. */
+	fields?: Field[];
 }
 
 interface Option {
@@ -120,6 +124,81 @@ function fieldsOf(c: Components, id: string): Field[] {
 	return list<Field>(c.models.find((m) => m.id === model)?.fields).filter((f) => f.name);
 }
 
+/** A field as the block's documentation names it. */
+export interface DocField {
+	label: string;
+	/** What the author puts in, in words: "Picture", "One of: Left, Right". */
+	kind: string;
+	required: boolean;
+	help: string;
+	/** What it starts as, when the model says. */
+	value: string;
+}
+
+/** The fields of the block itself, or of one kind of item in it. */
+export interface FieldGroup {
+	/** The item's title; none for the block itself. */
+	item?: string;
+	fields: DocField[];
+}
+
+const KINDS: Record<string, string> = {
+	text: "Text",
+	textarea: "Text",
+	richtext: "Formatted text",
+	reference: "Picture or file",
+	"custom-asset": "Picture or file",
+	"custom-asset-namespace:custom-asset": "Picture or file",
+	"aem-content": "Link",
+	"aem-content-fragment": "Content Fragment",
+	"aem-experience-fragment": "Experience Fragment",
+	"aem-tag": "Tags",
+	boolean: "Yes or no",
+	number: "Number",
+	date: "Date",
+	"date-time": "Date and time",
+};
+
+const optionNames = (options: Option[] | undefined): string[] =>
+	list<Option>(options).flatMap((o) =>
+		o.children ? optionNames(o.children) : [o.name || o.value || ""].filter(Boolean),
+	);
+
+function kindOf(f: Field): string {
+	const names = optionNames(f.options).join(", ");
+	if (names)
+		return `${/^(multiselect|checkbox-group)$/.test(f.component ?? "") ? "Any" : "One"} of: ${names}`;
+	return KINDS[f.component ?? "text"] ?? f.component ?? "Text";
+}
+
+function docFields(fields: Field[], inside = ""): DocField[] {
+	return fields
+		.filter((f) => f.component !== "tab" && !isVariantField(f))
+		.flatMap((f) => {
+			const label = inside + (f.label || f.name);
+			if (f.component === "container") return docFields(list(f.fields), `${label}: `);
+			return {
+				label,
+				kind: kindOf(f),
+				required: f.required === true,
+				help: f.description ?? "",
+				value: typeof f.value === "string" || typeof f.value === "number" ? String(f.value) : "",
+			};
+		});
+}
+
+const itemsOf = (name: string, c: Components) =>
+	list<string>(c.filters.find((f) => f.id === (templateOf(c, name)?.filter ?? name))?.components);
+
+/** What an author fills in: the block's own fields, then each kind of item it can hold. */
+export function blockFields(name: string, c: Components): FieldGroup[] {
+	const items = itemsOf(name, c).map((id) => ({
+		item: c.definitions.find((d) => d.id === id)?.title ?? id,
+		fields: docFields(fieldsOf(c, id)),
+	}));
+	return [{ fields: docFields(fieldsOf(c, name)) }, ...items].filter((g) => g.fields.length);
+}
+
 /**
  * The block's variants: the options its `classes` fields offer the author, else the
  * styles in its CSS, without the states its own script sets (`.tabs.is-open`).
@@ -217,8 +296,7 @@ function modelRows(name: string, c: Components): string[] {
 	const own = cells(fieldsOf(c, name)).map((cell) =>
 		row(template?.["key-value"] ? [esc(cell.name), cell.html] : [cell.html]),
 	);
-	const filter = c.filters.find((f) => f.id === (template?.filter ?? name));
-	const kinds = list<string>(filter?.components)
+	const kinds = itemsOf(name, c)
 		.map((id) => cells(fieldsOf(c, id)).map((cell) => cell.html))
 		.filter((item) => item.length);
 	const items = kinds.length === 1 ? Array(ITEMS).fill(kinds[0]) : kinds;

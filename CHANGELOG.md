@@ -6,6 +6,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- `eds block docs [name]` reads a block's documentation from its code, with no agent: the fields an author fills in with their help, its styles, files, imports, breakpoints, the events it sends and its last changes. `--write` keeps it in `blocks/<name>/README.md`, where your own text above and below stays. `--about "<text>"` says what the block is for, and `--branch` writes it on a branch and leaves your files alone. With `--json` it is a `block-docs` event (EDS-375)
+- A block built or changed with the agent comes with its README. The agent writes only what the block is for, in the same run. `eds change` brings the README of a block it touches up to date. `*.md` is added to `.hlxignore`, so READMEs aren't served on the site (EDS-375)
+
+### Changed
+- `eds pr scope` no longer lists a block for testing when only its README changed (EDS-375)
+
 ## [0.4.170] - 2026-12-29
 
 ### Changed
