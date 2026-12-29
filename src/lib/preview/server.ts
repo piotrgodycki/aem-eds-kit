@@ -1,6 +1,7 @@
-import { createReadStream, existsSync, statSync } from "node:fs";
+import { createReadStream, existsSync, realpathSync, statSync } from "node:fs";
 import http from "node:http";
 import path from "node:path";
+import { isInside } from "../inside.js";
 
 const MIME: Record<string, string> = {
 	".html": "text/html; charset=utf-8",
@@ -57,10 +58,15 @@ function decodedPath(url: string): string | null {
  */
 function servableFile(root: string, urlPath: string): string | null {
 	if (urlPath.includes("\0")) return null;
-	const hidden = urlPath.split(/[\\/]/).some((part) => part.startsWith("."));
-	if (hidden || /\.(pem|key)$/i.test(urlPath)) return null;
+	const isSecret = (file: string) => /(^|[\\/])\./.test(file) || /\.(pem|key)$/i.test(file);
 	const file = path.join(root, urlPath);
-	return file.startsWith(root + path.sep) ? file : null;
+	// The name first, so no path from outside reaches the disk, then where its links lead.
+	if (isSecret(urlPath) || !file.startsWith(root + path.sep)) return null;
+	if (!isInside(root, file)) return null;
+	// A link in the project may be named like any file and lead to a secret.
+	if (existsSync(file) && isSecret(path.relative(realpathSync(root), realpathSync(file))))
+		return null;
+	return file;
 }
 
 /**

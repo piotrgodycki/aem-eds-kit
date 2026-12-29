@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
@@ -34,6 +34,8 @@ describe("the preview server", () => {
 		await write("site/.git/config", "[remote]");
 		await write("site/certs/local.key", "KEY");
 		await write("site-secrets/x.txt", "SIBLING");
+		await symlink(path.join(base, "site/.git"), path.join(base, "site/public"), "junction");
+		await symlink(path.join(base, "site-secrets"), path.join(base, "site/media"), "junction");
 		server = await startServer(path.join(base, "site"), {}, 18_700);
 	});
 	afterAll(async () => {
@@ -59,6 +61,9 @@ describe("the preview server", () => {
 		"/..%5csite-secrets%5cx.txt",
 		"/../site-secrets/x.txt",
 		"/.env%00.js",
+		"/media/x.txt",
+		"/public/config",
+		"/certs/local.pem",
 	])("refuses %s", async (urlPath) => {
 		expect(await get(urlPath)).toMatchObject({ status: 403, body: "Forbidden" });
 	});

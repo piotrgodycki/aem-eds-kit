@@ -15,6 +15,7 @@ import {
 } from "../lib/content.js";
 import { liveUrl } from "../lib/draft-branch.js";
 import { events } from "../lib/events.js";
+import { isInside } from "../lib/inside.js";
 import { logger } from "../lib/logger.js";
 import type { PageList } from "../lib/page-list.js";
 import { originRepo } from "../lib/site-pages.js";
@@ -191,7 +192,7 @@ export async function contentPut(p: string, options: ContentOptions): Promise<vo
 	const at = projectPage(p);
 	if (!at) return;
 	const file = options.file ? path.resolve(at.root, options.file) : "";
-	if (!file.startsWith(at.root + path.sep) || !existsSync(file))
+	if (!file || !isInside(at.root, file) || !existsSync(file))
 		return fail("Name the changed page's file in the project: --file tmp/eds-cli/content/....html");
 	if (await inAem(at.root, options)) {
 		const { aemContentPut } = await import("./content-aem.js");
