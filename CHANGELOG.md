@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.166] - 2026-12-29
+
 ### Added
 - `eds migrate scan [dir]` reads an AEM 6.5 or AEM as a Cloud Service project before a migration, with no agent and no network. Every component gets a kind: nothing to build (plain content), a standard block, a block the agent ports (its own HTL or JSP) or a decision for a person (Content Fragments, commerce, AEM Communities, a form or a browser call that needs AEM, a single page app), with how often the content uses it or which component includes it. It also counts pages, Experience Fragments, templates, policies, Style System styles, dispatcher redirects and backend code. With `--json` it is a `migration-scan` event (EDS-353)
 
@@ -705,6 +707,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/aem-eds-kit/commits/main
+[0.4.166]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.166
 [0.4.161]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.161
 [0.4.160]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.160
 [0.4.159]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.159
