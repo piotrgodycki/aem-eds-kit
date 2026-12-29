@@ -1,18 +1,14 @@
 import chalk from "chalk";
+import { requireProject } from "../lib/command.js";
 import { events } from "../lib/events.js";
 import { type Found, inspectProject } from "../lib/inventory.js";
 import { logger } from "../lib/logger.js";
-import { findProjectRoot } from "../lib/project.js";
 import * as ui from "../lib/ui.js";
 
 /** `eds inspect`: what the project already has, as a report (and an `inventory` event with --json). */
 export async function inspect(): Promise<void> {
-	const root = findProjectRoot();
-	if (!root) {
-		logger.error("Not inside an EDS project (no EDS project markers found).");
-		process.exitCode = 1;
-		return;
-	}
+	const root = requireProject();
+	if (!root) return;
 	const inv = await inspectProject(root);
 	events.emit({ type: "inventory", inventory: inv });
 

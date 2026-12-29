@@ -2,8 +2,8 @@ import { existsSync } from "node:fs";
 import { readdir } from "node:fs/promises";
 import path from "node:path";
 import chalk from "chalk";
+import { requireProject } from "../lib/command.js";
 import { logger } from "../lib/logger.js";
-import { findProjectRoot } from "../lib/project.js";
 import { kebabCaseRegex } from "../lib/schemas.js";
 import { session } from "../lib/session.js";
 
@@ -143,11 +143,8 @@ async function runAction(action: string): Promise<void> {
 			return;
 		}
 		case "preview-block": {
-			const projectRoot = findProjectRoot();
-			if (!projectRoot) {
-				logger.error("Not inside an EDS project (no EDS project markers found).");
-				return;
-			}
+			const projectRoot = requireProject();
+			if (!projectRoot) return;
 			const blocks = await listBlockNames(projectRoot);
 			if (blocks.length === 0) {
 				logger.warn("No blocks found in blocks/.");
@@ -167,11 +164,8 @@ async function runAction(action: string): Promise<void> {
 			return;
 		}
 		case "track": {
-			const projectRoot = findProjectRoot();
-			if (!projectRoot) {
-				logger.error("Not inside an EDS project (no EDS project markers found).");
-				return;
-			}
+			const projectRoot = requireProject();
+			if (!projectRoot) return;
 			const blocks = await listBlockNames(projectRoot);
 			if (blocks.length === 0) {
 				logger.warn("No blocks found in blocks/.");
@@ -186,11 +180,8 @@ async function runAction(action: string): Promise<void> {
 			return;
 		}
 		case "schema": {
-			const projectRoot = findProjectRoot();
-			if (!projectRoot) {
-				logger.error("Not inside an EDS project (no EDS project markers found).");
-				return;
-			}
+			const projectRoot = requireProject();
+			if (!projectRoot) return;
 			const blocks = await listBlockNames(projectRoot);
 			if (blocks.length === 0) {
 				logger.warn("No blocks found in blocks/.");

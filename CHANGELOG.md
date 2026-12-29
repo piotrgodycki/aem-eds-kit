@@ -9,6 +9,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 - `FIGMA_OAUTH_TOKEN`: `eds` reads Figma through REST with the token of a sign-in through a Figma app, next to a personal access token. `figma.token` in the config comes first, then `FIGMA_OAUTH_TOKEN`, then `FIGMA_TOKEN` (EDS-359)
 
+### Changed
+- Every command stops and finds the project the same way, through `fail()` and `requireProject()` in `src/lib/command.ts`, instead of 44 copies of the project check and 150 hand-written error exits. What the CLI prints is the same. The interactive menu now also ends with exit code 1 when it is run outside a project (EDS-365)
+
 ## [0.4.166] - 2026-12-29
 
 ### Added

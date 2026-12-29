@@ -6,6 +6,7 @@ import {
 	isEmptyDir,
 	resolveBoilerplate,
 } from "../lib/boilerplate.js";
+import { fail } from "../lib/command.js";
 import { logger } from "../lib/logger.js";
 import { onPath } from "../lib/on-path.js";
 import { BOILERPLATES } from "../lib/sandbox/github.js";
@@ -33,11 +34,7 @@ export async function newProject(dir: string | undefined, options: NewOptions = 
 
 	let target = dir?.trim();
 	if (!target) {
-		if (!interactive) {
-			logger.error("Pass a folder: `eds new <dir>`.");
-			process.exitCode = 1;
-			return;
-		}
+		if (!interactive) return fail("Pass a folder: `eds new <dir>`.");
 		target = (
 			await input({
 				message: "Folder for the new project",
@@ -67,11 +64,8 @@ export async function newProject(dir: string | undefined, options: NewOptions = 
 	const bp = resolveBoilerplate(choice, options.ue);
 
 	const abs = path.resolve(target);
-	if (!(await isEmptyDir(abs))) {
-		logger.error(`${target} already exists and isn't empty - refusing to clone into it.`);
-		process.exitCode = 1;
-		return;
-	}
+	if (!(await isEmptyDir(abs)))
+		return fail(`${target} already exists and isn't empty - refusing to clone into it.`);
 
 	logger.info(
 		ui.heading("Cloning", `${bp.label}${options.ref ? `@${options.ref}` : ""}  →  ${target}`),
@@ -85,9 +79,7 @@ export async function newProject(dir: string | undefined, options: NewOptions = 
 			stdio: interactive ? "inherit" : "pipe",
 		});
 	} catch (err) {
-		logger.error((err as Error).message);
-		process.exitCode = 1;
-		return;
+		return fail((err as Error).message);
 	}
 
 	const w = ui.columnWidth(["folder", "source", "history", "origin"]);
