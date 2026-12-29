@@ -1,7 +1,64 @@
-# Coding Standards & Agent Retro Log
+# Coding Standards
+
+Two parts. **How the code is laid out** is the map: read it before you add or change code, and copy the file it names. **The retro log** below it is the list of things an agent got wrong here, each turned into a rule.
+
+## How the code is laid out
+
+| Where | What lives there |
+|---|---|
+| `src/bin/eds.ts` | Every command and flag, and nothing else. Each action imports its command only when it runs, inside `withEvents`. |
+| `src/commands/` | The CLI's side of a command: read the flags, call `src/lib`, print. One file per command group, `block/` for `eds block …`. |
+| `src/lib/` | The logic, with no knowledge of flags. This is what the tests call. |
+| `src/types/` | Types several modules share (`AgentType`, `AgentInfo`). A type that belongs to one schema lives beside it in `src/lib/schemas.ts`. |
+| `tests/lib/`, `tests/commands/` | Tests, named after the file they cover. |
+
+The pair to copy for a new command is `src/commands/change.ts` with `src/lib/change.ts`: a thin command over a library that checks what comes from outside.
+
+### One way to do each job
+
+| Job | How | Where |
+|---|---|---|
+| Stop with an error | `return fail("…")`. It logs and sets the exit code. Never `process.exit`: output still being written would be cut off. | `src/lib/command.ts` |
+| Find the project | `const root = requireProject(); if (!root) return;` | `src/lib/command.ts` |
+| Say something to a person | `logger`, which writes to stderr. stdout is for data only. | `src/lib/logger.ts` |
+| Say something to a tool (`--json`) | `events.emit({ type: … })`, with the event's shape added to the `EdsEvent` union. Every `type` is used once. | `src/lib/events.ts` |
+| Read settings | `loadConfig(root)`: checked, the global config with the project's on top. | `src/lib/config.ts` |
+| Read or save `.edsrc.json` as written | `readProjectConfig`, `saveProjectConfig`, for the keys the schema does not hold (`pageMeta`, `events`). | `src/lib/config.ts` |
+| Run a program | Resolve it with `onPath("git")` first, so a file planted in the project is never run. | `src/lib/on-path.ts` |
+| Run git | `git(root, args)` when a failure means "no answer", `gitIn(root)` when it must throw. The cause of a failure is `lastLine(error)`. | `src/lib/git.ts`, `src/lib/draft-branch.ts` |
+| Start a process an agent steers | Give it `withoutTokens()` as its environment. | `src/lib/agents/env.ts` |
+| Use a name from outside in a path | Check it first: `kebabCaseRegex` for a block, `CHANGE_ID` for a change, `badBranchName` for a branch. | `src/lib/schemas.ts`, `src/lib/change.ts`, `src/lib/draft-branch.ts` |
+| Use Playwright, pngjs or pixelmatch | `loadOptional`, `loadImageLibs`: they are not dependencies, the project may have them. | `src/lib/optional-dep.ts` |
+
+If the job you have is in this table, use what it names. If you find a second way in the code, it is a leftover: move it over in your change.
+
+### Words that mean two things
+
+| Word | It can mean |
+|---|---|
+| events | `src/lib/events.ts` is the `--json` stream. `custom-events.ts`, `event-shape.ts`, `track-events.ts` and `events` in `.edsrc.json` are analytics events. |
+| sandbox | `src/lib/sandbox/` and `eds sandbox` are throwaway GitHub repositories. `src/lib/agents/os-sandbox.ts` isolates an agent's process. |
+| auth | `src/lib/sandbox/auth.ts` keeps the GitHub token. `src/lib/scrape/auth.ts` keeps browser sessions. |
+| preview | `src/commands/preview.ts` calls the Admin API. `src/commands/block/preview.ts` and `src/lib/preview/` are the local server. `previewUrl` is the address on aem.page. |
+| schema | `src/lib/schemas.ts` holds zod schemas. `src/lib/schema/` writes schema.org JSON-LD. |
+| figma | `src/lib/figma/` also holds what every design source shares (`prompt-builder.ts`, `design-source.ts`, `breakpoints.ts`). |
+
+### Adding a command
+
+1. The logic goes in `src/lib/<name>.ts`, with a test in `tests/lib/<name>.test.ts`.
+2. The command goes in `src/commands/<name>.ts`: `requireProject`, call the library, `fail` on a problem, `logger` for people, `events.emit` for tools.
+3. Register it in `src/bin/eds.ts` inside `withEvents`, importing the command in the action.
+4. A new event gets its shape in `src/lib/events.ts`.
+5. Docs in the same pull request: `CHANGELOG.md`, `README.md`, `site/docs.html`.
+6. Someone other than the author reviews the tests (see the first entry of the log).
+
+---
+
+## The retro log
 
 A living log of **every meaningful thing the agent got wrong** on this project,
-distilled into rules so the same mistake isn't repeated.
+distilled into rules so the same mistake isn't repeated. A rule that is replaced
+is deleted, not labelled.
 
 Method (Matt Pocock's "retro"): after a working session, look back over the
 conversation for the moments where the **user had to correct course**: a
@@ -60,8 +117,7 @@ PR template's checklist covers the rest.
 ### Track every bug as an issue, fix it through its own PR
 **What changed:** The user asked to open issues/PRs for the bugs found and close
 them by merging, so it's visible which bugs were fixed. Branches are named
-`feature/EDS-001` / `bug/EDS-002`. This replaces "commit straight to `main`"
-below.
+`feature/EDS-001` / `bug/EDS-002`.
 
 **Rule:** For each bug or feature, open a GitHub issue titled `EDS-NNN: …`
 (label `bug` or `enhancement`; keep `EDS-NNN` equal to the issue number). Work on
@@ -124,15 +180,6 @@ it (`scripts/changelog-release.mjs`), regenerates the site's changelog, tags it 
 creates the GitHub release. So keep writing changelog entries under Unreleased.
 
 ## 2026-10-13
-
-### Git: commit straight to `main` on this repo (superseded 2026-10-19)
-**What went wrong:** Asked to commit, the agent auto-created a feature branch
-(`fix/site-eds-logo`) following generic "always use a feature branch + PR"
-guidance. The user rejected the call and said "na maina" (commit to main).
-
-**Rule:** On this project, commit directly to `main`. Do **not** create feature
-branches unless explicitly asked. Still never `push` without explicit
-confirmation, and still show `git status` + `git diff --staged` before committing.
 
 ### Small UI tweaks: check the obvious CSS quirk before over-diagnosing
 **What went wrong:** For "popraw to na /docs" (a terse request with a screenshot
