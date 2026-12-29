@@ -7,8 +7,9 @@
  */
 
 import { existsSync } from "node:fs";
-import { mkdir, readdir, rm } from "node:fs/promises";
+import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { HLXIGNORE, ignoringMarkdown } from "./block-docs.js";
 import { acceptMessage, readDraft, versionDir, writeDraft } from "./draft.js";
 import { onPath } from "./on-path.js";
 
@@ -71,6 +72,14 @@ export async function baseCommit(git: Git): Promise<string> {
 	throw new Error("This project's git repository has no commits yet.");
 }
 
+/** The branch's last commit, here or on origin, else the one it will start from. */
+export const branchTip = (git: Git, branch: string) => {
+	const commit = (ref: string) => git(["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]);
+	return commit(`refs/heads/${branch}`)
+		.catch(() => commit(`refs/remotes/origin/${branch}`))
+		.catch(() => baseCommit(git));
+};
+
 async function filesUnder(dir: string, prefix = ""): Promise<string[]> {
 	const out: string[] = [];
 	for (const e of await readdir(dir, { withFileTypes: true })) {
@@ -93,9 +102,7 @@ async function commitVersion(
 	message: string,
 ): Promise<string> {
 	const git = await gitIn(root);
-	const parent = await git(["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`]).catch(() =>
-		baseCommit(git),
-	);
+	const parent = await branchTip(git, branch);
 	const index = path.join(root, "tmp", "eds-cli", `draft-index-${name}`);
 	const env = { GIT_INDEX_FILE: index };
 	try {
@@ -111,12 +118,30 @@ async function commitVersion(
 				env,
 			);
 		}
+		if (existsSync(path.join(dir, "README.md"))) await ignoreReadme(git, parent, index);
 		const tree = await git(["write-tree"], env);
 		const commit = await git(["commit-tree", tree, "-p", parent, "-m", message]);
 		await git(["update-ref", `refs/heads/${branch}`, commit]);
 		return commit;
 	} finally {
 		await rm(index, { force: true });
+	}
+}
+
+/** Keeps READMEs off the site in the commit that brings one. */
+async function ignoreReadme(git: Git, parent: string, index: string): Promise<void> {
+	const before = await git(["show", `${parent}:${HLXIGNORE}`]).catch(() => "");
+	const next = ignoringMarkdown(before);
+	if (!next) return;
+	const file = `${index}-ignore`;
+	try {
+		await writeFile(file, next);
+		const blob = await git(["hash-object", "-w", file]);
+		await git(["update-index", "--add", "--cacheinfo", `100644,${blob},${HLXIGNORE}`], {
+			GIT_INDEX_FILE: index,
+		});
+	} finally {
+		await rm(file, { force: true });
 	}
 }
 
@@ -211,19 +236,18 @@ export async function pushBranch(git: Git, branch: string): Promise<string | nul
 /**
  * Commit project files as they are on disk onto `branch` (made from the default
  * branch the first time) with a private index, and push it. The working tree
- * and the current branch are never touched.
+ * and the current branch are never touched. `from` holds the files when they
+ * aren't in the working tree.
  */
 export async function commitFilesOnBranch(
 	root: string,
 	branch: string,
 	files: string[],
 	message: string,
+	from = root,
 ): Promise<{ branch: string; commit: string; preview?: string; pushed: boolean }> {
 	const git = await gitIn(root);
-	const base = await baseCommit(git);
-	const parent = await git(["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`]).catch(
-		() => base,
-	);
+	const parent = await branchTip(git, branch);
 	const index = path.join(root, "tmp", "eds-cli", "branch-index");
 	await mkdir(path.dirname(index), { recursive: true });
 	const env = { GIT_INDEX_FILE: index };
@@ -231,8 +255,8 @@ export async function commitFilesOnBranch(
 	try {
 		await git(["read-tree", parent], env);
 		for (const rel of files) {
-			if (existsSync(path.join(root, rel))) {
-				const blob = await git(["hash-object", "-w", path.join(root, rel)]);
+			if (existsSync(path.join(from, rel))) {
+				const blob = await git(["hash-object", "-w", path.join(from, rel)]);
 				await git(["update-index", "--add", "--cacheinfo", `100644,${blob},${rel}`], env);
 			} else await git(["rm", "--cached", "-q", "--ignore-unmatch", rel], env);
 		}

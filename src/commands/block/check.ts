@@ -4,8 +4,8 @@ import { logger } from "../../lib/logger.js";
 import { auditRoute, type Finding } from "../../lib/preview/content-check.js";
 import * as ui from "../../lib/ui.js";
 import {
+	blocksToCheck,
 	FRAME_PREFIX,
-	listPreviewableBlocks,
 	loadBlockForPreview,
 	startBlockFrameServer,
 	startFrameServer,
@@ -64,7 +64,12 @@ export async function blockCheck(
 	const projectRoot = requireProject();
 	if (!projectRoot) return;
 
-	const names = name ? [name] : await listPreviewableBlocks(projectRoot);
+	let names: string[];
+	try {
+		names = await blocksToCheck(projectRoot, name);
+	} catch (err) {
+		return fail((err as Error).message);
+	}
 	if (!names.length) {
 		logger.warn("No previewable blocks to check.");
 		return;

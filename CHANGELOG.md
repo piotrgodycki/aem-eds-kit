@@ -7,7 +7,22 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Changed
-- Internal: comments that only labelled the next line are gone, five doc comments moved to the function they describe, and three that were no longer true are corrected (EDS-388)
+- Internal: comments that only labelled the next line are gone, two doc comments moved to the function they describe, and three that were no longer true are corrected (EDS-388)
+
+## [0.4.182] - 2026-12-29
+
+### Fixed
+- `eds block check` and `eds block test` fail for a block that has no code in `blocks/`. Before, a mistyped name printed a summary of zero and passed, in CI too (EDS-383)
+- `eds block test --threshold` takes a ratio from 0 to 1 and refuses anything else. Before, a value such as `abc` let every difference pass (EDS-383)
+
+## [0.4.181] - 2026-12-29
+
+### Added
+- `eds block docs [name]` reads a block's documentation from its code, with no agent: the fields an author fills in with their help, its styles, files, imports, breakpoints, the events it sends and its last changes. `--write` keeps it in `blocks/<name>/README.md`, where your own text above and below stays. `--about "<text>"` says what the block is for, and `--branch` writes it on a branch and leaves your files alone. With `--json` it is a `block-docs` event (EDS-375)
+- A block built or changed with the agent comes with its README. The agent writes only what the block is for, in the same run. `eds change` brings the README of a block it touches up to date. `*.md` is added to `.hlxignore`, so READMEs aren't served on the site (EDS-375)
+
+### Changed
+- `eds pr scope` no longer lists a block for testing when only its README changed (EDS-375)
 
 ## [0.4.180] - 2026-12-29
 
@@ -773,6 +788,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/aem-eds-kit/commits/main
+[0.4.182]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.182
+[0.4.181]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.181
 [0.4.180]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.180
 [0.4.179]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.179
 [0.4.178]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.178

@@ -16,12 +16,7 @@ import {
 	screenshotRoute,
 } from "../../lib/preview/visual.js";
 import * as ui from "../../lib/ui.js";
-import {
-	FRAME_PREFIX,
-	listPreviewableBlocks,
-	loadBlockForPreview,
-	startFrameServer,
-} from "./preview.js";
+import { blocksToCheck, FRAME_PREFIX, loadBlockForPreview, startFrameServer } from "./preview.js";
 
 interface TestOptions {
 	widths?: string;
@@ -57,11 +52,21 @@ export async function visualTest(
 		return;
 	}
 
-	const names = name ? [name] : await listPreviewableBlocks(projectRoot);
+	let names: string[];
+	try {
+		names = await blocksToCheck(projectRoot, name);
+	} catch (err) {
+		return fail((err as Error).message);
+	}
 	if (!names.length) {
 		logger.warn("No previewable blocks to test.");
 		return;
 	}
+
+	const asked = options.threshold?.trim() ?? "0.01";
+	const threshold = asked === "" ? Number.NaN : Number(asked);
+	if (!(threshold >= 0 && threshold <= 1))
+		return fail(`--threshold is a ratio from 0 to 1, such as 0.01. Got "${options.threshold}".`);
 
 	const port = Number.parseInt(options.port ?? "8788", 10);
 	const server = await startFrameServer(
@@ -69,7 +74,6 @@ export async function visualTest(
 		options.widths,
 		Number.isFinite(port) ? port : 8788,
 	);
-	const threshold = Number.parseFloat(options.threshold ?? "0.01");
 	const diffOut = path.join(projectRoot, "tmp", "eds-cli", "visual-diff");
 
 	logger.logoOnce(ui.logo("Visual test"));

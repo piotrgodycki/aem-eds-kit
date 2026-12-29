@@ -60,6 +60,15 @@ describe("blockFromDesign - preview breakpoints in .eds-meta.json", () => {
 		process.exitCode = undefined;
 	});
 
+	it("writes the block's README and keeps it off the site", async () => {
+		agentWrites();
+		await blockFromDesign(FIGMA_URL, { name: "hero", yes: true });
+		expect(await readFile(path.join(h.root, "blocks", "hero", "README.md"), "utf-8")).toContain(
+			"- Files: `_hero.json`, `hero.css`, `hero.js`",
+		);
+		expect(await readFile(path.join(h.root, ".hlxignore"), "utf-8")).toBe("*.md\n");
+	});
+
 	it("keeps the breakpoints the agent read from the design", async () => {
 		agentWrites({
 			breakpoints: [

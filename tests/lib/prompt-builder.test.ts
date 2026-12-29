@@ -1,6 +1,10 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { buildPrompt, PROMPT_VERSION } from "../../src/lib/figma/prompt-builder.js";
+import {
+	buildPrompt,
+	buildRefinePrompt,
+	PROMPT_VERSION,
+} from "../../src/lib/figma/prompt-builder.js";
 
 const FIXTURE_ROOT = path.resolve("tests/fixtures/sample-eds-project");
 
@@ -79,5 +83,19 @@ describe("buildPrompt", () => {
 
 		expect(prompt).toContain("no node selected");
 		expect(prompt).not.toContain("nodeId:");
+	});
+});
+
+describe("the block's README", () => {
+	it("asks for what the block is for, and leaves the rest to the CLI", async () => {
+		const first = await buildPrompt({
+			blockName: "hero",
+			figma: { fileKey: "ABC", nodeId: "1:2" },
+			withUeModel: true,
+			projectRoot: FIXTURE_ROOT,
+		});
+		expect(first).toMatch(/### `README\.md`\nOnly a `# Title` and one or two plain sentences/);
+		const round = buildRefinePrompt({ blockName: "hero", feedback: "Bigger title" });
+		expect(round).toMatch(/README\.md.*leave the part between the `eds:docs` markers to the CLI/);
 	});
 });
