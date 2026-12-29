@@ -905,11 +905,13 @@
       </section>
 
       <section class="cmd" id="cdn">
-        <h2>eds cdn <span class="accent">setup | check</span></h2>
+        <h2>eds cdn <span class="accent">setup | check | show</span></h2>
         <p>Put your own CDN in front of the site the way Adobe's BYO CDN guides say, then check the live domain before go-live. <code>setup &lt;type&gt; --host &lt;domain&gt;</code> writes <code>cdn/&lt;type&gt;/</code> for Cloudflare (Adobe's worker and its variables in <code>wrangler.toml</code>), Fastly (the VCL snippets), Akamai (the Property Manager settings), CloudFront (the cache and origin request policies and the function that strips <code>Age</code> and <code>X-Robots-Tag</code>) or Adobe's managed CDN. Every one points at <code>main--&lt;repo&gt;--&lt;owner&gt;.aem.live</code> (from the GitHub remote, or <code>--origin</code>) and sends <code>X-Forwarded-Host</code> and <code>X-Push-Invalidation: enabled</code>. A <code>push-invalidation.example.json</code> holds the configuration service's <code>cdn.json</code> with placeholders for the credentials, which the kit never asks for.</p>
         <p><code>check &lt;domain&gt;</code> reads the live domain and lists each finding with its fix: HTTP redirects to HTTPS with a 301 keeping path and query, the home page is served by Edge Delivery, <code>Age</code> is removed, no <code>noindex</code> header leaks to pages, compression is on, query parameters reach the origin, <code>robots.txt</code> is the production one with a sitemap, <code>sitemap.xml</code> and the favicon are served, a missing page is a real 404, and the other host (www or apex) redirects. It exits 1 when something blocks go-live. With <code>--json</code> it emits <code>cdn-setup</code> and <code>cdn-check</code> events.</p>
+        <p><code>show [folder]</code> lists the rules of Adobe's own CDN that a repository holds: redirects, origins, traffic rules and changed headers, from the YAML files with <code>kind: CDN</code> that Cloud Manager deploys. Each rule has its file and line, and the environments it is limited to. These files are often in another repository than the site, so the folder can be any repository. It only reads: links out of the folder aren't followed, and a value that may be a secret is shown as <code>(hidden)</code>. With <code>--json</code> it emits a <code>cdn-config</code> event.</p>
         <pre><span class="c">$</span> eds cdn setup fastly --host www.example.com
-<span class="c">$</span> eds cdn check www.example.com</pre>
+<span class="c">$</span> eds cdn check www.example.com
+<span class="c">$</span> eds cdn show ../acme-cloud</pre>
       </section>
 
       <section class="cmd" id="rum">

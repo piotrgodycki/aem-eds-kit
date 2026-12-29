@@ -57,6 +57,10 @@
 
     <section class="cl-version" id="unreleased">
       <h2><a href="https://github.com/piotrgodycki/aem-eds-kit/commits/main">Unreleased</a> <span class="cl-date">on main, not yet on npm</span></h2>
+      <h3>Added</h3>
+      <ul>
+        <li><code>eds cdn show [folder]</code> lists the CDN rules a repository holds: redirects, origins, traffic rules and changed headers of Adobe's own CDN (YAML files with <code>kind: CDN</code>), each with its file and line. The folder can be another repository than the site's. It only reads, and leaves out values that may be secrets. With <code>--json</code> it is a <code>cdn-config</code> event (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/390">EDS-390</a>)</li>
+      </ul>
       <h3>Fixed</h3>
       <ul>
         <li><code>eds block check</code> and <code>eds block test</code> fail for a block that has no code in <code>blocks/</code>. Before, a mistyped name printed a summary of zero and passed, in CI too (<a href="https://github.com/piotrgodycki/aem-eds-kit/issues/383">EDS-383</a>)</li>

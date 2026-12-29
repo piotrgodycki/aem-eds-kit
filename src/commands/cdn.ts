@@ -1,7 +1,9 @@
+import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import chalk from "chalk";
 import { CDN_TYPES, type CdnType, cdnCheck, cdnFiles, hostName } from "../lib/cdn.js";
+import { type CdnRule, readCdnConfig } from "../lib/cdn-config.js";
 import { fail, requireProject } from "../lib/command.js";
 import { githubRepo } from "../lib/draft-branch.js";
 import { events } from "../lib/events.js";
@@ -71,4 +73,35 @@ export async function cdnCheckCommand(domain: string): Promise<void> {
 				),
 	);
 	if (failed) process.exitCode = 1;
+}
+
+function showRules(title: string, rules: CdnRule[]): void {
+	if (!rules.length) return;
+	logger.info(ui.heading(title, `${rules.length}`));
+	for (const r of rules) {
+		const env = r.env ? `, ${r.env.join(", ")} only` : "";
+		logger.info(`  ${r.when} ${chalk.dim("→")} ${r.does}`);
+		logger.info(chalk.dim(`      ${r.file}:${r.line}${env}`));
+	}
+}
+
+/** `eds cdn show [folder]`: the CDN settings a repository holds. It needn't be an Edge Delivery project. */
+export async function cdnShow(folder = "."): Promise<void> {
+	const root = path.resolve(folder);
+	if (!existsSync(root)) return fail(`There's no folder ${root}.`);
+	const config = await readCdnConfig(root);
+	events.emit({ type: "cdn-config", config });
+	for (const p of config.problems) logger.warn(`${p.file} can't be read: ${p.message}`);
+	for (const s of config.setups)
+		logger.info(ui.accentLine(s.type, `${s.host ?? ""} cdn/${s.type}/README.md`));
+	if (!config.files.length && !config.setups.length) {
+		logger.info(
+			"No CDN settings here: no YAML file with kind: CDN, and no cdn/ from eds cdn setup.",
+		);
+		return;
+	}
+	showRules("Redirects", config.redirects);
+	showRules("Origins", config.origins);
+	showRules("Traffic rules", config.traffic);
+	showRules("Headers and paths", config.changes);
 }
