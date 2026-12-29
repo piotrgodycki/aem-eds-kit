@@ -55,12 +55,12 @@ const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 const plain = (v: unknown): string =>
 	v === undefined || v === null || typeof v === "object"
 		? "a value eds doesn't know"
-		: String(v).replace(/\p{Cc}/gu, "");
+		: String(v).replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, "");
 
 /** An address without the parts that can carry a password: the user before the host, and what follows ? or #. */
 const address = (v: unknown): string =>
 	plain(v)
-		.replace(/[?#].*$/, "?…")
+		.replace(/[?#].*$/s, "?…")
 		.replace(/(^|\/\/)[^/\s]*@/g, "$1");
 
 /** Every YAML file under a folder. Links aren't followed, so nothing outside it is read. */
@@ -221,7 +221,7 @@ function child(doc: Document, node: unknown, key: string): unknown {
 /** Adds one file's rules to the result, and says whether it is a CDN file. Throws when it can't be read. */
 function addRules(config: CdnConfig, file: string, text: string): boolean {
 	const lines = new LineCounter();
-	const doc = parseDocument(text, { lineCounter: lines });
+	const doc = parseDocument(text, { lineCounter: lines, logLevel: "error" });
 	const error = doc.errors[0];
 	// The parser's own message quotes the file, and with it maybe a secret.
 	if (error) throw new Error(`Not valid YAML, line ${lines.linePos(error.pos[0]).line}.`);

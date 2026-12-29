@@ -186,7 +186,7 @@ data:
 data:
   redirects:
     rules:
-${[`//${at}a.com/x`, `https://u:p@hunter2@a.com`, `https://a.com/go/https://${at}b.com`, "https://a.com/#hunter2"].map((l) => `      - { name: r, when: "*", action: { location: "${l}" } }`).join("\n")}
+${[`//${at}a.com/x`, `https://u:p@hunter2@a.com`, `https://a.com/go/https://${at}b.com`, "https://a.com/#hunter2\\L"].map((l) => `      - { name: r, when: "*", action: { location: "${l}" } }`).join("\n")}
       - { name: q, when: { reqProperty: queryString, like: "a=hunter2" }, action: { location: /a } }
       - { name: u, when: { reqProperty: url, like: "/a?t=hunter2" }, action: { location: /a } }
       - { name: m, when: { reqProperty: path, matches: "^/(a|b)?/c" }, action: { location: /a } }
