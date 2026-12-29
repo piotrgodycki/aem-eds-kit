@@ -207,7 +207,7 @@ Provide frames or variants at these widths (matching EDS conventions):
 
 | Breakpoint | Width | Name |
 |---|---|---|
-| Mobile | 402px | `hero-banner/mobile` |
+| Mobile | 390px | `hero-banner/mobile` |
 | Tablet | 768px | `hero-banner/tablet` |
 | Desktop | 1920px | `hero-banner/desktop` |
 

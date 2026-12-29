@@ -17,7 +17,7 @@ describe("the widths a block is previewed at", () => {
 	afterEach(() => rm(root, { recursive: true, force: true }));
 
 	it("are an iPhone, a tablet and Full HD without a design", async () => {
-		expect(await widths()).toEqual([402, 768, 1920]);
+		expect(await widths()).toEqual([390, 768, 1920]);
 	});
 
 	it("are the design's own when it has them", async () => {
