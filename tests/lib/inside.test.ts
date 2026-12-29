@@ -158,6 +158,18 @@ describe("a link that leads out of the project", () => {
 		expect(() => findProjectRoot(site)).toThrow(path.join(".claude", "x", "deep"));
 	});
 
+	it("is found in a skipped folder further down", () => {
+		linkDir(other, path.join(site, "packages", "a", ".claude", "x", "deep"));
+		linkDir(path.join(site, "packages", "a", ".claude", "x"), path.join(site, "blocks", "banner"));
+		expect(() => findProjectRoot(site)).toThrow("leads outside this project");
+	});
+
+	it.skipIf(process.platform === "win32")("may lead to a file in a skipped folder", () => {
+		write(path.join(site, ".claude", "CLAUDE.md"), "");
+		symlinkSync(path.join(site, ".claude", "CLAUDE.md"), path.join(site, "CLAUDE.md"));
+		expect(findProjectRoot(site)).toBe(site);
+	});
+
 	it("lets a block come from a package", () => {
 		write(path.join(site, "node_modules", "pkg", "banner", "banner.js"));
 		linkDir(path.join(site, "node_modules", "pkg", "banner"), path.join(site, "blocks", "banner"));
