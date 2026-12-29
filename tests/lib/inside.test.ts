@@ -61,6 +61,7 @@ beforeEach(() => {
 afterEach(() => {
 	vi.restoreAllMocks();
 	vi.unstubAllEnvs();
+	vi.unstubAllGlobals();
 	process.exitCode = undefined;
 	rmSync(base, { recursive: true, force: true });
 });
@@ -76,10 +77,16 @@ describe("a name that is a path", () => {
 	});
 
 	it("doesn't clone a sandbox outside the current folder", async () => {
+		// No way to GitHub, so nothing is created there should the check be gone.
+		const fetched = vi.fn().mockRejectedValue(new Error("no network"));
+		vi.stubGlobal("fetch", fetched);
+		for (const name of ["PATH", "GH_TOKEN", "GITHUB_TOKEN"]) vi.stubEnv(name, "");
 		const error = vi.spyOn(logger, "error").mockImplementation(() => {});
-		await sandboxNew("../other/site", { yes: true });
-		expect(error).toHaveBeenCalledWith(`"../other/site" isn't a repository name.`);
-		expect(process.exitCode).toBe(1);
+		for (const name of ["../other/site", "site/../../other", "..", "--upload-pack=x"]) {
+			await sandboxNew(name, { yes: true });
+			expect(error).toHaveBeenLastCalledWith(`"${name}" isn't a repository name.`);
+		}
+		expect(fetched).not.toHaveBeenCalled();
 	});
 
 	it("doesn't set aside or read a folder outside the project as a draft", async () => {
