@@ -34,6 +34,16 @@ describe("buildPrompt", () => {
 		expect(prompt).toContain("margin: 0");
 	});
 
+	it("caps the content at its own width in the design, not at the frame's", async () => {
+		const prompt = await buildPrompt({
+			figma: { fileKey: "abc123" },
+			blockName: "card",
+			projectRoot: FIXTURE_ROOT,
+			withUeModel: false,
+		});
+		expect(prompt).toContain("Cap the content at the width it has in the design");
+	});
+
 	it("includes existing tokens from styles.css", async () => {
 		const prompt = await buildPrompt({
 			figma: { fileKey: "abc123" },
