@@ -2,6 +2,7 @@ import { existsSync, watch } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import chalk from "chalk";
+import { fail, requireProject } from "../../lib/command.js";
 import { events } from "../../lib/events.js";
 import { logger } from "../../lib/logger.js";
 import { openUrl } from "../../lib/open-url.js";
@@ -21,7 +22,6 @@ import {
 	withVariant,
 } from "../../lib/preview/sample.js";
 import { startServer } from "../../lib/preview/server.js";
-import { findProjectRoot } from "../../lib/project.js";
 import { stopHint, waitForStop } from "../../lib/session.js";
 import * as ui from "../../lib/ui.js";
 
@@ -296,25 +296,19 @@ export async function startPreview(
 	name: string,
 	options: PreviewOptions = {},
 ): Promise<PreviewHandle | null> {
-	const projectRoot = findProjectRoot();
-	if (!projectRoot) {
-		logger.error("Not inside an EDS project (no EDS project markers found).");
-		process.exitCode = 1;
-		return null;
-	}
+	const projectRoot = requireProject();
+	if (!projectRoot) return null;
 
 	const blockDir = options.blockDir ?? path.join(projectRoot, "blocks", name);
 	if (!existsSync(blockDir)) {
-		logger.error(`Block "${name}" not found at ${path.relative(projectRoot, blockDir)}/.`);
-		process.exitCode = 1;
+		fail(`Block "${name}" not found at ${path.relative(projectRoot, blockDir)}/.`);
 		return null;
 	}
 	if (
 		!existsSync(path.join(blockDir, `${name}.css`)) &&
 		!existsSync(path.join(blockDir, `${name}.js`))
 	) {
-		logger.error(`Block "${name}" has no ${name}.css / ${name}.js to preview.`);
-		process.exitCode = 1;
+		fail(`Block "${name}" has no ${name}.css / ${name}.js to preview.`);
 		return null;
 	}
 
@@ -421,12 +415,8 @@ export async function previewBlock(name: string, options: PreviewOptions = {}): 
  * next reload (the watcher refreshes the browser automatically).
  */
 export async function galleryPreview(options: PreviewOptions = {}): Promise<void> {
-	const projectRoot = findProjectRoot();
-	if (!projectRoot) {
-		logger.error("Not inside an EDS project (no EDS project markers found).");
-		process.exitCode = 1;
-		return;
-	}
+	const projectRoot = requireProject();
+	if (!projectRoot) return;
 
 	const load = async (names: string[]) => {
 		const blocks = await Promise.all(

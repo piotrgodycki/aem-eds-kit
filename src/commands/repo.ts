@@ -1,26 +1,18 @@
+import { fail, requireProject } from "../lib/command.js";
 import { githubRepo } from "../lib/draft-branch.js";
 import { events } from "../lib/events.js";
 import { git } from "../lib/git.js";
 import { logger } from "../lib/logger.js";
-import { findProjectRoot } from "../lib/project.js";
 import { assess, fetchBranchRules, readCodeOwners } from "../lib/repo-rules.js";
 import { getToken } from "../lib/sandbox/auth.js";
 import * as ui from "../lib/ui.js";
 
 /** `eds repo check`: who can change the default branch, and who must approve. */
 export async function repoCheck(): Promise<void> {
-	const root = findProjectRoot();
-	if (!root) {
-		logger.error("Not inside an EDS project (no EDS project markers found).");
-		process.exitCode = 1;
-		return;
-	}
+	const root = requireProject();
+	if (!root) return;
 	const remote = githubRepo((await git(root, ["remote", "get-url", "origin"])) ?? "");
-	if (!remote) {
-		logger.error("The project's origin isn't a GitHub repository.");
-		process.exitCode = 1;
-		return;
-	}
+	if (!remote) return fail("The project's origin isn't a GitHub repository.");
 	const { branch, rules } = await fetchBranchRules(remote.owner, remote.repo, await getToken());
 	const checks = assess(branch, rules, await readCodeOwners(root));
 	const repo = `${remote.owner}/${remote.repo}`;

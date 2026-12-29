@@ -13,11 +13,12 @@ import {
 	discardChange,
 	readChange,
 } from "../lib/change.js";
+import { fail, requireProject } from "../lib/command.js";
 import { loadConfig } from "../lib/config.js";
 import { badBranchName } from "../lib/draft-branch.js";
 import { events } from "../lib/events.js";
+import { lastLine } from "../lib/git.js";
 import { logger } from "../lib/logger.js";
-import { findProjectRoot } from "../lib/project.js";
 import type { AgentType } from "../types/index.js";
 
 interface RoundOptions {
@@ -29,19 +30,8 @@ interface RoundOptions {
 /** How much of a diff goes in one event; the files and their line counts are always complete. */
 const DIFF_LIMIT = 400_000;
 
-function fail(message: string): void {
-	logger.error(message);
-	process.exitCode = 1;
-}
-
-function projectRoot(): string | null {
-	const root = findProjectRoot();
-	if (!root) fail("Not inside an EDS project (no EDS project markers found).");
-	return root ?? null;
-}
-
 async function open(id: string): Promise<{ root: string; change: Change } | null> {
-	const root = projectRoot();
+	const root = requireProject();
 	if (!root) return null;
 	const change = await readChange(root, id);
 	if (change) return { root, change };
@@ -138,7 +128,7 @@ export async function changePropose(
 	request: string | undefined,
 	options: RoundOptions,
 ): Promise<void> {
-	const root = projectRoot();
+	const root = requireProject();
 	if (root) await round(root, request, options);
 }
 
@@ -185,7 +175,7 @@ export async function changeAccept(id: string, options: { branch?: string }): Pr
 		);
 	} catch (err) {
 		const e = err as { stderr?: string; message: string };
-		fail(`Accept failed: ${(e.stderr || e.message).trim().split("\n").pop()}`);
+		fail(`Accept failed: ${lastLine(e)}`);
 	}
 }
 

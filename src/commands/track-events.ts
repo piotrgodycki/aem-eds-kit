@@ -7,10 +7,10 @@
 import { existsSync } from "node:fs";
 import { readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { fail, requireProject } from "../lib/command.js";
 import { type EventDefs, parseEvent, parseEvents } from "../lib/custom-events.js";
 import { events } from "../lib/events.js";
 import { logger } from "../lib/logger.js";
-import { findProjectRoot } from "../lib/project.js";
 import { choiceEvents, instrumentJs, savedChoice } from "../lib/track.js";
 import * as ui from "../lib/ui.js";
 
@@ -65,12 +65,8 @@ interface TrackEventOptions {
 
 /** `eds track event <name> --fields <json> | --remove` */
 export async function trackEvent(name: string, options: TrackEventOptions): Promise<void> {
-	const root = findProjectRoot();
-	if (!root) {
-		logger.error("Not inside an EDS project (no EDS project markers found).");
-		process.exitCode = 1;
-		return;
-	}
+	const root = requireProject();
+	if (!root) return;
 	const config = await readConfig(root);
 	let defs: EventDefs;
 	try {
@@ -85,9 +81,7 @@ export async function trackEvent(name: string, options: TrackEventOptions): Prom
 			if (bad) throw new Error(bad);
 		}
 	} catch (err) {
-		logger.error((err as Error).message);
-		process.exitCode = 1;
-		return;
+		return fail((err as Error).message);
 	}
 
 	const using = (await blockUses(root)).filter((u) => u.events.includes(name));
@@ -150,19 +144,13 @@ export async function trackEvent(name: string, options: TrackEventOptions): Prom
 
 /** `eds track events`: the project's events and the blocks that push each one. */
 export async function trackEvents(): Promise<void> {
-	const root = findProjectRoot();
-	if (!root) {
-		logger.error("Not inside an EDS project (no EDS project markers found).");
-		process.exitCode = 1;
-		return;
-	}
+	const root = requireProject();
+	if (!root) return;
 	let defs: EventDefs;
 	try {
 		defs = await projectEvents(root);
 	} catch (err) {
-		logger.error((err as Error).message);
-		process.exitCode = 1;
-		return;
+		return fail((err as Error).message);
 	}
 	const uses = usesByEvent(await blockUses(root));
 	events.emit({ type: "events", defs, uses });

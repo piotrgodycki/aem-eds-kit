@@ -1,5 +1,6 @@
 import chalk from "chalk";
 import { hostName } from "../lib/cdn.js";
+import { fail } from "../lib/command.js";
 import { previewUrl } from "../lib/draft-branch.js";
 import { events } from "../lib/events.js";
 import { checkLivePages, pagesToCheck } from "../lib/live-check.js";
@@ -28,13 +29,10 @@ export async function auditLive(
 	options: { domain?: string; blocks?: string[] },
 ): Promise<void> {
 	const origin = await liveOrigin(options.domain);
-	if (!origin) {
-		logger.error(
+	if (!origin)
+		return fail(
 			"No GitHub remote to find the live site from: name it with --domain www.example.com",
 		);
-		process.exitCode = 1;
-		return;
-	}
 	const blocks = options.blocks ?? [];
 	const site = blocks.length ? await readSitePages([origin], new Set(blocks)) : { pages: [] };
 	const pages = await checkLivePages(origin, pagesToCheck(paths, blocks, site.pages, MAX_PAGES));

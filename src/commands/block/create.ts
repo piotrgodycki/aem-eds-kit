@@ -2,8 +2,8 @@ import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import chalk from "chalk";
+import { fail, requireProject } from "../../lib/command.js";
 import { logger } from "../../lib/logger.js";
-import { findProjectRoot } from "../../lib/project.js";
 import { kebabCaseRegex } from "../../lib/schemas.js";
 
 interface CreateBlockOptions {
@@ -83,29 +83,14 @@ function ueModelFor(name: string): string {
 }
 
 export async function createBlock(name: string, options: CreateBlockOptions = {}): Promise<void> {
-	if (!kebabCaseRegex.test(name)) {
-		logger.error(
-			`Invalid block name "${name}". Use kebab-case (e.g., "hero-banner", "card-list").`,
-		);
-		process.exitCode = 1;
-		return;
-	}
+	if (!kebabCaseRegex.test(name))
+		return fail(`Invalid block name "${name}". Use kebab-case (e.g., "hero-banner", "card-list").`);
 
-	const projectRoot = findProjectRoot();
-	if (!projectRoot) {
-		logger.error(
-			"Not inside an EDS project (no EDS project markers found). Run this from your project root.",
-		);
-		process.exitCode = 1;
-		return;
-	}
+	const projectRoot = requireProject("Run this from your project root.");
+	if (!projectRoot) return;
 
 	const blocksDir = path.join(projectRoot, "blocks", name);
-	if (existsSync(blocksDir)) {
-		logger.error(`Block "${name}" already exists at ${blocksDir}`);
-		process.exitCode = 1;
-		return;
-	}
+	if (existsSync(blocksDir)) return fail(`Block "${name}" already exists at ${blocksDir}`);
 
 	await mkdir(blocksDir, { recursive: true });
 

@@ -1,9 +1,9 @@
 import chalk from "chalk";
 import { type BlockUsage, blockTraffic, countPages } from "../../lib/block-usage.js";
+import { fail, requireProject } from "../../lib/command.js";
 import { events } from "../../lib/events.js";
 import { git } from "../../lib/git.js";
 import { logger } from "../../lib/logger.js";
-import { findProjectRoot } from "../../lib/project.js";
 import { fetchBundles } from "../../lib/rum.js";
 import { projectBlocks, readSitePages, siteOrigins } from "../../lib/site-pages.js";
 import * as ui from "../../lib/ui.js";
@@ -15,19 +15,12 @@ interface UsageOptions {
 
 /** `eds block usage`: pages, views, clicks and the last change per block. */
 export async function blockUsage(options: UsageOptions): Promise<void> {
-	const root = findProjectRoot();
-	if (!root) {
-		logger.error("Not inside an EDS project (no EDS project markers found).");
-		process.exitCode = 1;
-		return;
-	}
+	const root = requireProject();
+	if (!root) return;
 	const blocks = await projectBlocks(root);
 	const domain = options.domain?.trim().toLowerCase();
-	if (domain && !/^[a-z0-9.-]+$/.test(domain)) {
-		logger.error("The domain is a host name, e.g. www.example.com");
-		process.exitCode = 1;
-		return;
-	}
+	if (domain && !/^[a-z0-9.-]+$/.test(domain))
+		return fail("The domain is a host name, e.g. www.example.com");
 	const days = Math.min(31, Math.max(1, Number.parseInt(options.days ?? "30", 10) || 30));
 	const key = process.env.EDS_RUM_DOMAINKEY;
 
