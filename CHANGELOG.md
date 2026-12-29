@@ -11,6 +11,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The search for the project no longer leaves the git repository it started in. With `EDS_CONFINED_ONLY=1` it doesn't leave the current folder, so run `eds` in the project's root there (EDS-363)
 - Codex's sandbox lets it write only the block's folder, its own `~/.codex` and temporary files. Before, it could write anywhere outside your home folder. When Codex or Node is installed under `~/Library`, `~/.local` or `~/Documents`, only the tool's own folder in there is readable, not the whole of it (EDS-363)
 - `eds` refuses an agent that can't be kept inside the project: Cursor, Codex on Windows or without bubblewrap, and a Claude Code without `--restricted`. `--allow-outside` runs it anyway. When you name no agent, `eds` picks one it may run (EDS-379)
+- `eds sandbox new` refuses a name that is a path, where it used to clone into a folder outside the current one (EDS-379)
 - Codex and the project's linters no longer see `EDS_TRACKER_TOKEN` and `STUDIO_KEY` (EDS-363)
 
 ## [0.4.173] - 2026-12-29

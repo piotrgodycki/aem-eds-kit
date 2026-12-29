@@ -14,6 +14,7 @@ import { loadBlockForPreview, startBlockFrameServer } from "../../src/commands/b
 import { contentPut } from "../../src/commands/content.js";
 import { draftDiscard } from "../../src/commands/draft.js";
 import { modelAdd } from "../../src/commands/model.js";
+import { sandboxNew } from "../../src/commands/sandbox.js";
 import { schemaBlock } from "../../src/commands/schema.js";
 import { openSpec } from "../../src/commands/template-preview.js";
 import { trackBlock } from "../../src/commands/track.js";
@@ -72,6 +73,13 @@ describe("a name that is a path", () => {
 		await expect(draftDiscard("../../../../other")).rejects.toThrow("isn't a block name");
 		await expect(discardDraft(site, "../../../../other")).rejects.toThrow("isn't a block name");
 		expect(readdirSync(other)).toEqual(["other.js"]);
+	});
+
+	it("doesn't clone a sandbox outside the current folder", async () => {
+		const error = vi.spyOn(logger, "error").mockImplementation(() => {});
+		await sandboxNew("../other/site", { yes: true });
+		expect(error).toHaveBeenCalledWith(`"../other/site" isn't a repository name.`);
+		expect(process.exitCode).toBe(1);
 	});
 
 	it("doesn't set aside or read a folder outside the project as a draft", async () => {
