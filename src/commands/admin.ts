@@ -1,6 +1,6 @@
+import { fail, requireProject } from "../lib/command.js";
 import { loadConfig } from "../lib/config.js";
 import { logger } from "../lib/logger.js";
-import { findProjectRoot } from "../lib/project.js";
 import * as ui from "../lib/ui.js";
 
 /**
@@ -9,12 +9,8 @@ import * as ui from "../lib/ui.js";
  * come from `.edsrc.json` (`admin.org/site/ref`).
  */
 export async function adminWizard(initialOp?: "preview" | "publish"): Promise<void> {
-	const projectRoot = findProjectRoot();
-	if (!projectRoot) {
-		logger.error("Not inside an EDS project (no EDS project markers found).");
-		process.exitCode = 1;
-		return;
-	}
+	const projectRoot = requireProject();
+	if (!projectRoot) return;
 
 	logger.logoOnce(ui.logo("Admin API: preview / publish"));
 
@@ -41,11 +37,8 @@ export async function adminWizard(initialOp?: "preview" | "publish"): Promise<vo
 	});
 	const paths = pathsRaw.split(/[\s,]+/).filter(Boolean);
 
-	if (!org || !site || paths.length === 0) {
-		logger.error("org, site and at least one path are required.");
-		process.exitCode = 1;
-		return;
-	}
+	if (!org || !site || paths.length === 0)
+		return fail("org, site and at least one path are required.");
 
 	logger.info(ui.heading("Summary"));
 	const w = ui.columnWidth(["operation", "org", "site", "ref", "paths"]);

@@ -1,5 +1,6 @@
 import path from "node:path";
 import chalk from "chalk";
+import { fail } from "../lib/command.js";
 import { events } from "../lib/events.js";
 import { logger } from "../lib/logger.js";
 import type { ComponentKind } from "../lib/migrate/core-components.js";
@@ -31,11 +32,8 @@ function componentLine(c: ScannedComponent, width: number): string {
 export async function migrateScan(dirArg: string | undefined): Promise<void> {
 	const root = path.resolve(dirArg ?? ".");
 	const scan = await scanAemProject(root);
-	if (!scan) {
-		logger.error(`No AEM project in ${root}: it has no jcr_root folder with content in it.`);
-		process.exitCode = 1;
-		return;
-	}
+	if (!scan)
+		return fail(`No AEM project in ${root}: it has no jcr_root folder with content in it.`);
 	events.emit({ type: "migration-scan", scan });
 
 	const inUse = (c: ScannedComponent) => c.uses > 0 || c.includedBy !== undefined;

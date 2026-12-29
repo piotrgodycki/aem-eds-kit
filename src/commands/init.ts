@@ -2,9 +2,9 @@ import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import chalk from "chalk";
+import { fail, requireProject } from "../lib/command.js";
 import { originUrl } from "../lib/git.js";
 import { logger } from "../lib/logger.js";
-import { findProjectRoot } from "../lib/project.js";
 import { writeCiWorkflow } from "../lib/scaffold/ci.js";
 import { writeEnv } from "../lib/scaffold/env.js";
 import {
@@ -145,14 +145,10 @@ async function externalSteps(authoring: Authoring): Promise<void> {
  * wizard when flags are omitted. Writes fstab only when the model needs it.
  */
 export async function initProject(options: InitOptions = {}): Promise<void> {
-	const projectRoot = findProjectRoot();
-	if (!projectRoot) {
-		logger.error(
-			"Not inside an EDS project (no EDS project markers found). Clone an EDS boilerplate first, then run this from its root.",
-		);
-		process.exitCode = 1;
-		return;
-	}
+	const projectRoot = requireProject(
+		"Clone an EDS boilerplate first, then run this from its root.",
+	);
+	if (!projectRoot) return;
 
 	await logger.logoOnceAnimated("Project setup");
 
@@ -186,13 +182,10 @@ export async function initProject(options: InitOptions = {}): Promise<void> {
 	// 2/4 - authoring model: the flag, else detected from fstab.yaml / paths.json
 	// (preselected interactively; with --yes it has to be detectable).
 	const detected = options.authoring ? undefined : await detectAuthoring(projectRoot);
-	if (!options.authoring && !interactive && !detected) {
-		logger.error(
+	if (!options.authoring && !interactive && !detected)
+		return fail(
 			"Couldn't detect the authoring model (no fstab.yaml mountpoint or paths.json). Pass --authoring ue|da|gdrive|sharepoint.",
 		);
-		process.exitCode = 1;
-		return;
-	}
 	if (detected) logger.info(chalk.dim(`  Detected: ${AUTHORING_NAMES[detected]}`));
 	const authoring =
 		options.authoring ??

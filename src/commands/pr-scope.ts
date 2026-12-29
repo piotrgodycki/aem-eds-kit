@@ -1,9 +1,9 @@
+import { fail, requireProject } from "../lib/command.js";
 import { previewUrl } from "../lib/draft-branch.js";
 import { events } from "../lib/events.js";
 import { git } from "../lib/git.js";
 import { logger } from "../lib/logger.js";
 import { classifyFiles, pagesForBlocks, scopeMarkdown } from "../lib/pr-scope.js";
-import { findProjectRoot } from "../lib/project.js";
 import { originRepo, projectBlocks, readSitePages, siteOrigins } from "../lib/site-pages.js";
 
 interface ScopeOptions {
@@ -24,12 +24,8 @@ async function defaultBase(root: string): Promise<string> {
  * authoring changes, each page linked on the branch's preview.
  */
 export async function prScope(options: ScopeOptions): Promise<void> {
-	const root = findProjectRoot();
-	if (!root) {
-		logger.error("Not inside an EDS project (no EDS project markers found).");
-		process.exitCode = 1;
-		return;
-	}
+	const root = requireProject();
+	if (!root) return;
 	const base = options.base ?? (await defaultBase(root));
 	const head = options.head ?? "HEAD";
 	const diff = await git(root, ["diff", "--name-only", `${base}...${head}`]);
@@ -37,9 +33,7 @@ export async function prScope(options: ScopeOptions): Promise<void> {
 		diff === null &&
 		!(await git(root, ["rev-parse", "--verify", "--quiet", `${base}^{commit}`]))
 	) {
-		logger.error(`There is no ${base} to compare with. Pass --base.`);
-		process.exitCode = 1;
-		return;
+		return fail(`There is no ${base} to compare with. Pass --base.`);
 	}
 	const scope = classifyFiles(diff ? diff.split("\n") : []);
 	const domain = options.domain?.trim().toLowerCase();

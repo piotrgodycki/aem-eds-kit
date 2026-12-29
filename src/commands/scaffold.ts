@@ -1,9 +1,9 @@
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { fail, requireProject } from "../lib/command.js";
 import { originUrl } from "../lib/git.js";
 import { logger } from "../lib/logger.js";
-import { findProjectRoot } from "../lib/project.js";
 import { type BlockTemplate, blockById, STANDARD_BLOCKS } from "../lib/scaffold/blocks.js";
 import { writeCiWorkflow } from "../lib/scaffold/ci.js";
 import { invalidOwners, writeCodeOwners } from "../lib/scaffold/codeowners.js";
@@ -46,12 +46,8 @@ async function writeJson(file: string, data: Json): Promise<void> {
  * existing component-definition/models/filters.
  */
 export async function scaffoldUe(): Promise<void> {
-	const projectRoot = findProjectRoot();
-	if (!projectRoot) {
-		logger.error("Not inside an EDS project (no EDS project markers found).");
-		process.exitCode = 1;
-		return;
-	}
+	const projectRoot = requireProject();
+	if (!projectRoot) return;
 
 	logger.logoOnce(ui.logo("Scaffold - Universal Editor"));
 
@@ -121,12 +117,8 @@ export async function scaffoldUe(): Promise<void> {
  * Image blocks also get the shared image fallback when the project lacks it.
  */
 export async function scaffoldBlocks(names?: string[]): Promise<void> {
-	const projectRoot = findProjectRoot();
-	if (!projectRoot) {
-		logger.error("Not inside an EDS project (no EDS project markers found).");
-		process.exitCode = 1;
-		return;
-	}
+	const projectRoot = requireProject();
+	if (!projectRoot) return;
 
 	logger.logoOnce(ui.logo("Scaffold: standard blocks"));
 
@@ -183,12 +175,8 @@ export async function scaffoldBlocks(names?: string[]): Promise<void> {
  * gatekeeper. Deterministic, no agent.
  */
 export async function scaffoldCi(): Promise<void> {
-	const projectRoot = findProjectRoot();
-	if (!projectRoot) {
-		logger.error("Not inside an EDS project (no EDS project markers found).");
-		process.exitCode = 1;
-		return;
-	}
+	const projectRoot = requireProject();
+	if (!projectRoot) return;
 
 	logger.logoOnce(ui.logo("Scaffold - CI workflow"));
 
@@ -214,22 +202,15 @@ export async function scaffoldCi(): Promise<void> {
  * repository, so "Require review from Code Owners" means a developer approves.
  */
 export async function scaffoldCodeowners(owners: string[]): Promise<void> {
-	const projectRoot = findProjectRoot();
-	if (!projectRoot) {
-		logger.error("Not inside an EDS project (no EDS project markers found).");
-		process.exitCode = 1;
-		return;
-	}
+	const projectRoot = requireProject();
+	if (!projectRoot) return;
 	const invalid = invalidOwners(owners);
-	if (!owners.length || invalid.length) {
-		logger.error(
+	if (!owners.length || invalid.length)
+		return fail(
 			invalid.length
 				? `Not a GitHub user or team: ${invalid.join(", ")}. Use @login or @org/team`
 				: "Name the developers who approve, e.g. eds scaffold codeowners @acme/eds-devs",
 		);
-		process.exitCode = 1;
-		return;
-	}
 
 	logger.logoOnce(ui.logo("Scaffold - CODEOWNERS"));
 	const res = await writeCodeOwners(projectRoot, owners);
@@ -255,12 +236,8 @@ export async function scaffoldCodeowners(owners: string[]): Promise<void> {
  * detection, cq-tags readers). Deterministic, no agent.
  */
 export async function scaffoldHelpers(ids?: string[]): Promise<void> {
-	const projectRoot = findProjectRoot();
-	if (!projectRoot) {
-		logger.error("Not inside an EDS project (no EDS project markers found).");
-		process.exitCode = 1;
-		return;
-	}
+	const projectRoot = requireProject();
+	if (!projectRoot) return;
 
 	logger.logoOnce(ui.logo("Scaffold - helpers"));
 
@@ -311,12 +288,8 @@ interface ScaffoldEnvOptions {
  * AEM_PORT / AEM_PAGES_URL). Never overwrites, always gitignored.
  */
 export async function scaffoldEnv(options: ScaffoldEnvOptions = {}): Promise<void> {
-	const projectRoot = findProjectRoot();
-	if (!projectRoot) {
-		logger.error("Not inside an EDS project (no EDS project markers found).");
-		process.exitCode = 1;
-		return;
-	}
+	const projectRoot = requireProject();
+	if (!projectRoot) return;
 
 	logger.logoOnce(ui.logo("Scaffold - .env"));
 
@@ -349,12 +322,8 @@ export async function scaffoldEnv(options: ScaffoldEnvOptions = {}): Promise<voi
  * multi-field support. Never overwrites.
  */
 export async function scaffoldXwalk(): Promise<void> {
-	const projectRoot = findProjectRoot();
-	if (!projectRoot) {
-		logger.error("Not inside an EDS project (no EDS project markers found).");
-		process.exitCode = 1;
-		return;
-	}
+	const projectRoot = requireProject();
+	if (!projectRoot) return;
 
 	logger.logoOnce(ui.logo("Scaffold - xwalk.json"));
 

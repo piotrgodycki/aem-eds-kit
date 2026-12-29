@@ -2,12 +2,12 @@ import { existsSync, watch } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import chalk from "chalk";
+import { fail, requireProject } from "../lib/command.js";
 import { githubRepo, previewUrl } from "../lib/draft-branch.js";
 import { events } from "../lib/events.js";
 import { originUrl } from "../lib/git.js";
 import { logger } from "../lib/logger.js";
 import { startServer } from "../lib/preview/server.js";
-import { findProjectRoot } from "../lib/project.js";
 import { waitForStop } from "../lib/session.js";
 import { parseSpec, type TemplateSpec, templatePage } from "../lib/template/spec.js";
 import * as ui from "../lib/ui.js";
@@ -52,19 +52,13 @@ async function fromSite(site: string | null, urlPath: string) {
 	return fallback ? { body: fallback, type: "text/html; charset=utf-8" } : undefined;
 }
 
-/** The project and the checked spec, or null after saying what is wrong. */
+/** The project and the checked spec, or nothing after saying what is wrong. */
 export async function openSpec(specFile: string) {
-	const root = findProjectRoot();
+	const root = requireProject();
+	if (!root) return undefined;
 	const file = path.resolve(specFile);
-	if (!root) {
-		logger.error("Not inside an EDS project (no EDS project markers found).");
-	} else if (!existsSync(file)) {
-		logger.error(`No template spec at ${specFile}.`);
-	} else {
-		return { root, file, spec: parseSpec(await readFile(file, "utf-8")) };
-	}
-	process.exitCode = 1;
-	return null;
+	if (!existsSync(file)) return fail(`No template spec at ${specFile}.`);
+	return { root, file, spec: parseSpec(await readFile(file, "utf-8")) };
 }
 
 /** Serve the template's page, built from the spec on every request. `script` is added at its end. */
@@ -151,8 +145,7 @@ export async function templateShot(
 		events.emit({ type: "template-shot", name: spec.name, file: picture });
 		logger.success(`${spec.title} → ${path.relative(root, picture)}`);
 	} catch (err) {
-		logger.error((err as Error).message);
-		process.exitCode = 1;
+		fail((err as Error).message);
 	} finally {
 		await server.close();
 	}

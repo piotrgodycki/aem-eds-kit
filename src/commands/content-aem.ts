@@ -15,6 +15,7 @@ import {
 } from "../lib/aem/page-texts.js";
 import { askAgent } from "../lib/agents/ask.js";
 import { detectAgent } from "../lib/agents/detect.js";
+import { fail } from "../lib/command.js";
 import { loadConfig } from "../lib/config.js";
 import { type SectionChange, sectionText } from "../lib/content.js";
 import { events } from "../lib/events.js";
@@ -37,18 +38,12 @@ interface AemPage {
 	call: (tool: "read-api" | "write-api", code: string) => Promise<Record<string, unknown>>;
 }
 
-function fail(message: string): null {
-	logger.error(message);
-	process.exitCode = 1;
-	return null;
-}
-
-/** The page in AEM and the agent that reaches it, or null with the reason logged. */
+/** The page in AEM and the agent that reaches it, or nothing with the reason logged. */
 async function aemPage(
 	root: string,
 	page: string,
 	options: ContentOptions,
-): Promise<AemPage | null> {
+): Promise<AemPage | undefined> {
 	const author = authorHost(options.author ?? (await detectAuthoring(root)).mountpoint ?? "");
 	if (!author) return fail("Name your AEM author: --author author-p1-e2.adobeaemcloud.com");
 	const file = path.join(root, "paths.json");
@@ -90,7 +85,7 @@ export async function aemContentGet(root: string, p: string, options: ContentOpt
 		for (const t of texts) process.stdout.write(`${t.section} ${t.block} ${t.field}: ${t.text}\n`);
 }
 
-async function readTexts(page: AemPage): Promise<PageText[] | null> {
+async function readTexts(page: AemPage): Promise<PageText[] | undefined> {
 	const answer = await page.call("read-api", readTextsScript(page.contentPath));
 	const problem = aemProblem(answer.status, page.page);
 	return problem ? fail(problem) : (answer.texts as PageText[]);
@@ -110,10 +105,10 @@ export async function aemContentPropose(root: string, p: string, options: Conten
 		options.model ?? (ownAgent ? page.config.model : undefined),
 	);
 	const answer = reply === null ? null : parseTextsAnswer(reply, texts);
-	if (!answer) {
-		fail("The agent didn't answer with the changed texts. Ask again, or say it differently.");
-		return;
-	}
+	if (!answer)
+		return fail(
+			"The agent didn't answer with the changed texts. Ask again, or say it differently.",
+		);
 	const dir = path.join(root, "tmp", "eds-cli", "content");
 	await mkdir(dir, { recursive: true });
 	const file = path.join(dir, `${p.slice(1).replace(/[/]/g, "__") || "index"}-${Date.now()}.json`);
@@ -146,20 +141,13 @@ export async function aemContentPut(
 	const page = await aemPage(root, p, options);
 	if (!page) return;
 	const proposal = JSON.parse(await readFile(file, "utf-8")) as TextProposal;
-	if (proposal.contentPath !== page.contentPath) {
-		fail(`That change is for another page than ${p}.`);
-		return;
-	}
-	if (proposal.changes.length === 0) {
-		fail("There is nothing to write: the change has no texts.");
-		return;
-	}
+	if (proposal.contentPath !== page.contentPath)
+		return fail(`That change is for another page than ${p}.`);
+	if (proposal.changes.length === 0)
+		return fail("There is nothing to write: the change has no texts.");
 	const { status } = await page.call("write-api", writeTextsScript(proposal));
 	const problem = aemProblem(status, p);
-	if (problem) {
-		fail(problem);
-		return;
-	}
+	if (problem) return fail(problem);
 	const repo = await originRepo(root);
 	const preview = repo ? await previewPage({ org: repo.owner, site: repo.repo }, p) : null;
 	const url = preview?.ok ? (preview.previewUrl ?? null) : null;
