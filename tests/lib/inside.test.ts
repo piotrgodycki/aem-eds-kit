@@ -26,10 +26,12 @@ import {
 	undoVersion,
 } from "../../src/lib/draft.js";
 import { designImageFor } from "../../src/lib/fidelity.js";
+import { urlCachePath } from "../../src/lib/figma/design-source.js";
 import { isInside } from "../../src/lib/inside.js";
 import { logger } from "../../src/lib/logger.js";
 import { baselineDir } from "../../src/lib/preview/visual.js";
 import { findProjectRoot } from "../../src/lib/project.js";
+import { writeEnv } from "../../src/lib/scaffold/env.js";
 
 let base = "";
 let site = "";
@@ -148,6 +150,27 @@ describe("a link that leads out of the project", () => {
 		expect(() => findProjectRoot(site)).toThrow("x.git");
 	});
 
+	it("is found in a skipped folder that another link opens", () => {
+		linkDir(other, path.join(site, ".claude", "x", "deep"));
+		linkDir(path.join(site, ".claude"), path.join(site, ".claude", "x", "circle"));
+		expect(findProjectRoot(site)).toBe(site);
+		linkDir(path.join(site, ".claude", "x"), path.join(site, "blocks", "banner"));
+		expect(() => findProjectRoot(site)).toThrow(path.join(".claude", "x", "deep"));
+	});
+
+	it("lets a block come from a package", () => {
+		write(path.join(site, "node_modules", "pkg", "banner", "banner.js"));
+		linkDir(path.join(site, "node_modules", "pkg", "banner"), path.join(site, "blocks", "banner"));
+		linkDir(site, path.join(site, "node_modules", "pkg", "banner", "circle"));
+		expect(findProjectRoot(site)).toBe(site);
+	});
+
+	it.skipIf(process.platform === "win32")("makes no file through a .env that is one", async () => {
+		symlinkSync(path.join(other, "made"), path.join(site, ".env"));
+		expect((await writeEnv(site)).created).toBe(false);
+		expect(readdirSync(other)).toEqual(["other.js"]);
+	});
+
 	it.skipIf(process.platform === "win32")("stops eds when it leads to nowhere", () => {
 		symlinkSync(path.join(base, "gone"), path.join(site, "tmp"));
 		expect(() => findProjectRoot(site)).toThrow("outside this project");
@@ -220,6 +243,12 @@ describe("a draft's files", () => {
 		write(path.join(site, "design.png"));
 		const from = (source: object) =>
 			designImageFor(site, { name: "hero", status: "open", versions: [], source });
+		linkDir(other, path.join(site, "tmp", "eds-cli", "design-cache"));
+		const url = "https://acme.com/";
+		write(path.join(other, "file__1-2.png"));
+		write(path.join(other, path.basename(urlCachePath(site, url), ".json").concat(".png")));
+		expect(from({ figma: { fileKey: "file", nodeId: "1-2" } })).toBeNull();
+		expect(from({ designRef: url })).toBeNull();
 		expect(from({ designRef: "design.png" })).toBe(path.join(site, "design.png"));
 		expect(from({ designRef: "../other/design.png" })).toBeNull();
 		expect(from({ designRef: path.join(other, "design.png") })).toBeNull();

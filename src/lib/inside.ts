@@ -37,14 +37,27 @@ export function checkBlockName(name: string): string {
 const NOT_OURS =
 	/^(node_modules|\.git|\.env.*|\.agents|\.claude|\.codex|\.cursor|\.idea|\.vscode)$/;
 
-/** The first link anywhere in the project that leads out of it. */
-function linkOut(root: string, folder = ""): string | undefined {
+/** The folder a link leads to, when it is among the skipped ones and so isn't walked in its own place. */
+function skippedTarget(root: string, link: string): string | undefined {
+	const target = path.relative(realpathSync(root), realpathSync(path.join(root, link)));
+	const isSkipped = target.split(path.sep).some((name) => NOT_OURS.test(name));
+	return isSkipped && lstatSync(path.join(root, target)).isDirectory() ? target : undefined;
+}
+
+/** The first link anywhere in the project that leads out of it. `walked` stops links that go in a circle. */
+function linkOut(root: string, folder = "", walked = new Set<string>()): string | undefined {
+	if (walked.has(folder)) return;
+	walked.add(folder);
 	for (const entry of readdirSync(path.join(root, folder), { withFileTypes: true })) {
 		if (NOT_OURS.test(entry.name)) continue;
 		const rel = path.join(folder, entry.name);
-		// A link inside the project isn't followed: what it leads to is walked in its own place.
 		if (entry.isSymbolicLink() && !isInside(root, rel)) return rel;
-		const found = entry.isDirectory() && linkOut(root, rel);
+		const next = entry.isSymbolicLink()
+			? skippedTarget(root, rel)
+			: entry.isDirectory()
+				? rel
+				: undefined;
+		const found = next && linkOut(root, next, walked);
 		if (found) return found;
 	}
 }

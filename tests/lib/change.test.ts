@@ -234,6 +234,7 @@ describe("readChange", () => {
 		expect(await read({})).toMatchObject({ id: "abc-123", commit });
 		for (const bad of [
 			{ base: "--output=/tmp/x" },
+			{ base: `--output=/tmp/${commit}` },
 			{ commit: "--output=/tmp/x" },
 			{ base: `${commit}\n--output=/tmp/x` },
 			{ commit: undefined },
