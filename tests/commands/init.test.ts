@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -11,6 +11,7 @@ vi.mock("../../src/lib/project.js", () => ({
 }));
 
 import { initProject } from "../../src/commands/init.js";
+import { logger } from "../../src/lib/logger.js";
 
 describe("initProject - .env + xwalk.json by default", () => {
 	beforeEach(async () => {
@@ -43,6 +44,28 @@ describe("initProject - .env + xwalk.json by default", () => {
 		expect(JSON.parse(await readFile(xwalkFile, "utf-8"))).toEqual({
 			public: { xwalk: { "multi-field": { enabled: true } } },
 		});
+	});
+
+	it("writes paths.json for a UE project that has none", async () => {
+		await initProject({ name: "test-site", authoring: "ue", ci: false, yes: true });
+
+		expect(JSON.parse(await readFile(path.join(h.root, "paths.json"), "utf-8"))).toEqual({
+			mappings: ["/content/test-site/:/"],
+			includes: ["/content/test-site/"],
+		});
+	});
+
+	it("leaves the project's own paths.json as it is", async () => {
+		const own = `${JSON.stringify({ mappings: ["/content/live/:/", "/content/live/de/:/de/"] })}\n`;
+		await writeFile(path.join(h.root, "paths.json"), own);
+
+		const said: string[] = [];
+		vi.spyOn(logger, "info").mockImplementation((m) => void said.push(String(m)));
+		await initProject({ name: "test-site", authoring: "ue", ci: false, yes: true });
+		vi.restoreAllMocks();
+
+		expect(await readFile(path.join(h.root, "paths.json"), "utf-8")).toBe(own);
+		expect(said.some((line) => /paths\.json\s+exists, skipped/.test(line))).toBe(true);
 	});
 
 	it("honours --no-env / --no-xwalk", async () => {

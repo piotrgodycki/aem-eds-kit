@@ -6,6 +6,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+- `eds init` leaves a project's own `paths.json` alone and says it skipped it. Before, a second run on a Universal Editor project replaced the file that routes every page of the site with the default pair (EDS-382)
+
 ## [0.4.179] - 2026-12-29
 
 ### Changed
