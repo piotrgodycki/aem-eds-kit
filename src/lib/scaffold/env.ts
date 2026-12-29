@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, lstatSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -48,7 +48,8 @@ interface EnvResult {
  */
 export async function writeEnv(projectRoot: string, opts: EnvOptions = {}): Promise<EnvResult> {
 	const file = path.join(projectRoot, ".env");
-	const created = !existsSync(file);
+	// lstat, because writing through a link that leads to nowhere makes a file there.
+	const created = !lstatSync(file, { throwIfNoEntry: false });
 	if (created) await writeFile(file, buildEnv(opts));
 	const gitignoreUpdated = await ensureEnvIgnored(projectRoot);
 	return { path: ".env", created, gitignoreUpdated };

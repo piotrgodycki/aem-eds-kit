@@ -10,6 +10,7 @@ import { existsSync, renameSync, rmSync } from "node:fs";
 import { cp, mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { DesignProvider } from "./figma/prompt-builder.js";
+import { checkBlockName } from "./inside.js";
 import { logger } from "./logger.js";
 import type { FigmaUrlParts } from "./schemas.js";
 
@@ -48,18 +49,23 @@ export interface Draft {
 }
 
 const draftsRoot = (projectRoot: string) => path.join(projectRoot, "tmp", "eds-cli", "drafts");
-const draftDir = (projectRoot: string, name: string) => path.join(draftsRoot(projectRoot), name);
+const draftDir = (projectRoot: string, name: string) =>
+	path.join(draftsRoot(projectRoot), checkBlockName(name));
 const draftFile = (projectRoot: string, name: string) =>
 	path.join(draftDir(projectRoot, name), "draft.json");
 export const versionDir = (projectRoot: string, name: string, version: number) =>
 	path.join(draftDir(projectRoot, name), `v${version}`);
 export const blockDir = (projectRoot: string, name: string) =>
-	path.join(projectRoot, "blocks", name);
+	path.join(projectRoot, "blocks", checkBlockName(name));
 
 export async function readDraft(projectRoot: string, name: string): Promise<Draft | null> {
 	const file = draftFile(projectRoot, name);
 	if (!existsSync(file)) return null;
-	return JSON.parse(await readFile(file, "utf-8")) as Draft;
+	const draft = JSON.parse(await readFile(file, "utf-8")) as Draft;
+	// Both name folders eds deletes, and the file may come with a cloned repository.
+	if (draft.name !== name || !draft.versions.every((v) => Number.isInteger(v.version)))
+		throw new Error(`${path.relative(projectRoot, file)} is damaged. Discard the draft "${name}".`);
+	return draft;
 }
 
 export async function writeDraft(projectRoot: string, draft: Draft): Promise<void> {
@@ -73,8 +79,12 @@ export async function listDrafts(projectRoot: string): Promise<Draft[]> {
 	const drafts: Draft[] = [];
 	for (const e of await readdir(root, { withFileTypes: true })) {
 		if (!e.isDirectory()) continue;
-		const d = await readDraft(projectRoot, e.name);
-		if (d) drafts.push(d);
+		try {
+			const d = await readDraft(projectRoot, e.name);
+			if (d) drafts.push(d);
+		} catch (err) {
+			logger.warn((err as Error).message);
+		}
 	}
 	return drafts.sort((a, b) => a.name.localeCompare(b.name));
 }

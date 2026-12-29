@@ -6,6 +6,7 @@ import { fail, requireProject } from "../lib/command.js";
 import { githubRepo, previewUrl } from "../lib/draft-branch.js";
 import { events } from "../lib/events.js";
 import { originUrl } from "../lib/git.js";
+import { isInside } from "../lib/inside.js";
 import { logger } from "../lib/logger.js";
 import { startServer } from "../lib/preview/server.js";
 import { waitForStop } from "../lib/session.js";
@@ -57,6 +58,8 @@ export async function openSpec(specFile: string) {
 	const root = requireProject();
 	if (!root) return undefined;
 	const file = path.resolve(specFile);
+	if (!isInside(root, file))
+		return fail(`${specFile} is outside this project. Keep the template's spec in it.`);
 	if (!existsSync(file)) return fail(`No template spec at ${specFile}.`);
 	return { root, file, spec: parseSpec(await readFile(file, "utf-8")) };
 }

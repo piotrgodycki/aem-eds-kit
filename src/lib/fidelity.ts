@@ -9,23 +9,25 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import type { Draft } from "./draft.js";
 import { designCachePath, urlCachePath } from "./figma/design-source.js";
+import { isInside } from "./inside.js";
 import { loadImageLibs } from "./optional-dep.js";
 
 /** Where a draft's design image is: the exported file it came from, or the cached render or scrape. */
 export function designImageFor(root: string, draft: Draft): string | null {
 	const ref = draft.source.designRef;
+	const isOurs = (file: string) => isInside(root, file) && existsSync(file);
 	if (ref && /\.(png|jpe?g|svg)$/i.test(ref)) {
 		const file = path.resolve(root, ref);
-		if (existsSync(file)) return file;
+		if (isOurs(file)) return file;
 	}
 	const figma = draft.source.figma;
 	if (figma?.fileKey) {
 		const png = designCachePath(root, figma.fileKey, figma.nodeId).replace(/\.json$/, ".png");
-		if (existsSync(png)) return png;
+		if (isOurs(png)) return png;
 	}
 	if (ref && /^https?:\/\//.test(ref)) {
 		const png = urlCachePath(root, ref).replace(/\.json$/, ".png");
-		if (existsSync(png)) return png;
+		if (isOurs(png)) return png;
 	}
 	return null;
 }

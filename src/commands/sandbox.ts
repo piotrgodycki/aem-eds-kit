@@ -161,8 +161,12 @@ export async function sandboxLogout(): Promise<void> {
 	logger.success("Signed out (stored GitHub token removed).");
 }
 
+/** A repository's name is also the folder it is cloned to, so it can't be a path. */
+export const isRepoName = (name: string) => /^[a-z0-9][a-z0-9._-]*$/i.test(name);
+
 /** `eds sandbox new <name>` - spin up a disposable EDS repo from a boilerplate. */
 export async function sandboxNew(name: string, options: SandboxNewOptions = {}): Promise<void> {
+	if (!isRepoName(name)) return fail(`"${name}" isn't a repository name.`);
 	const auth = await resolveAuth();
 	if (!auth) return noAuth();
 

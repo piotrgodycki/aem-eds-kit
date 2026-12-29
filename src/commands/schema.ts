@@ -3,6 +3,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import chalk from "chalk";
 import { fail, requireProject } from "../lib/command.js";
+import { blockDir } from "../lib/draft.js";
 import { logger } from "../lib/logger.js";
 import { injectJsonLd, SCHEMA_TYPES, schemaTypeById } from "../lib/schema/jsonld.js";
 import * as ui from "../lib/ui.js";
@@ -23,7 +24,7 @@ export async function schemaBlock(blockName: string, options: SchemaOptions = {}
 
 	logger.logoOnce(ui.logo("Schema - JSON-LD"));
 
-	const jsPath = path.join(projectRoot, "blocks", blockName, `${blockName}.js`);
+	const jsPath = path.join(blockDir(projectRoot, blockName), `${blockName}.js`);
 	if (!existsSync(jsPath))
 		return fail(`Block "${blockName}" not found (no blocks/${blockName}/${blockName}.js).`);
 

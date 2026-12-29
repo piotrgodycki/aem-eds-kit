@@ -20,7 +20,7 @@ import { loadOptional } from "../optional-dep.js";
 interface ScrapeOptions {
 	url: string;
 	provider: DesignProvider;
-	/** Viewport width for the capture (design frame width). Default 1440. */
+	/** Viewport width for the capture (design frame width). Default 1920. */
 	width?: number;
 	/** Project root: also searched for a locally-installed Playwright. */
 	projectRoot?: string;
@@ -70,7 +70,7 @@ async function loadChromium(projectRoot?: string): Promise<PwChromium> {
  * from the rendered DOM. Returns pretty-printed JSON (the cached snapshot).
  */
 export async function scrapeWebDesign(opts: ScrapeOptions): Promise<string> {
-	const width = opts.width ?? 1440;
+	const width = opts.width ?? 1920;
 	const chromium = await loadChromium(opts.projectRoot);
 
 	let browser: PwBrowser;
