@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -259,6 +259,24 @@ describe("eds block docs", () => {
 		await blockDocs("article", { branch: "feature/EDS-1" });
 		expect(git("show", `feature/EDS-1:${README}`)).toContain("Their words.");
 		expect(git("log", "-1", "--format=%s", "feature/EDS-1^")).toBe("theirs");
+	});
+
+	it("doesn't write through a link on the branch that leads out of the project", async () => {
+		const outside = `${root}-outside.md`;
+		await writeFile(outside, "Not ours.");
+		try {
+			const main = git("branch", "--show-current");
+			git("switch", "-qc", "feature/EDS-1");
+			await symlink(outside, path.join(root, README));
+			git("add", "-A");
+			git("commit", "-qm", "link");
+			git("switch", "-q", main);
+			await blockDocs("article", { about: "New.", branch: "feature/EDS-1" });
+			expect(process.exitCode).toBe(1);
+			expect(await readFile(outside, "utf-8")).toBe("Not ours.");
+		} finally {
+			await rm(outside, { force: true });
+		}
 	});
 
 	it("refuses the branch that is checked out", async () => {

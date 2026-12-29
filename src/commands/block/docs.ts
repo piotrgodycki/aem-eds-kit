@@ -12,6 +12,7 @@ import { fail, requireProject } from "../../lib/command.js";
 import { badBranchName, branchTip, commitFilesOnBranch, gitIn } from "../../lib/draft-branch.js";
 import { events } from "../../lib/events.js";
 import { lastLine } from "../../lib/git.js";
+import { refuseLinksOut } from "../../lib/inside.js";
 import { logger } from "../../lib/logger.js";
 import { projectBlocks } from "../../lib/site-pages.js";
 import * as ui from "../../lib/ui.js";
@@ -69,6 +70,7 @@ async function writeOnBranch(root: string, blocks: string[], branch: string, abo
 		if ((await git(["branch", "--show-current"])) === branch)
 			return fail(`You are on ${branch}. Use --write, then commit the README yourself.`);
 		await checkOut(git, await branchTip(git, branch), copy, index);
+		refuseLinksOut(copy);
 		const there = new Set(await projectBlocks(copy));
 		const known = blocks.filter((b) => there.has(b));
 		const missing = blocks.filter((b) => !there.has(b));
