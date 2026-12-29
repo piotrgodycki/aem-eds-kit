@@ -1,9 +1,15 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { confinedOnly, confinedToProject } from "../../src/lib/agents/confine.js";
+import {
+	agentRefusal,
+	allowOutside,
+	confinedOnly,
+	confinedToProject,
+} from "../../src/lib/agents/confine.js";
 
 describe("keeping an agent to the project", () => {
 	afterEach(() => {
 		delete process.env.EDS_CONFINED_ONLY;
+		allowOutside(false);
 	});
 
 	it("trusts Claude Code only when it has --restricted", async () => {
@@ -24,5 +30,21 @@ describe("keeping an agent to the project", () => {
 		expect(confinedOnly()).toBe(false);
 		process.env.EDS_CONFINED_ONLY = "1";
 		expect(confinedOnly()).toBe(true);
+	});
+
+	it("refuses Cursor until the person passes --allow-outside", async () => {
+		expect(await agentRefusal("cursor")).toContain("--allow-outside");
+		allowOutside(true);
+		expect(await agentRefusal("cursor")).toBeUndefined();
+	});
+
+	it("refuses it under EDS_CONFINED_ONLY=1 even with the flag", async () => {
+		allowOutside(true);
+		process.env.EDS_CONFINED_ONLY = "1";
+		expect(await agentRefusal("cursor")).toContain("EDS_CONFINED_ONLY=1 allows only");
+	});
+
+	it("runs an agent that stays inside", async () => {
+		expect(await agentRefusal("ollama")).toBeUndefined();
 	});
 });

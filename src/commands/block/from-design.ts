@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import chalk from "chalk";
 import ora from "ora";
-import { detectAgent, detectAllAgents } from "../../lib/agents/detect.js";
+import { detectAgent, detectAllAgents, withoutRefused } from "../../lib/agents/detect.js";
 import { invokeAgent, savePromptToFile } from "../../lib/agents/invoke.js";
 import { isLocalAgent } from "../../lib/agents/local.js";
 import { fail, requireProject } from "../../lib/command.js";
@@ -190,7 +190,7 @@ async function runWizard(
 		default: false,
 	});
 
-	const agents = await detectAllAgents();
+	const agents = await withoutRefused(await detectAllAgents());
 	const runMode = await select({
 		message: "7/7  Run with",
 		choices: [
