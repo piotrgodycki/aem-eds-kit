@@ -13,6 +13,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Changed
 - `eds pr scope` no longer lists a block for testing when only its README changed (EDS-375)
 
+## [0.4.180] - 2026-12-29
+
+### Fixed
+- `eds init` leaves a project's own `paths.json` alone and says it skipped it. Before, a second run on a Universal Editor project replaced the file that routes every page of the site with the default pair (EDS-382)
+
 ## [0.4.179] - 2026-12-29
 
 ### Changed
@@ -772,6 +777,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/aem-eds-kit/commits/main
+[0.4.180]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.180
 [0.4.179]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.179
 [0.4.178]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.178
 [0.4.177]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.177
