@@ -9,6 +9,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 - `eds cdn show [folder]` lists the CDN rules a repository holds: redirects, origins, traffic rules and changed headers of Adobe's own CDN (YAML files with `kind: CDN`), each with its file and line. The folder can be another repository than the site's. It only reads. The values of request headers, cookies and parameters are left out, because they may be secrets. With `--json` it is a `cdn-config` event (EDS-390)
 
+## [0.4.183] - 2026-12-29
+
+### Changed
+- Internal: comments that only labelled the next line are gone, two doc comments moved to the function they describe, and three that were no longer true are corrected (EDS-388)
+
+## [0.4.182] - 2026-12-29
+
 ### Fixed
 - `eds block check` and `eds block test` fail for a block that has no code in `blocks/`. Before, a mistyped name printed a summary of zero and passed, in CI too (EDS-383)
 - `eds block test --threshold` takes a ratio from 0 to 1 and refuses anything else. Before, a value such as `abc` let every difference pass (EDS-383)
@@ -786,6 +793,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/aem-eds-kit/commits/main
+[0.4.183]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.183
+[0.4.182]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.182
 [0.4.181]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.181
 [0.4.180]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.180
 [0.4.179]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.179

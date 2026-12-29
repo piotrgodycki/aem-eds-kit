@@ -1,6 +1,6 @@
 /**
  * Minimal GitHub REST client for sandboxes - create a repo from a template,
- * add topics, list by topic, and delete. Uses a token (no `gh` dependency).
+ * add topics and list by topic. Uses a token (no `gh` dependency).
  */
 
 const API = "https://api.github.com";

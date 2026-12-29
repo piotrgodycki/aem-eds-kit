@@ -64,9 +64,9 @@ function previewFields(fields: UEField[], depth = 0): string[] {
 }
 
 /**
- * `eds migrate component <dir>` - migrate a classic AEM component's Touch UI
- * dialog into an EDS block skeleton + Universal Editor model. Phase 1:
- * deterministic (dialog → fields), no network, no agent. CSS/HTML come later.
+ * `eds migrate component <dir>` - turn a classic AEM component's dialog (Touch UI,
+ * or Classic UI when there is no other) into an EDS block skeleton and a Universal
+ * Editor model. Deterministic: no network and no agent.
  */
 export async function migrateComponent(
 	dirArg: string | undefined,
@@ -128,7 +128,6 @@ export async function migrateComponent(
 			? slug(await input({ message: "Block name", default: slug(title) }))
 			: slug(title));
 
-	// Preview.
 	if (parsed.dialogKind === "classic") {
 		logger.info(`  ${ui.brand.blue("↳")} Classic UI dialog (dialog.xml) - mapped from its xtypes`);
 	}

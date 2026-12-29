@@ -3,10 +3,10 @@
  * YAML files with `kind: CDN` that Cloud Manager's config pipeline deploys, and
  * the folders `eds cdn setup` wrote. The repository is often not the site's own.
  */
-import { readdir, readFile, stat } from "node:fs/promises";
+import { lstat, readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { type Document, isAlias, isMap, isSeq, LineCounter, parseDocument } from "yaml";
-import { CDN_TYPES, type CdnType } from "./cdn.js";
+import { CDN_TYPES, type CdnType, hostName } from "./cdn.js";
 import { isInside } from "./inside.js";
 
 export interface CdnRule {
@@ -47,8 +47,6 @@ const SAYS_CDN = /^["']?kind["']?\s*:\s*["']?CDN\b/m;
 const EDGE_DELIVERY = /\.(aem|hlx)\.(live|page)$/;
 const SECRET_NAME = /auth|key|token|secret|pass|pwd|sig|cred|cookie/i;
 const HIDDEN = "(hidden)";
-/** Conditions can point back at themselves through a YAML alias. */
-const MAX_DEPTH = 10;
 
 const values = (v: unknown): Values =>
 	v && typeof v === "object" && !Array.isArray(v) ? (v as Values) : {};
@@ -59,13 +57,11 @@ const plain = (v: unknown): string =>
 		? "a value eds doesn't know"
 		: String(v).replace(/\p{Cc}/gu, "");
 
-/** An address without a password in it, or a query value that may be one. */
+/** An address without the parts that can carry a password: the user before the host, and what follows ? or #. */
 const address = (v: unknown): string =>
 	plain(v)
-		.replace(/^([a-z]+:\/\/)?[^/?#@]*@/i, "$1")
-		.replace(/([?&])([^=&#]+)=([^&#]*)/g, (all, mark, name) =>
-			SECRET_NAME.test(name) ? `${mark}${name}=${HIDDEN}` : all,
-		);
+		.replace(/[?#].*$/, "?…")
+		.replace(/(^|\/\/)[^/\s]*@/g, "$1");
 
 /** Every YAML file under a folder. Links aren't followed, so nothing outside it is read. */
 async function yamlFiles(root: string, dir = ""): Promise<string[]> {
@@ -75,7 +71,7 @@ async function yamlFiles(root: string, dir = ""): Promise<string[]> {
 		const file = path.posix.join(dir, entry.name);
 		if (entry.isDirectory() && !SKIPPED.test(entry.name))
 			found.push(...(await yamlFiles(root, file)));
-		else if (entry.isFile() && /\.ya?ml$/i.test(entry.name)) found.push(file);
+		else if (entry.isFile() && /^\P{Cc}+\.ya?ml$/iu.test(entry.name)) found.push(file);
 	}
 	return found.sort();
 }
@@ -104,7 +100,10 @@ function target(v: Values): { words: string; name: string; secret: boolean } | n
 	const kind = Object.keys(TARGETS).find((k) => k in v);
 	if (!kind) return null;
 	const name = plain(v[kind]);
-	const secret = !SHOWN.includes(kind) || (kind === "respHeader" && SECRET_NAME.test(name));
+	const secret =
+		!SHOWN.includes(kind) ||
+		(kind === "respHeader" && SECRET_NAME.test(name)) ||
+		name === "queryString";
 	return { words: `${TARGETS[kind]}${name}`, name, secret };
 }
 
@@ -121,26 +120,28 @@ const OPERATORS: Record<string, string> = {
 
 const PATHS = ["path", "originalPath", "url", "originalUrl"];
 
-function conditionText(v: unknown, depth = 0): string {
+/** `parents` stops a condition that points back at itself through a YAML alias. */
+function conditionText(v: unknown, parents: unknown[] = []): string {
 	if (v === "*") return "every request";
-	if (depth > MAX_DEPTH) return "…";
+	if (parents.includes(v)) return "…";
 	const c = values(v);
 	for (const [group, word] of [
 		["allOf", " and "],
 		["anyOf", " or "],
 	]) {
 		if (!(group in c)) continue;
-		const parts = list(c[group]).map((x) => conditionText(x, depth + 1));
+		const parts = list(c[group]).map((x) => conditionText(x, [...parents, v]));
 		if (!parts.length) break;
 		const text = parts.join(word);
-		return depth > 0 && parts.length > 1 ? `(${text})` : text;
+		return parents.length > 0 && parts.length > 1 ? `(${text})` : text;
 	}
 	const what = target(c);
 	if (!what) return "a condition eds doesn't know";
 	if ("exists" in c) return `${what.words} is ${c.exists === false ? "missing" : "present"}`;
 	const operator = Object.keys(OPERATORS).find((k) => k in c);
 	if (!operator) return what.words;
-	const value = what.secret ? HIDDEN : [c[operator]].flat().map(address).join(", ");
+	const show = what.name.toLowerCase().includes("url") ? address : plain;
+	const value = what.secret ? HIDDEN : [c[operator]].flat().map(show).join(", ");
 	if (PATHS.includes(what.name) && (operator === "equals" || operator === "like")) return value;
 	return `${what.words} ${OPERATORS[operator]} ${value}`;
 }
@@ -253,7 +254,7 @@ function addRules(config: CdnConfig, file: string, text: string): boolean {
 		});
 	}
 	const site = list(values(data.originSelectors).origins)
-		.map((o) => plain(values(o).domain))
+		.map((o) => address(values(o).domain))
 		.find((domain) => EDGE_DELIVERY.test(domain));
 	config.origin ??= site ?? null;
 	return true;
@@ -263,10 +264,11 @@ async function setupsIn(root: string): Promise<CdnConfig["setups"]> {
 	const found: CdnConfig["setups"] = [];
 	for (const type of CDN_TYPES) {
 		const file = path.join("cdn", type, "push-invalidation.example.json");
-		if (!isInside(root, file)) continue;
-		const text = await readFile(path.join(root, file), "utf-8").catch(() => null);
-		if (text === null) continue;
-		const host = text.match(/"host":\s*"([^"]+)"/)?.[1] ?? null;
+		const full = path.join(root, file);
+		const itself = await lstat(full).catch(() => null);
+		if (!itself?.isFile() || !isInside(root, file)) continue;
+		const text = await readFile(full, "utf-8").catch(() => "");
+		const host = hostName(text.match(/"host":\s*"([^"]+)"/)?.[1]);
 		found.push({ type, host });
 	}
 	return found;

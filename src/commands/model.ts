@@ -33,7 +33,6 @@ export async function modelAdd(
 	const { select, checkbox } = await import("../lib/prompts.js");
 	const interactive = !options.yes;
 
-	// Resolve the block + its model file.
 	let blockName = blockArg;
 	if (!blockName && interactive) {
 		const { readdir } = await import("node:fs/promises");
@@ -58,7 +57,6 @@ export async function modelAdd(
 	if (!existsSync(modelFile))
 		return fail(`No model at blocks/${blockName}/_${blockName}.json. Create the block first.`);
 
-	// Resolve which partials to add.
 	let ids = partialArgs;
 	if (ids.length === 0 && interactive) {
 		ids = await checkbox({

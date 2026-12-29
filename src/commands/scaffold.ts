@@ -53,7 +53,6 @@ export async function scaffoldUe(): Promise<void> {
 
 	const created: string[] = [];
 
-	// 1. field-reference block
 	const blockDir = path.join(projectRoot, "blocks", "field-reference");
 	await mkdir(blockDir, { recursive: true });
 	await writeFile(path.join(blockDir, "field-reference.js"), FIELD_REFERENCE_JS);
@@ -61,7 +60,6 @@ export async function scaffoldUe(): Promise<void> {
 	await writeFile(path.join(blockDir, "_field-reference.json"), fieldReferenceModelFile());
 	created.push("blocks/field-reference/ (all 17 fields + multifield)");
 
-	// 2. merge the three UE config files
 	const defFile = path.join(projectRoot, "component-definition.json");
 	const modelsFile = path.join(projectRoot, "component-models.json");
 	const filtersFile = path.join(projectRoot, "component-filters.json");

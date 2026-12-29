@@ -173,9 +173,63 @@ data:
 		expect(c.changes[0].does).toBe(
 			"set request header x-a to (hidden), set query parameter q to (hidden), set request cookie c to (hidden), set variable v to (hidden)",
 		);
-		expect(c.redirects[0].does).toBe("301 to https://a.com/?utm=1&token=(hidden)");
+		expect(c.redirects[0].does).toBe("301 to https://a.com/?…");
 		expect(c.problems.map((p) => p.file)).toEqual(["b.yaml"]);
 		expect(JSON.stringify(c)).not.toContain(secret);
+	});
+
+	it("cuts passwords and queries out of every address it shows", async () => {
+		const at = "u:hunter2@";
+		await put(
+			"cdn.yaml",
+			`kind: CDN
+data:
+  redirects:
+    rules:
+${[`//${at}a.com/x`, `https://u:p@hunter2@a.com`, `https://a.com/go/https://${at}b.com`, "https://a.com/#hunter2"].map((l) => `      - { name: r, when: "*", action: { location: "${l}" } }`).join("\n")}
+      - { name: q, when: { reqProperty: queryString, like: "a=hunter2" }, action: { location: /a } }
+      - { name: u, when: { reqProperty: url, like: "/a?t=hunter2" }, action: { location: /a } }
+      - { name: m, when: { reqProperty: path, matches: "^/(a|b)?/c" }, action: { location: /a } }
+  originSelectors:
+    rules:
+      - { name: o, when: "*", action: { type: selectOrigin, originName: o } }
+    origins: [{ name: o, domain: "${at}main--site--acme.aem.live" }]
+  responseTransformations:
+    rules:
+      - name: h
+        when: "*"
+        actions:
+          - { type: set, respHeader: Refresh, value: "0; url=https://${at}a.com" }
+          - { type: set, respHeader: Set-Cookie, value: hunter2 }
+`,
+		);
+		await put("cdn/fastly/push-invalidation.example.json", `{"host":"${at}x"}`);
+		const c = await readCdnConfig(root);
+		expect(JSON.stringify(c)).not.toContain("hunter2");
+		expect(c.redirects.slice(0, 4).map((r) => r.does)).toEqual([
+			"301 to //a.com/x",
+			"301 to https://a.com",
+			"301 to https://a.com/go/https://b.com",
+			"301 to https://a.com/?…",
+		]);
+		expect(c.redirects.slice(4).map((r) => r.when)).toEqual([
+			"queryString is like (hidden)",
+			"/a?…",
+			"path matches ^/(a|b)?/c",
+		]);
+		expect(c.origin).toBe("main--site--acme.aem.live");
+		expect(c.setups).toEqual([{ type: "fastly", host: null }]);
+	});
+
+	it("takes control characters out, and says nothing of other broken YAML", async () => {
+		await put(
+			"cdn.yaml",
+			'kind: CDN\ndata: { redirects: { rules: [{ name: "a\\e[31mb", when: "*", action: { location: /x } }] } }\n',
+		);
+		await put("template.yaml", "kind: Other # not CDN\nfoo: [unclosed\n");
+		const c = await readCdnConfig(root);
+		expect(c.redirects[0].name).toBe("a[31mb");
+		expect(c.problems).toEqual([]);
 	});
 
 	it("words the rarer rules", async () => {
@@ -211,7 +265,7 @@ data:
 		await put(
 			"cdn.yaml",
 			`kind: CDN
-rule: &r { name: a, when: &w { allOf: [*w] }, action: block }
+rule: &r { name: a, when: &w { allOf: [*w, *w, *w, *w, *w, *w] }, action: block }
 data:
   trafficFilters: &t
     rules:
@@ -259,5 +313,10 @@ data:
 		for (const f of cdnFiles("fastly", "www.acme.com", "main--site--acme.aem.live"))
 			await put(`cdn/fastly/${f.file}`, f.content);
 		expect((await readCdnConfig(root)).setups).toEqual([{ type: "fastly", host: "www.acme.com" }]);
+		// A link to another file here, such as .env, isn't read either.
+		await put(".env", '"host": "secret.com"');
+		await mkdir(path.join(root, "cdn/akamai"));
+		await symlink("../../.env", path.join(root, "cdn/akamai/push-invalidation.example.json"));
+		expect((await readCdnConfig(root)).setups).toHaveLength(1);
 	});
 });
