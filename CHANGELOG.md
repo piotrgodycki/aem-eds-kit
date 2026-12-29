@@ -6,6 +6,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+- `eds content put` previews an AEM page on the site named with `--org` and `--site`. A project with a stage and a production AEM on the same code has a site for each, and the preview always went to the one named after the repository (EDS-371)
+
 ## [0.4.172] - 2026-12-29
 
 ### Changed
