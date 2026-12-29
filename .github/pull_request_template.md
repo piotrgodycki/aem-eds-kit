@@ -9,3 +9,7 @@ Fixes #
 - [ ] Screenshots / illustrations still match what the CLI prints
 
 ## Testing
+<!-- Fill these in when the change touches tests/. Whoever wrote a test does not judge it. -->
+- Tests written by: 
+- Tests reviewed by: 
+- Broken on purpose: 

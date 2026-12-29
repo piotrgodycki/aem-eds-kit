@@ -38,6 +38,11 @@ jobs:
       - name: Docs gate (CHANGELOG / README / site updated with the change)
         if: github.event_name == 'pull_request'
         run: node scripts/check-docs.mjs origin/${{ github.base_ref }}
+      - name: Test review gate (tests are reviewed by someone other than their author)
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: node scripts/check-test-review.mjs origin/${{ github.base_ref }}
       - run: pnpm run lint
       - name: Dead code (knip)
         if: matrix.os == 'ubuntu-latest' && matrix.node == 22
