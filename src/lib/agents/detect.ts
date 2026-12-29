@@ -7,7 +7,7 @@ import { loadConfig } from "../config.js";
 import { logger } from "../logger.js";
 import { findOnPath } from "../on-path.js";
 import { findProjectRoot } from "../project.js";
-import { confinedToProject } from "./confine.js";
+import { agentRefusal, confinedToProject } from "./confine.js";
 import {
 	isLocalAgent,
 	LOCAL_AGENT_TYPES,
@@ -116,6 +116,24 @@ async function detectLocalAgent(type: LocalAgentType): Promise<AgentInfo | undef
 	return { type, path: baseUrl, baseUrl, model, hasFigmaMcp: false };
 }
 
+async function found(agents: Promise<AgentInfo | undefined>[]): Promise<AgentInfo[]> {
+	return (await Promise.all(agents)).filter((agent) => agent !== undefined);
+}
+
+/** An agent's command, when it is installed. */
+async function detectCliAgent(def: AgentDef): Promise<AgentInfo | undefined> {
+	const binPath = findOnPath(def.binary);
+	if (!binPath) return undefined;
+	const figmaMcpServerName = await findFigmaMcpServer(def.mcpConfigPaths);
+	return {
+		type: def.type,
+		path: binPath,
+		configDir: existsSync(def.configDir) ? def.configDir : undefined,
+		hasFigmaMcp: !!figmaMcpServerName,
+		figmaMcpServerName,
+	};
+}
+
 export async function detectAgent(preferred?: AgentType): Promise<AgentInfo | undefined> {
 	if (preferred && isLocalAgent(preferred)) {
 		const local = await detectLocalAgent(preferred);
@@ -123,69 +141,33 @@ export async function detectAgent(preferred?: AgentType): Promise<AgentInfo | un
 		logger.warn(`${LOCAL_NAMES[preferred]} isn't reachable - is it running?`);
 		return undefined;
 	}
-	// If user specified a preferred agent, try that first
-	if (preferred) {
-		const def = AGENT_DEFS.find((d) => d.type === preferred);
-		if (def) {
-			const binPath = findOnPath(def.binary);
-			if (binPath) {
-				const figmaMcpServerName = await findFigmaMcpServer(def.mcpConfigPaths);
-				return {
-					type: def.type,
-					path: binPath,
-					configDir: existsSync(def.configDir) ? def.configDir : undefined,
-					hasFigmaMcp: !!figmaMcpServerName,
-					figmaMcpServerName,
-				};
-			}
-			logger.warn(`Preferred agent "${preferred}" not found in PATH`);
-		}
+	const preferredDef = AGENT_DEFS.find((d) => d.type === preferred);
+	if (preferredDef) {
+		const agent = await detectCliAgent(preferredDef);
+		if (agent) return agent;
+		logger.warn(`Preferred agent "${preferred}" not found in PATH`);
 	}
 
-	// Auto-detect: try each agent in order
-	for (const def of AGENT_DEFS) {
-		const binPath = findOnPath(def.binary);
-		if (binPath) {
-			const figmaMcpServerName = await findFigmaMcpServer(def.mcpConfigPaths);
-			return {
-				type: def.type,
-				path: binPath,
-				configDir: existsSync(def.configDir) ? def.configDir : undefined,
-				hasFigmaMcp: !!figmaMcpServerName,
-				figmaMcpServerName,
-			};
-		}
-	}
+	const agents = await found(AGENT_DEFS.map(detectCliAgent));
+	const [allowed] = await withoutRefused(agents);
+	if (allowed) return allowed;
+	// With no other choice, one that eds refuses: its run says why.
+	return (await detectLocalServers())[0] ?? agents[0];
+}
 
-	// No CLI agent: use a local model server if one is running.
-	for (const type of LOCAL_AGENT_TYPES.filter((t) => t !== "local")) {
-		const local = await detectLocalAgent(type);
-		if (local) return local;
-	}
+/** The agents eds may run here (see confine.ts). */
+export async function withoutRefused(agents: AgentInfo[]): Promise<AgentInfo[]> {
+	const refusals = await Promise.all(agents.map((agent) => agentRefusal(agent.type)));
+	return agents.filter((_, i) => !refusals[i]);
+}
 
-	return undefined;
+/** Local model servers that are running. */
+function detectLocalServers(): Promise<AgentInfo[]> {
+	return found(LOCAL_AGENT_TYPES.filter((t) => t !== "local").map(detectLocalAgent));
 }
 
 export async function detectAllAgents(): Promise<AgentInfo[]> {
-	const agents: AgentInfo[] = [];
-	for (const def of AGENT_DEFS) {
-		const binPath = findOnPath(def.binary);
-		if (binPath) {
-			const figmaMcpServerName = await findFigmaMcpServer(def.mcpConfigPaths);
-			agents.push({
-				type: def.type,
-				path: binPath,
-				configDir: existsSync(def.configDir) ? def.configDir : undefined,
-				hasFigmaMcp: !!figmaMcpServerName,
-				figmaMcpServerName,
-			});
-		}
-	}
-	for (const type of LOCAL_AGENT_TYPES.filter((t) => t !== "local")) {
-		const local = await detectLocalAgent(type);
-		if (local) agents.push(local);
-	}
-	return agents;
+	return [...(await found(AGENT_DEFS.map(detectCliAgent))), ...(await detectLocalServers())];
 }
 
 /** One agent as `eds agents` reports it: installed or not, set up or not, and what to do next. */

@@ -2,6 +2,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type { AgentInfo } from "../../types/index.js";
+import { agentRefusal } from "../agents/confine.js";
 import { withoutTokens } from "../agents/env.js";
 import { sandboxed } from "../agents/os-sandbox.js";
 
@@ -143,6 +144,8 @@ async function throughClaude(agent: AgentInfo, connection: string, call: AemCall
 }
 
 async function throughCodex(agent: AgentInfo, connection: string, call: AemCall, project: string) {
+	const refusal = await agentRefusal(agent.type);
+	if (refusal) throw new Error(refusal);
 	const { execa } = await import("execa");
 	const server = `mcp_servers.${connection}`;
 	const args = [

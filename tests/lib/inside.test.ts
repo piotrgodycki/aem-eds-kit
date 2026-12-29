@@ -14,6 +14,7 @@ import { loadBlockForPreview, startBlockFrameServer } from "../../src/commands/b
 import { contentPut } from "../../src/commands/content.js";
 import { draftDiscard } from "../../src/commands/draft.js";
 import { modelAdd } from "../../src/commands/model.js";
+import { sandboxNew } from "../../src/commands/sandbox.js";
 import { schemaBlock } from "../../src/commands/schema.js";
 import { openSpec } from "../../src/commands/template-preview.js";
 import { trackBlock } from "../../src/commands/track.js";
@@ -60,6 +61,7 @@ beforeEach(() => {
 afterEach(() => {
 	vi.restoreAllMocks();
 	vi.unstubAllEnvs();
+	vi.unstubAllGlobals();
 	process.exitCode = undefined;
 	rmSync(base, { recursive: true, force: true });
 });
@@ -72,6 +74,19 @@ describe("a name that is a path", () => {
 		await expect(draftDiscard("../../../../other")).rejects.toThrow("isn't a block name");
 		await expect(discardDraft(site, "../../../../other")).rejects.toThrow("isn't a block name");
 		expect(readdirSync(other)).toEqual(["other.js"]);
+	});
+
+	it("doesn't clone a sandbox outside the current folder", async () => {
+		// No way to GitHub, so nothing is created there should the check be gone.
+		const fetched = vi.fn().mockRejectedValue(new Error("no network"));
+		vi.stubGlobal("fetch", fetched);
+		for (const name of ["PATH", "GH_TOKEN", "GITHUB_TOKEN"]) vi.stubEnv(name, "");
+		const error = vi.spyOn(logger, "error").mockImplementation(() => {});
+		for (const name of ["../other/site", "site/../../other", "..", "--upload-pack=x"]) {
+			await sandboxNew(name, { yes: true });
+			expect(error).toHaveBeenLastCalledWith(`"${name}" isn't a repository name.`);
+		}
+		expect(fetched).not.toHaveBeenCalled();
 	});
 
 	it("doesn't set aside or read a folder outside the project as a draft", async () => {

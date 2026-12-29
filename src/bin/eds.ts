@@ -3,6 +3,7 @@ import { Command } from "commander";
 // Single source of truth for the version - inlined from package.json at build
 // time, so `eds --version` can never drift from the published version.
 import pkg from "../../package.json" with { type: "json" };
+import { allowOutside } from "../lib/agents/confine.js";
 import { events } from "../lib/events.js";
 import { logger } from "../lib/logger.js";
 import * as ui from "../lib/ui.js";
@@ -22,11 +23,16 @@ program
 		"Machine-readable output (block from-design and draft: JSON-lines events on stdout)",
 	)
 	.option("--no-color", "Disable color output")
+	.option(
+		"--allow-outside",
+		"Run an agent that can't be kept inside the project (Cursor, Codex on Windows, an old Claude Code)",
+	)
 	.showHelpAfterError("(add --help for usage)")
 	.hook("preAction", (thisCommand) => {
 		const opts = thisCommand.opts();
 		if (opts.verbose) logger.setLevel("debug");
 		if (opts.quiet) logger.setQuiet(true);
+		allowOutside(!!opts.allowOutside);
 		// `--no-color` yields `opts.color === false`; silence chalk entirely.
 		if (opts.color === false) chalk.level = 0;
 	});

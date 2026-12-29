@@ -4,7 +4,7 @@ import type { AgentInfo } from "../../types/index.js";
 import { events } from "../events.js";
 import { refuseLinksOut } from "../inside.js";
 import { logger } from "../logger.js";
-import { claudeCanConfine, confinedOnly, confinedToProject } from "./confine.js";
+import { agentRefusal, claudeCanConfine } from "./confine.js";
 import { withoutTokens } from "./env.js";
 import { BLOCK_NAME, NEVER_FOR_CLAUDE, renderClaudeStream } from "./invoke.js";
 import { type LinkedRepo, linkedToolRules } from "./linked.js";
@@ -186,10 +186,9 @@ export async function askAgent(
 	} = {},
 ): Promise<string | null> {
 	const { execa } = await import("execa");
-	if (confinedOnly() && !(await confinedToProject(agent.type))) {
-		logger.error(
-			`${agent.type} can read files outside this project, and EDS_CONFINED_ONLY=1 allows only agents that can't. Use Claude Code (a version with --restricted) or a local model.`,
-		);
+	const refusal = await agentRefusal(agent.type);
+	if (refusal) {
+		logger.error(refusal);
 		return null;
 	}
 

@@ -13,6 +13,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Changed
 - `eds pr scope` no longer lists a block for testing when only its README changed (EDS-375)
 
+## [0.4.177] - 2026-12-29
+
+### Security
+- `eds` refuses an agent that can't be kept inside the project: Cursor, Codex on Windows or without bubblewrap, and a Claude Code without `--restricted`. `--allow-outside` runs it anyway. When you name no agent, `eds` picks one it may run (EDS-379)
+- `eds sandbox new` refuses a name that is a path, where it used to clone into a folder outside the current one (EDS-379)
+
 ## [0.4.175] - 2026-12-29
 
 ### Security
@@ -757,6 +763,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/aem-eds-kit/commits/main
+[0.4.177]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.177
 [0.4.175]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.175
 [0.4.173]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.173
 [0.4.172]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.172

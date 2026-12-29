@@ -192,14 +192,71 @@ describe.skipIf(process.platform === "win32")("how an agent is started", () => {
 		expect(Object.values(env)).not.toContain("secret-value");
 	});
 
-	it.each([
-		["Claude Code without --restricted", () => fakeAgent("claude", { help: "--model" })],
-		["Codex without a sandbox", () => fakeAgent("codex")],
-		["Cursor", () => ({ ...fakeAgent("claude"), type: "cursor" as const })],
-	])("never starts %s when only confined agents may run", async (_, agent) => {
-		expect(await generate(agent())).toBe(false);
-		expect(await ask(agent())).toBeNull();
-		expect(existsSync(started)).toBe(false);
+	describe.each(["1", ""])("with EDS_CONFINED_ONLY=%j", (confinedOnly) => {
+		beforeEach(() => vi.stubEnv("EDS_CONFINED_ONLY", confinedOnly));
+
+		it.each([
+			["Claude Code without --restricted", () => fakeAgent("claude", { help: "--model" })],
+			["Codex without a sandbox", () => fakeAgent("codex")],
+			["Cursor", () => ({ ...fakeAgent("claude"), type: "cursor" as const })],
+		])("never starts %s", async (_, agent) => {
+			expect(await generate(agent())).toBe(false);
+			expect(await ask(agent())).toBeNull();
+			expect(existsSync(started)).toBe(false);
+		});
+
+		it("never asks AEM through Codex without a sandbox", async () => {
+			vi.resetModules();
+			const { callAem } = await import("../../src/lib/aem/call.js");
+			const call = { tool: "read-api", aemUrl: "https://acme.com", code: "return 1" } as const;
+			await expect(callAem(fakeAgent("codex"), "aem", call, project)).rejects.toThrow(
+				"outside this project",
+			);
+			expect(existsSync(started)).toBe(false);
+		});
+	});
+
+	describe("the agent eds picks itself", () => {
+		const pick = async (localServer = false) => {
+			vi.stubEnv("PATH", path.join(dir, "bin"));
+			vi.stubEnv("EDS_CONFINED_ONLY", "");
+			vi.stubGlobal("fetch", async () => {
+				if (!localServer) throw new Error("no server");
+				return Response.json({ models: [{ name: "coder" }], data: [{ id: "coder" }] });
+			});
+			vi.resetModules();
+			const { detectAgent } = await import("../../src/lib/agents/detect.js");
+			return (await detectAgent())?.type;
+		};
+		afterEach(() => vi.unstubAllGlobals());
+
+		it("is one that stays inside the project", async () => {
+			fakeAgent("claude", { help: "--model" });
+			fakeAgent("codex");
+			h.sandbox = {};
+			expect(await pick()).toBe("codex");
+		});
+
+		it("is a local model rather than one it refuses", async () => {
+			fakeAgent("claude", { help: "--model" });
+			expect(await pick(true)).toBe("ollama");
+		});
+
+		it("is a refused one when there is nothing else, so its run says why", async () => {
+			fakeAgent("claude", { help: "--model" });
+			expect(await pick()).toBe("claude");
+		});
+	});
+
+	it("starts one that can reach further with --allow-outside", async () => {
+		vi.stubEnv("EDS_CONFINED_ONLY", "");
+		vi.resetModules();
+		const { allowOutside } = await import("../../src/lib/agents/confine.js");
+		const { askAgent } = await import("../../src/lib/agents/ask.js");
+		allowOutside(true);
+		const old = fakeAgent("claude", { help: "--model" });
+		expect(await askAgent(old, "Hi", project, undefined)).toBe("answer");
+		expect(start().args).not.toContain("--restricted");
 	});
 
 	it.each([0, 1])(
