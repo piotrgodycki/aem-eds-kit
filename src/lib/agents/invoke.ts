@@ -10,7 +10,7 @@ import { events, type PlanLimit, type TokenUsage } from "../events.js";
 import { refuseLinksOut } from "../inside.js";
 import { logger } from "../logger.js";
 import * as ui from "../ui.js";
-import { claudeCanConfine, confinedOnly, confinedToProject } from "./confine.js";
+import { agentRefusal, claudeCanConfine } from "./confine.js";
 import { withoutTokens } from "./env.js";
 import {
 	chatLocal,
@@ -134,10 +134,9 @@ export async function invokeAgent(
 ): Promise<boolean> {
 	const { execa } = await import("execa");
 	const prompt = await readFile(promptFile, "utf-8");
-	if (confinedOnly() && !(await confinedToProject(agent.type))) {
-		logger.error(
-			`${agent.type} can read files outside this project, and EDS_CONFINED_ONLY=1 allows only agents that can't. Use Claude Code (a version with --restricted) or a local model.`,
-		);
+	const refusal = await agentRefusal(agent.type);
+	if (refusal) {
+		logger.error(refusal);
 		return false;
 	}
 
