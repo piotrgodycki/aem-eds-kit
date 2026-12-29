@@ -8,6 +8,7 @@ import { buildPrompt } from "../../../src/lib/figma/prompt-builder.js";
 import {
 	FigmaRateLimitError,
 	fetchFigmaImage,
+	findFigmaToken,
 	formatWait,
 	timing,
 } from "../../../src/lib/figma/rest.js";
@@ -15,6 +16,7 @@ import {
 // The example file's hero frame (node 12:345) as the Figma REST API returns it.
 const NODE = path.resolve("tests/fixtures/figma-rest/hero-node.json");
 const PNG = Buffer.from("89504e470d0a1a0a", "hex");
+const personal = (value: string) => ({ value, oauth: false });
 const FIGMA = { fileKey: "AbCdEf123", nodeId: "12:345" };
 
 /** A stand-in for api.figma.com: records calls, checks the token. */
@@ -51,7 +53,11 @@ describe("Figma REST pipeline (stand-in API)", () => {
 	});
 
 	it("fetches the node once, caches it, and reuses the cache", async () => {
-		const first = await resolveDesign({ figma: FIGMA, token: "figd_test", projectRoot: root });
+		const first = await resolveDesign({
+			figma: FIGMA,
+			token: personal("figd_test"),
+			projectRoot: root,
+		});
 		expect(first.summary).toMatch(/^REST → /);
 		expect(first.design?.mode).toBe("spec");
 		const cache = path.join(root, "tmp", "eds-cli", "design-cache", "AbCdEf123__12-345.json");
@@ -59,16 +65,25 @@ describe("Figma REST pipeline (stand-in API)", () => {
 		const spec = JSON.parse(await readFile(cache, "utf-8"));
 		expect(spec.root).toMatchObject({ name: "hero", type: "FRAME", layout: { direction: "row" } });
 
-		const again = await resolveDesign({ figma: FIGMA, token: "figd_test", projectRoot: root });
+		const again = await resolveDesign({
+			figma: FIGMA,
+			token: personal("figd_test"),
+			projectRoot: root,
+		});
 		expect(again.summary).toMatch(/^cache /);
 		expect(api.calls).toHaveLength(1);
 
-		await resolveDesign({ figma: FIGMA, token: "figd_test", projectRoot: root, refresh: true });
+		await resolveDesign({
+			figma: FIGMA,
+			token: personal("figd_test"),
+			projectRoot: root,
+			refresh: true,
+		});
 		expect(api.calls).toHaveLength(2);
 	});
 
 	it("falls back to MCP with the token hint on a 403", async () => {
-		const r = await resolveDesign({ figma: FIGMA, token: "figd_bad", projectRoot: root });
+		const r = await resolveDesign({ figma: FIGMA, token: personal("figd_bad"), projectRoot: root });
 		expect(r.design?.mode).toBe("mcp");
 		expect(r.restError).toMatch(/403.*file_content:read/);
 	});
@@ -76,14 +91,18 @@ describe("Figma REST pipeline (stand-in API)", () => {
 	it("says the node wasn't found on a 404", async () => {
 		const r = await resolveDesign({
 			figma: { fileKey: "AbCdEf123", nodeId: "9:9" },
-			token: "figd_test",
+			token: personal("figd_test"),
 			projectRoot: root,
 		});
 		expect(r.restError).toMatch(/404.*not found/);
 	});
 
 	it("embeds the REST spec compactly in the prompt, with no MCP step", async () => {
-		const r = await resolveDesign({ figma: FIGMA, token: "figd_test", projectRoot: root });
+		const r = await resolveDesign({
+			figma: FIGMA,
+			token: personal("figd_test"),
+			projectRoot: root,
+		});
 		const prompt = await buildPrompt({
 			provider: "figma",
 			figma: FIGMA,
@@ -97,12 +116,29 @@ describe("Figma REST pipeline (stand-in API)", () => {
 	});
 
 	it("renders the node to a PNG for the --design diff", async () => {
-		const png = await fetchFigmaImage({ ...FIGMA, token: "figd_test" });
+		const png = await fetchFigmaImage({ ...FIGMA, token: personal("figd_test") });
 		expect(png.subarray(0, 8)).toEqual(PNG);
 		expect(api.calls.map((c) => new URL(c).pathname)).toEqual([
 			"/v1/images/AbCdEf123",
 			"/hero.png",
 		]);
+	});
+
+	it("sends a sign-in's token as a Bearer token", async () => {
+		const token = { value: "figu_test", oauth: true };
+		await fetchFigmaImage({ ...FIGMA, token }).catch(() => {});
+		expect(api.fetchMock.mock.calls[0]?.[1]?.headers).toEqual({
+			Authorization: "Bearer figu_test",
+		});
+	});
+
+	it("picks the config's token, then the sign-in's, then FIGMA_TOKEN", () => {
+		const env = { FIGMA_OAUTH_TOKEN: "figu_a", FIGMA_TOKEN: "figd_b" };
+		expect(findFigmaToken("figd_c", env)).toEqual(personal("figd_c"));
+		expect(findFigmaToken(undefined, env)).toEqual({ value: "figu_a", oauth: true });
+		expect(findFigmaToken(undefined, { FIGMA_TOKEN: "figd_b" })).toEqual(personal("figd_b"));
+		expect(findFigmaToken(undefined, { FIGMA_PAT: "figd_d" })).toEqual(personal("figd_d"));
+		expect(findFigmaToken(undefined, {})).toBeUndefined();
 	});
 
 	describe("rate limits (429)", () => {
@@ -125,14 +161,22 @@ describe("Figma REST pipeline (stand-in API)", () => {
 			const real = api.fetchMock.getMockImplementation();
 			api.fetchMock.mockImplementationOnce(async () => limited("7"));
 			if (real) api.fetchMock.mockImplementation(real);
-			const r = await resolveDesign({ figma: FIGMA, token: "figd_test", projectRoot: root });
+			const r = await resolveDesign({
+				figma: FIGMA,
+				token: personal("figd_test"),
+				projectRoot: root,
+			});
 			expect(r.summary).toMatch(/^REST → /);
 			expect(waits).toEqual([7000]);
 		});
 
 		it("stops on a plan cap instead of falling back to MCP", async () => {
 			api.fetchMock.mockImplementation(async () => limited("273600"));
-			const r = await resolveDesign({ figma: FIGMA, token: "figd_test", projectRoot: root });
+			const r = await resolveDesign({
+				figma: FIGMA,
+				token: personal("figd_test"),
+				projectRoot: root,
+			});
 			expect(r.design).toBeUndefined();
 			expect(r.rateLimit).toBeInstanceOf(FigmaRateLimitError);
 			expect(r.restError).toBe(
@@ -143,7 +187,7 @@ describe("Figma REST pipeline (stand-in API)", () => {
 
 		it("surfaces the cap for the --design image render too", async () => {
 			api.fetchMock.mockImplementation(async () => limited("90000"));
-			await expect(fetchFigmaImage({ ...FIGMA, token: "figd_test" })).rejects.toThrow(
+			await expect(fetchFigmaImage({ ...FIGMA, token: personal("figd_test") })).rejects.toThrow(
 				/rate limit reached.*resets in 1 d 1 h/,
 			);
 		});

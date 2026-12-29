@@ -9,6 +9,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Changed
 - Contributing: TypeScript 7 for type checking, the same version as AEM EDS Studio. `tsconfig.json` names the Node types, which TypeScript 7 no longer loads on its own (EDS-356)
 
+## [0.4.167] - 2026-12-29
+
+### Added
+- `FIGMA_OAUTH_TOKEN`: `eds` reads Figma through REST with the token of a sign-in through a Figma app, next to a personal access token. `figma.token` in the config comes first, then `FIGMA_OAUTH_TOKEN`, then `FIGMA_TOKEN` (EDS-359)
+
 ## [0.4.166] - 2026-12-29
 
 ### Added
@@ -710,6 +715,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/aem-eds-kit/commits/main
+[0.4.167]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.167
 [0.4.166]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.166
 [0.4.161]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.161
 [0.4.160]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.160

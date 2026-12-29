@@ -13,11 +13,19 @@ rules for things the agent already did right.
 
 ---
 
+## 2026-12-29
+
+### Whoever writes a test does not judge it
+
+A second model read the tests and broke the code under them: the agent's deny list, its sandbox and its token stripping could each be removed with every test still green. The migration benchmark scored 100% on answers that changed in the same commit as the scan rules that satisfy them. A model that writes a test and then reads it sees what it meant, not what it checks.
+
+Tests are reviewed by a different model, or a person, than the one that wrote them. The reviewer breaks the code in at least one place per changed module and confirms a test fails. The pull request's Testing section names both and the place that was broken (`Tests written by`, `Tests reviewed by`, `Broken on purpose`). A benchmark's expected answers change in a pull request of their own, never with the code they measure. `scripts/check-test-review.mjs` checks both, in CI and (the benchmark part) in the pre-push hook.
+
 ## 2026-12-17
 
 ### Checks run before the push, CI only confirms them
 
-The user asked to run less in GitHub Actions and more locally. `.githooks/pre-push` runs the docs gate, lint, knip, typecheck and the tests. CI on a pull request runs one job, `ubuntu-latest · Node 22` (the check main requires, so keep that name). Node 24, Windows and macOS run weekly. Don't add a job to every pull request when a weekly run or the hook can catch the same thing.
+The user asked to run less in GitHub Actions and more locally. `.githooks/pre-push` runs the docs gate, the test review gate, lint, knip, typecheck and the tests. CI on a pull request runs one job, `ubuntu-latest · Node 22` (the check main requires, so keep that name). Node 24, Windows and macOS run weekly. Don't add a job to every pull request when a weekly run or the hook can catch the same thing.
 
 ## 2026-11-14
 

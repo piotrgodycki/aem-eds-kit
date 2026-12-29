@@ -21,7 +21,13 @@ import type { FigmaUrlParts } from "../../types/index.js";
 import { scrapeWebDesign } from "../scrape/web.js";
 import { acquireRestSlot, restCallLogPath } from "./pacer.js";
 import type { DesignInput, DesignProvider } from "./prompt-builder.js";
-import { FigmaRateLimitError, fetchFigmaImage, fetchFigmaNode, serializeDesign } from "./rest.js";
+import {
+	FigmaRateLimitError,
+	type FigmaToken,
+	fetchFigmaImage,
+	fetchFigmaNode,
+	serializeDesign,
+} from "./rest.js";
 
 /** Absolute path of the cached design snapshot for a Figma file/node. */
 export function designCachePath(projectRoot: string, fileKey: string, nodeId?: string): string {
@@ -73,8 +79,8 @@ interface ResolveDesignOptions {
 	figma: FigmaUrlParts | null;
 	/** Project-relative path to a local SVG/PNG export, if the user passed one. */
 	localFile?: string | null;
-	/** Figma Personal Access Token (from `figma.token` config or `FIGMA_TOKEN`). */
-	token?: string;
+	/** For Figma REST; without one the design is read through MCP. */
+	token?: FigmaToken;
 	projectRoot: string;
 	/** Force the MCP adapter even when a token is available. */
 	preferMcp?: boolean;
