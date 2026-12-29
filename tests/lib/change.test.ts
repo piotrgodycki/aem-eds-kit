@@ -214,6 +214,32 @@ describe("isProtected", () => {
 
 describe("readChange", () => {
 	it("reads only its own ids, never a path", async () => {
-		expect(await readChange("/", "../../etc")).toBeNull();
+		const dir = await mkdtemp(path.join(os.tmpdir(), "eds-read-change-"));
+		await put(dir, "outside/change.json", "{}");
+		await mkdir(path.join(dir, "site", "tmp", "eds-cli", "changes"), { recursive: true });
+		expect(await readChange(path.join(dir, "site"), "../../../../outside")).toBeNull();
+	});
+
+	it("refuses a file that would give git an option or name another change", async () => {
+		const dir = await mkdtemp(path.join(os.tmpdir(), "eds-read-change-"));
+		const commit = "a".repeat(40);
+		const read = async (change: object) => {
+			await put(
+				dir,
+				"tmp/eds-cli/changes/abc-123/change.json",
+				json({ id: "abc-123", base: commit, commit, ...change }),
+			);
+			return readChange(dir, "abc-123");
+		};
+		expect(await read({})).toMatchObject({ id: "abc-123", commit });
+		for (const bad of [
+			{ base: "--output=/tmp/x" },
+			{ base: `--output=/tmp/${commit}` },
+			{ commit: "--output=/tmp/x" },
+			{ base: `${commit}\n--output=/tmp/x` },
+			{ commit: undefined },
+			{ id: "../../../../outside" },
+		])
+			await expect(read(bad)).rejects.toThrow("is damaged");
 	});
 });
