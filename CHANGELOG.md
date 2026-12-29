@@ -15,9 +15,6 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `eds` refuses an agent that can't be kept inside the project: Cursor, Codex on Windows or without bubblewrap, and a Claude Code without `--restricted`. `--allow-outside` runs it anyway. When you name no agent, `eds` picks one it may run (EDS-379)
 - `eds sandbox new` refuses a name that is a path, where it used to clone into a folder outside the current one (EDS-379)
 
-### Fixed
-- `eds init` leaves a project's own `paths.json` alone and says it skipped it. Before, a second run on a Universal Editor project replaced the file that routes every page of the site with the default pair (EDS-382)
-
 ## [0.4.175] - 2026-12-29
 
 ### Security
