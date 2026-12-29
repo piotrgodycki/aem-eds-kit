@@ -49,6 +49,55 @@ describe("agent sandbox", () => {
 		expect(run?.args.slice(2)).toEqual(["codex", "exec"]);
 	});
 
+	it("opens only a tool's own folder in home, not the one it shares with the user's files", () => {
+		const opened = (binary: string) => {
+			const run = sandboxed(binary, [], {
+				project: "/Users/me/site",
+				writable: [],
+				agentDirs: [],
+				binary,
+				home: "/Users/me",
+				platform: "darwin",
+				exists: () => true,
+			});
+			return run?.args[1].match(/^\(allow file-read\* \(subpath "([^"]+)"\)\)$/m)?.[1];
+		};
+		expect(opened("/Users/me/.nvm/versions/node/v24/bin/codex")).toBe("/Users/me/.nvm");
+		expect(opened("/Users/me/Library/pnpm/codex")).toBe("/Users/me/Library/pnpm");
+		expect(opened("/Users/me/.local/share/pnpm/codex")).toBe("/Users/me/.local/share/pnpm");
+		expect(opened("/Users/me/.local/bin/codex")).toBe("/Users/me/.local/bin");
+		expect(opened("/Users/me/Documents/tools/codex")).toBe("/Users/me/Documents/tools");
+	});
+
+	it("writes nothing outside the project but temporary files", () => {
+		const args = (platform: NodeJS.Platform) =>
+			sandboxed("codex", [], {
+				project: "/srv/site",
+				writable: ["/srv/site/blocks/hero"],
+				agentDirs: [".codex"],
+				home: "/Users/me",
+				platform,
+				exists: () => true,
+			})?.args ?? [];
+		const mac = args("darwin")[1].split("\n");
+		expect(mac[2]).toBe("(deny file-write*)");
+		expect(mac.filter((rule) => /^\(allow .*file-write\*/.test(rule))).toEqual([
+			'(allow file-write* (subpath "/dev") (subpath "/private/tmp") (subpath "/private/var/folders"))',
+			'(allow file-read* file-write* (subpath "/Users/me/.codex"))',
+			'(allow file-write* (subpath "/srv/site/blocks/hero"))',
+		]);
+		expect(mac).toContain(
+			'(deny file-read* file-write* (subpath "/Users/me") (subpath "/Users") (subpath "/Volumes"))',
+		);
+		const linux = args("linux").join(" ");
+		expect(linux).toMatch(/^--ro-bind \/ \/ /);
+		expect(linux.match(/--(dev-)?bind \S+/g)).toEqual([
+			"--dev-bind /dev",
+			"--bind /Users/me/.codex",
+			"--bind /srv/site/blocks/hero",
+		]);
+	});
+
 	it("replaces home with an empty one on Linux, then binds the project back", () => {
 		const run = sandboxed("codex", ["exec"], {
 			project: "/home/me/site",

@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { blockDir } from "../lib/draft.js";
 import { logger } from "../lib/logger.js";
 import type { Field } from "../lib/model/helpers.js";
 import { PARTIALS, partialById } from "../lib/model/partials.js";
@@ -64,7 +65,7 @@ export async function modelAdd(
 		return;
 	}
 
-	const modelFile = path.join(projectRoot, "blocks", blockName, `_${blockName}.json`);
+	const modelFile = path.join(blockDir(projectRoot, blockName), `_${blockName}.json`);
 	if (!existsSync(modelFile)) {
 		logger.error(`No model at blocks/${blockName}/_${blockName}.json. Create the block first.`);
 		process.exitCode = 1;

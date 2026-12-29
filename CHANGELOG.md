@@ -6,6 +6,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Security
+- `eds` works only inside the project folder. A block or draft name that is a path (`eds draft discard ../../../x`) is refused, where it used to delete, read or change a folder outside. A link in the project's `blocks/`, `scripts/`, `styles/`, `models/`, `templates/`, `icons/`, `.github/` or `tmp/eds-cli/` that leads out of the project stops the command and names the link, and the preview server doesn't serve files through one (EDS-363)
+- The search for the project no longer leaves the git repository it started in. With `EDS_CONFINED_ONLY=1` it doesn't leave the current folder, so run `eds` in the project's root there (EDS-363)
+- Codex's sandbox lets it write only the block's folder, its own `~/.codex` and temporary files. Before, it could write anywhere outside your home folder. When Codex or Node is installed under `~/Library`, `~/.local` or `~/Documents`, only the tool's own folder in there is readable, not the whole of it (EDS-363)
+
 ### Added
 - `FIGMA_OAUTH_TOKEN`: `eds` reads Figma through REST with the token of a sign-in through a Figma app, next to a personal access token. `figma.token` in the config comes first, then `FIGMA_OAUTH_TOKEN`, then `FIGMA_TOKEN` (EDS-359)
 

@@ -3,6 +3,7 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import chalk from "chalk";
 import { events } from "../../lib/events.js";
+import { isInside } from "../../lib/inside.js";
 import { logger } from "../../lib/logger.js";
 import { openUrl } from "../../lib/open-url.js";
 import {
@@ -211,7 +212,7 @@ function serveBlockFrom(name: string, dir: string) {
 		const prefix = `/blocks/${name}/`;
 		if (!urlPath.startsWith(prefix)) return undefined;
 		const file = path.join(dir, urlPath.slice(prefix.length));
-		if (!file.startsWith(dir) || !existsSync(file)) return undefined;
+		if (!isInside(dir, file) || !existsSync(file)) return undefined;
 		return { body: await readFile(file, "utf-8"), type: mimeFor(file) };
 	};
 }

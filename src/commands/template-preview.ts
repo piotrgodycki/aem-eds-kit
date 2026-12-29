@@ -5,6 +5,7 @@ import chalk from "chalk";
 import { githubRepo, previewUrl } from "../lib/draft-branch.js";
 import { events } from "../lib/events.js";
 import { originUrl } from "../lib/git.js";
+import { isInside } from "../lib/inside.js";
 import { logger } from "../lib/logger.js";
 import { startServer } from "../lib/preview/server.js";
 import { findProjectRoot } from "../lib/project.js";
@@ -58,6 +59,8 @@ export async function openSpec(specFile: string) {
 	const file = path.resolve(specFile);
 	if (!root) {
 		logger.error("Not inside an EDS project (no EDS project markers found).");
+	} else if (!isInside(root, file)) {
+		logger.error(`${specFile} is outside this project. Keep the template's spec in it.`);
 	} else if (!existsSync(file)) {
 		logger.error(`No template spec at ${specFile}.`);
 	} else {

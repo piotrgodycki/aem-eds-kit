@@ -13,6 +13,7 @@ import {
 	readDaPage,
 } from "../lib/content.js";
 import { events } from "../lib/events.js";
+import { isInside } from "../lib/inside.js";
 import { logger } from "../lib/logger.js";
 import { findProjectRoot } from "../lib/project.js";
 import { originRepo } from "../lib/site-pages.js";
@@ -186,7 +187,7 @@ export async function contentPut(p: string, options: ContentOptions): Promise<vo
 	const at = projectPage(p);
 	if (!at) return;
 	const file = options.file ? path.resolve(at.root, options.file) : "";
-	if (!file.startsWith(at.root + path.sep) || !existsSync(file)) {
+	if (!file || !isInside(at.root, file) || !existsSync(file)) {
 		logger.error(
 			"Name the changed page's file in the project: --file tmp/eds-cli/content/....html",
 		);

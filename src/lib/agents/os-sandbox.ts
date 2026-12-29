@@ -7,7 +7,7 @@ import { posix as path } from "node:path";
  * An OS sandbox for agents that have no confinement of their own (Codex): the
  * agent reads the project, its own settings folder and the system, but not the
  * project's secrets or the rest of the user's home, and writes only the project
- * folders it is given.
+ * folders it is given, its settings folder and temporary files.
  * macOS uses its built-in `sandbox-exec`, Linux bubblewrap (`bwrap`); Windows has
  * no equivalent, so there is no sandbox.
  */
@@ -76,9 +76,17 @@ export function sandboxed(
 	return {
 		file: bwrap,
 		args: [
+			"--ro-bind",
+			"/",
+			"/",
 			"--dev-bind",
-			"/",
-			"/",
+			"/dev",
+			"/dev",
+			// Other disks (on WSL the Windows one) and other programs' temporary files.
+			...["/mnt", "/media", "/tmp"].filter(exists).flatMap((d) => ["--tmpfs", d]),
+			"--setenv",
+			"TMPDIR",
+			"/tmp",
 			// An empty home, then only what the agent needs is put back.
 			"--tmpfs",
 			home,
@@ -155,25 +163,40 @@ function entriesOf(dir: string) {
 	}
 }
 
+/** Home folders many programs share, so a tool's own folder is one of those below them. */
+const SHARED_DIRS = new Set([
+	".cache",
+	".config",
+	".local",
+	".local/share",
+	"Library",
+	"Library/Application Support",
+	"Library/Caches",
+]);
+
 /**
- * The top-level home folders that hold the agent and Node (e.g. `~/.nvm`), so
- * a CLI installed in home still starts. Tool folders, not the user's files.
+ * The home folders that hold the agent and Node (`~/.nvm`, `~/Library/pnpm`), so
+ * a CLI installed in home still starts. Never a folder that also holds the
+ * user's own files, such as `~/Library` or `~/Documents`.
  */
 function toolDirs(home: string, files: Array<string | undefined>): string[] {
 	const dirs = new Set<string>();
-	for (const file of files) {
-		if (!file) continue;
-		const rel = path.relative(home, real(file));
-		if (rel && !rel.startsWith("..") && !path.isAbsolute(rel))
-			dirs.add(path.join(home, rel.split(path.sep)[0]));
+	// The command may be a link, and both ends have to be readable.
+	for (const file of files.flatMap((f) => (f ? [f, real(f)] : []))) {
+		const rel = path.relative(home, file);
+		if (!rel || rel.startsWith("..") || path.isAbsolute(rel)) continue;
+		const parts = rel.split(path.sep);
+		let depth = parts[0].startsWith(".") ? 1 : 2;
+		while (SHARED_DIRS.has(parts.slice(0, depth).join("/"))) depth++;
+		dirs.add(path.join(home, ...parts.slice(0, depth)));
 	}
 	return [...dirs];
 }
 
 /**
- * A sandbox-exec profile: everything is allowed except home, other volumes and
- * writing to the project, with these folders as the exceptions. The project's
- * secrets stay visible by name only.
+ * A sandbox-exec profile: the agent may not read the users' homes and other
+ * volumes, nor write anywhere but in temporary folders, with these folders as the
+ * exceptions. The project's secrets stay visible by name only.
  */
 function macProfile(dirs: {
 	home: string;
@@ -196,7 +219,9 @@ function macProfile(dirs: {
 	return [
 		"(version 1)",
 		"(allow default)",
-		`(deny file-read* file-write* (subpath ${q(home)}) (subpath "/Volumes"))`,
+		"(deny file-write*)",
+		`(allow file-write* ${subpaths(["/dev", "/private/tmp", "/private/var/folders"])})`,
+		`(deny file-read* file-write* ${subpaths([home, "/Users", "/Volumes"])})`,
 		...(literals ? [`(allow file-read-metadata ${literals})`] : []),
 		...(readable.length ? [`(allow file-read* ${subpaths(readable)})`] : []),
 		...(agentDirs.length ? [`(allow file-read* file-write* ${subpaths(agentDirs)})`] : []),

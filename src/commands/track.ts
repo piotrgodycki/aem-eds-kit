@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import chalk from "chalk";
+import { blockDir } from "../lib/draft.js";
 import { events } from "../lib/events.js";
 import { logger } from "../lib/logger.js";
 import { findProjectRoot } from "../lib/project.js";
@@ -104,7 +105,7 @@ export async function trackBlock(blockName: string, options: TrackOptions = {}):
 		return;
 	}
 
-	const jsPath = path.join(projectRoot, "blocks", blockName, `${blockName}.js`);
+	const jsPath = path.join(blockDir(projectRoot, blockName), `${blockName}.js`);
 	if (!existsSync(jsPath)) {
 		logger.error(`Block "${blockName}" not found (no blocks/${blockName}/${blockName}.js).`);
 		process.exitCode = 1;
@@ -137,7 +138,7 @@ async function trackDraft(
 	events: TrackEvents,
 	options: TrackOptions,
 ): Promise<void> {
-	const { readDraft, draftFromBlock, blockDir } = await import("../lib/draft.js");
+	const { readDraft, draftFromBlock } = await import("../lib/draft.js");
 	const { badBranchName } = await import("../lib/draft-branch.js");
 	const bad = options.branch ? badBranchName(options.branch) : null;
 	if (bad) {
@@ -167,7 +168,7 @@ async function trackDraft(
 		branch: options.branch,
 		source: draft.source,
 		run: async () => {
-			const jsPath = path.join(projectRoot, "blocks", blockName, `${blockName}.js`);
+			const jsPath = path.join(blockDir(projectRoot, blockName), `${blockName}.js`);
 			if (!existsSync(jsPath)) {
 				reason = `no ${blockName}.js in the draft`;
 				return false;

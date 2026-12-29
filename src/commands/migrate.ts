@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { checkBlockName } from "../lib/inside.js";
 import { logger } from "../lib/logger.js";
 import { findClientlibDir, readClientlibCss } from "../lib/migrate/clientlib.js";
 import {
@@ -166,7 +167,7 @@ export async function migrateComponent(
 		}
 	}
 
-	const blockDir = path.join(projectRoot, "blocks", blockName);
+	const blockDir = path.join(projectRoot, "blocks", checkBlockName(blockName));
 	if (existsSync(blockDir)) {
 		logger.error(
 			`Block "${blockName}" already exists at blocks/${blockName}. Use --name to pick another.`,

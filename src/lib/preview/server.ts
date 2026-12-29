@@ -1,6 +1,7 @@
 import { createReadStream, existsSync, statSync } from "node:fs";
 import http from "node:http";
 import path from "node:path";
+import { isInside } from "../inside.js";
 
 const MIME: Record<string, string> = {
 	".html": "text/html; charset=utf-8",
@@ -60,7 +61,7 @@ function servableFile(root: string, urlPath: string): string | null {
 	const hidden = urlPath.split(/[\\/]/).some((part) => part.startsWith("."));
 	if (hidden || /\.(pem|key)$/i.test(urlPath)) return null;
 	const file = path.join(root, urlPath);
-	return file.startsWith(root + path.sep) ? file : null;
+	return file !== root && isInside(root, file) ? file : null;
 }
 
 /**
