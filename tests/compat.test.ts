@@ -19,6 +19,19 @@ describe("the kit's names", () => {
 		expect(bin.edsx).toBe(bin.eds);
 	});
 
+	it("lets npm install the old package next to this version of the kit", () => {
+		const kit = manifest(root);
+		const oldKit = manifest(old);
+		const lowest = /^>=(\d+\.\d+\.\d+) <1$/.exec(oldKit.dependencies[kit.name])?.[1];
+		expect(lowest).toBeDefined();
+		expect(lowest?.localeCompare(kit.version, undefined, { numeric: true })).toBeLessThanOrEqual(0);
+		expect(oldKit.files).toContain(oldKit.bin.eds);
+		expect(oldKit.type).toBe("module");
+		expect(readFileSync(path.join(old, oldKit.bin.eds), "utf-8")).toMatch(
+			/^#!\/usr\/bin\/env node\n/,
+		);
+	});
+
 	it("keeps `eds` from the old package running the new one, with its arguments", () => {
 		dir = mkdtempSync(path.join(tmpdir(), "eds-compat-"));
 		const kit = manifest(root);
