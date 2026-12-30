@@ -1,7 +1,7 @@
 {
   "name": "edsx-kit",
   "version": "0.5.0",
-  "description": "For use with Adobe Experience Manager software: your AI agent turns Figma, Framer or Google Stitch designs into Edge Delivery Services blocks, inside guardrails; plus component migration, Universal Editor models and QA",
+  "description": "Your AI agent turns Figma, Framer or Google Stitch designs into Edge Delivery Services blocks, inside guardrails. It also migrates components, writes Universal Editor models, and tests and publishes. For use with Adobe Experience Manager software.",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -29,21 +29,23 @@
     "bench:migrate": "node scripts/migrate-benchmark.mjs"
   },
   "keywords": [
-    "aem",
+    "edsx",
     "edge-delivery-services",
-    "helix",
-    "figma",
-    "mcp",
-    "cli",
-    "adobe",
-    "aem-edge-delivery",
+    "adobe-experience-manager",
+    "aem",
     "universal-editor",
-    "aemaacs",
-    "aem-migration",
+    "document-authoring",
+    "figma",
     "framer",
     "google-stitch",
     "design-to-code",
-    "claude-code"
+    "ai-agent",
+    "claude-code",
+    "codex",
+    "cursor",
+    "mcp",
+    "aem-migration",
+    "cli"
   ],
   "author": "Piotr Godycki <piotrgodycki@yahoo.com>",
   "license": "MIT",
