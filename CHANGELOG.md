@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-30
+
 ### Changed
 - The kit is now **EDSX Kit**, npm package `edsx-kit`, for use with Adobe Experience Manager software. Adobe doesn't allow its marks, or a short form of them, in the name of someone else's product. Install it with `npm install -g edsx-kit`, after `npm uninstall -g aem-eds-kit`, because both install the `eds` command. `.edsrc.json`, the `EDS_*` variables and everything in your project stay as they are (EDS-393)
 - The repository is now `piotrgodycki/edsx-kit` and the site <https://piotrgodycki.github.io/edsx-kit/>. GitHub sends the old repository address to the new one (EDS-393)
@@ -806,6 +808,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/edsx-kit/commits/main
+[0.5.0]: https://www.npmjs.com/package/edsx-kit/v/0.5.0
 [0.4.186]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.186
 [0.4.183]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.183
 [0.4.182]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.182
