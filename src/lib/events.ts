@@ -1,7 +1,7 @@
 /**
  * Machine-readable event stream for `--json` on `block from-design`, the
  * `draft` commands, `ask` and `agents`: one JSON object per line on stdout, while the usual human
- * output stays on stderr. Tools (aem-eds-studio) spawn the CLI and read these.
+ * output stays on stderr. Tools (EDSX Studio) spawn the CLI and read these.
  *
  * Every event carries `v` (the schema version, bumped only on a breaking
  * change) and `type`. The stream always ends with one `result` event.

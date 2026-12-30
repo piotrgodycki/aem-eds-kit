@@ -4,7 +4,7 @@ import path from "node:path";
 import { IMAGE_TEXT, imagesAs } from "../block-table.js";
 
 /**
- * A page template as aem-eds-studio's template builder edits it: sections in
+ * A page template as EDSX Studio's template builder edits it: sections in
  * order, each with its blocks, their variants and their starting content. The
  * same spec feeds the preview, and later the content package and local AEM.
  */

@@ -10,7 +10,7 @@ describe("detectProvider", () => {
 	});
 
 	it("treats any other http(s) page as a web page to scrape", () => {
-		expect(detectProvider("https://piotrgodycki.github.io/aem-eds-kit/example/")).toBe("web");
+		expect(detectProvider("https://piotrgodycki.github.io/edsx-kit/example/")).toBe("web");
 		expect(detectProvider("http://127.0.0.1:4500/example/")).toBe("web");
 		expect(isScrapeable("web")).toBe(true);
 	});

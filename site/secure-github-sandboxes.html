@@ -7,18 +7,18 @@
   <meta name="description" content="How to authorize GitHub for EDSX Kit sandboxes with least privilege: a fine-grained token scoped to a single repo, or a dedicated sandbox org so nothing else in your account is ever visible. Step-by-step setup, minimal permissions, and token storage.">
   <meta name="keywords" content="GitHub fine-grained token, least privilege GitHub token, scope token to one repo, GitHub sandbox security, EDSX Kit sandbox, EDS sandbox, dedicated GitHub org, OAuth device flow, personal access token permissions">
   <meta name="author" content="Piotr Godycki">
-  <link rel="canonical" href="https://piotrgodycki.github.io/aem-eds-kit/secure-github-sandboxes.html">
+  <link rel="canonical" href="https://piotrgodycki.github.io/edsx-kit/secure-github-sandboxes.html">
 
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="EDSX Kit">
-  <meta property="og:url" content="https://piotrgodycki.github.io/aem-eds-kit/secure-github-sandboxes.html">
+  <meta property="og:url" content="https://piotrgodycki.github.io/edsx-kit/secure-github-sandboxes.html">
   <meta property="og:title" content="Secure GitHub sandboxes - least-privilege tokens">
   <meta property="og:description" content="Scope GitHub access so only your sandbox repos are ever visible - a fine-grained token for one repo, or a dedicated sandbox org for new ones.">
-  <meta property="og:image" content="https://piotrgodycki.github.io/aem-eds-kit/og-image.png">
+  <meta property="og:image" content="https://piotrgodycki.github.io/edsx-kit/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Secure GitHub sandboxes - least-privilege tokens">
   <meta name="twitter:description" content="Scope GitHub access so only your sandbox repos are ever visible.">
-  <meta name="twitter:image" content="https://piotrgodycki.github.io/aem-eds-kit/og-image.png">
+  <meta name="twitter:image" content="https://piotrgodycki.github.io/edsx-kit/og-image.png">
 
   <meta name="theme-color" content="#0D0D0C">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -43,11 +43,11 @@
         <a href="docs.html">Docs</a>
         <a href="aem-to-eds-migration.html">Migration</a>
         <a href="changelog.html">Changelog</a>
-        <a href="https://github.com/piotrgodycki/aem-eds-kit" class="nav-links-extra"><svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+        <a href="https://github.com/piotrgodycki/edsx-kit" class="nav-links-extra"><svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
         <a href="https://www.npmjs.com/package/edsx-kit" class="nav-links-extra"><svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" rx="2" fill="#cb3837"/><path fill="#fff" d="M3 3h10v10h-2.5V5.5H8V13H3z"/></svg>npm</a>
       </div>
       <div class="nav-actions">
-        <a href="https://github.com/piotrgodycki/aem-eds-kit" class="btn btn-outline btn-ic"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+        <a href="https://github.com/piotrgodycki/edsx-kit" class="btn btn-outline btn-ic"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
         <a href="https://www.npmjs.com/package/edsx-kit" class="btn btn-accent btn-ic"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" rx="2" fill="currentColor"/><path fill="var(--accent)" d="M3 3h10v10h-2.5V5.5H8V13H3z"/></svg>npm</a>
       </div>
       <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav-links" aria-label="Open menu"><span aria-hidden="true"></span></button>
@@ -173,7 +173,7 @@
       <div class="footer-links">
         <a href="index.html">Home</a>
         <a href="docs.html">Docs</a>
-        <a href="https://github.com/piotrgodycki/aem-eds-kit">GitHub</a>
+        <a href="https://github.com/piotrgodycki/edsx-kit">GitHub</a>
         <a href="changelog.html">Changelog</a>
       </div>
     </div>
@@ -188,7 +188,7 @@
         "@type": "TechArticle",
         "headline": "Secure GitHub sandboxes - least-privilege tokens for EDS sandbox repos",
         "description": "How to authorize GitHub for EDSX Kit sandboxes with least privilege: a fine-grained token scoped to a single repo, or a dedicated sandbox org so nothing else in your account is visible.",
-        "url": "https://piotrgodycki.github.io/aem-eds-kit/secure-github-sandboxes.html",
+        "url": "https://piotrgodycki.github.io/edsx-kit/secure-github-sandboxes.html",
         "author": { "@type": "Person", "name": "Piotr Godycki" },
         "about": { "@type": "SoftwareApplication", "name": "EDSX Kit", "applicationCategory": "DeveloperApplication" }
       },
@@ -218,8 +218,8 @@
       {
         "@type": "BreadcrumbList",
         "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "EDSX Kit", "item": "https://piotrgodycki.github.io/aem-eds-kit/" },
-          { "@type": "ListItem", "position": 2, "name": "Secure GitHub sandboxes", "item": "https://piotrgodycki.github.io/aem-eds-kit/secure-github-sandboxes.html" }
+          { "@type": "ListItem", "position": 1, "name": "EDSX Kit", "item": "https://piotrgodycki.github.io/edsx-kit/" },
+          { "@type": "ListItem", "position": 2, "name": "Secure GitHub sandboxes", "item": "https://piotrgodycki.github.io/edsx-kit/secure-github-sandboxes.html" }
         ]
       }
     ]

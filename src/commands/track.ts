@@ -175,7 +175,7 @@ async function trackDraft(
 interface TrackPageOptions {
 	/** Data layers to push to (repeatable). Default: the ones already set, else dataLayer. */
 	layer?: string[];
-	/** pageMeta to save in .edsrc.json first, as JSON (aem-eds-studio's editor). */
+	/** pageMeta to save in .edsrc.json first, as JSON (EDSX Studio's editor). */
 	setPageMeta?: string;
 	/** Commit the files on this branch and push it, leaving the working tree as it was. */
 	branch?: string;

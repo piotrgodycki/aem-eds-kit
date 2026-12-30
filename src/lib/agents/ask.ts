@@ -13,7 +13,7 @@ import { sandboxed } from "./os-sandbox.js";
 
 /**
  * `eds ask`: one read-only agent turn about the project. It keeps no state: a
- * caller with a conversation (aem-eds-studio's chat) passes the earlier turns
+ * caller with a conversation (EDSX Studio's chat) passes the earlier turns
  * and attachments in, and keeps them itself. The agent may propose one action
  * for the caller to confirm; eds never runs it.
  */

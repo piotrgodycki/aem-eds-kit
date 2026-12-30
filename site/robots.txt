@@ -1,4 +1,4 @@
-# aem-eds-kit - allow everyone, including AI search crawlers.
+# EDSX Kit - allow everyone, including AI search crawlers.
 User-agent: *
 Allow: /
 
@@ -28,4 +28,4 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-Sitemap: https://piotrgodycki.github.io/aem-eds-kit/sitemap.xml
+Sitemap: https://piotrgodycki.github.io/edsx-kit/sitemap.xml

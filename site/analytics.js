@@ -45,16 +45,16 @@
       const url = el.href;
       let cta = null;
       let extra = {};
-      if (/github\.com\/piotrgodycki\/aem-eds-studio\/releases/.test(url)) {
+      if (/github\.com\/piotrgodycki\/edsx-studio\/releases/.test(url)) {
         if (!e.isTrusted) return; // a script, not a person
         cta = "studio_download";
         extra = { platform: el.dataset.dl || (url.match(/AEM-EDS-Studio-([a-z]+-[a-z0-9]+)\./) || [])[1] || "releases" };
-      } else if (/github\.com\/piotrgodycki\/aem-eds-kit/.test(url)) cta = "github";
+      } else if (/github\.com\/piotrgodycki\/edsx-kit/.test(url)) cta = "github";
       else if (/npmjs\.com\/package\/edsx-kit/.test(url)) cta = "npm";
       else if (href === "#quickstart" || /index\.html#quickstart$/.test(href)) cta = "quick_start";
       else if (/docs\.html#install/.test(href)) cta = "install_guide";
       else if (/(^|\/)docs\.html/.test(href) && location !== "nav" && location !== "mega_menu") cta = "docs";
-      else if (/github\.com\/piotrgodycki\/aem-eds-studio/.test(url)) cta = "studio";
+      else if (/github\.com\/piotrgodycki\/edsx-studio/.test(url)) cta = "studio";
 
       if (cta) return track("cta_click", { cta, location, link_url: url, link_text: text(el), ...extra });
       if (el.origin && el.origin !== window.location.origin && /^https?:/.test(url)) {

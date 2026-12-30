@@ -16,10 +16,10 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/piotrgodycki/aem-eds-kit.git",
+    "url": "git+https://github.com/piotrgodycki/edsx-kit.git",
     "directory": "compat/aem-eds-kit"
   },
-  "homepage": "https://piotrgodycki.github.io/aem-eds-kit/",
+  "homepage": "https://piotrgodycki.github.io/edsx-kit/",
   "dependencies": {
     "edsx-kit": ">=0.5.0 <1"
   }

@@ -7,7 +7,7 @@ run-name: "Publish edsx-kit · ${{ github.event.head_commit.message && 'merge to
 # by hand (Actions → Publish → Run workflow) to retry.
 #  1. npmjs.org     - public `edsx-kit` via OIDC Trusted Publishing (no token),
 #     with provenance. The trusted publisher on npmjs.com is this file:
-#       repo: piotrgodycki/aem-eds-kit · workflow: publish.yml · Allow npm publish.
+#       repo: piotrgodycki/edsx-kit · workflow: publish.yml · Allow npm publish.
 #     The old name, `aem-eds-kit`, follows from compat/aem-eds-kit: a package that only
 #     installs edsx-kit, published when its own version changes. Its trusted publisher
 #     is this file too.

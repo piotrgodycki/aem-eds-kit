@@ -242,7 +242,7 @@ const realProbe: AgentProbe = {
 	confined: (type) => confinedToProject(type),
 };
 
-/** Every agent `eds` can drive, installed or not, for `eds agents` and tools like aem-eds-studio. */
+/** Every agent `eds` can drive, installed or not, for `eds agents` and tools like EDSX Studio. */
 export async function listAgentStatus(probe: AgentProbe = realProbe): Promise<AgentStatus[]> {
 	const out: AgentStatus[] = [];
 	for (const def of AGENT_DEFS) {

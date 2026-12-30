@@ -51,11 +51,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/piotrgodycki/aem-eds-kit.git"
+    "url": "git+https://github.com/piotrgodycki/edsx-kit.git"
   },
-  "homepage": "https://piotrgodycki.github.io/aem-eds-kit/",
+  "homepage": "https://piotrgodycki.github.io/edsx-kit/",
   "bugs": {
-    "url": "https://github.com/piotrgodycki/aem-eds-kit/issues"
+    "url": "https://github.com/piotrgodycki/edsx-kit/issues"
   },
   "dependencies": {
     "@inquirer/prompts": "^8.8.0",

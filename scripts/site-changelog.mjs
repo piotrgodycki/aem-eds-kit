@@ -9,8 +9,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const REPO = "https://github.com/piotrgodycki/aem-eds-kit";
-const SITE = "https://piotrgodycki.github.io/aem-eds-kit";
+const REPO = "https://github.com/piotrgodycki/edsx-kit";
+const SITE = "https://piotrgodycki.github.io/edsx-kit";
 
 const md = readFileSync(path.join(root, "CHANGELOG.md"), "utf-8");
 const docs = readFileSync(path.join(root, "site", "docs.html"), "utf-8");

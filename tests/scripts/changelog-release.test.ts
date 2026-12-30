@@ -14,7 +14,7 @@ const before = `# Changelog
 ### Changed
 - **Illustrations** (EDS-077).
 
-[Unreleased]: https://github.com/piotrgodycki/aem-eds-kit/commits/main
+[Unreleased]: https://github.com/piotrgodycki/edsx-kit/commits/main
 [0.4.60]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.60
 `;
 
@@ -23,7 +23,7 @@ describe("Publish workflow: CHANGELOG", () => {
 		const out = release(before, "0.4.63", "2026-11-08");
 		expect(out).toContain("## [Unreleased]\n\n## [0.4.63] - 2026-11-08\n\n### Added");
 		expect(out).toContain(
-			"[Unreleased]: https://github.com/piotrgodycki/aem-eds-kit/commits/main\n[0.4.63]: https://www.npmjs.com/package/edsx-kit/v/0.4.63\n[0.4.60]:",
+			"[Unreleased]: https://github.com/piotrgodycki/edsx-kit/commits/main\n[0.4.63]: https://www.npmjs.com/package/edsx-kit/v/0.4.63\n[0.4.60]:",
 		);
 		expect(notes(out, "0.4.63")).toBe("### Added\n- **`eds agents`** (EDS-105).");
 		expect(notes(out, "0.4.60")).toBe("### Changed\n- **Illustrations** (EDS-077).");

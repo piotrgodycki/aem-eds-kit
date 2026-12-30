@@ -477,7 +477,7 @@ program
 	.option("--model <name>", "Model for that agent")
 	.option(
 		"--input <file>",
-		'JSON with { message, history?, attachments?, linked? }, or "-" for stdin (for tools like aem-eds-studio)',
+		'JSON with { message, history?, attachments?, linked? }, or "-" for stdin (for tools like EDSX Studio)',
 	)
 	.action(async (message: string | undefined, options) => {
 		await withEvents("ask", async () => {
@@ -498,7 +498,7 @@ const changeRoundOptions = (command: Command) =>
 		.option("--model <name>", "Model for that agent")
 		.option(
 			"--input <file>",
-			"JSON with { request, history?, files? } (for tools like aem-eds-studio)",
+			"JSON with { request, history?, files? } (for tools like EDSX Studio)",
 		);
 changeRoundOptions(change.command("propose [request]"))
 	.description("The agent makes the change on a copy of the project; your files are untouched")
@@ -796,7 +796,7 @@ block
 block
 	.command("shot <name>")
 	.description(
-		"Screenshot one element of a block, its margin, padding and values drawn on as in aem-eds-studio's Select, into tmp/eds-cli/qa/",
+		"Screenshot one element of a block, its margin, padding and values drawn on as in EDSX Studio's Select, into tmp/eds-cli/qa/",
 	)
 	.requiredOption("--element <selector>", "The element, e.g. '.hero h1'")
 	.option("--variant <variant>", "Show the block in this variant")
@@ -1290,7 +1290,7 @@ program
 			}
 		} else {
 			// Always Node-style argv: inside Electron (ELECTRON_RUN_AS_NODE, e.g. the
-			// aem-eds-studio desktop app) commander would otherwise read the script
+			// EDSX Studio desktop app) commander would otherwise read the script
 			// path as the command.
 			await program.parseAsync(process.argv, { from: "node" });
 		}
