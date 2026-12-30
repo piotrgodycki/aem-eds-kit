@@ -1,4 +1,4 @@
-// aem-eds-kit landing - terminal animation, step cards, copy buttons,
+// EDSX Kit landing - terminal animation, step cards, copy buttons,
 // FAQ accordion.
 // Vanilla JS, no dependencies. Built from DOM nodes (no innerHTML).
 
@@ -21,11 +21,11 @@
   const CURSOR = ['cursor', ' '];
 
   const ART = [
-    '█████ ████  █████',
-    '█     █   █ █    ',
-    '████  █   █ █████',
-    '█     █   █     █',
-    '█████ ████  █████',
+    '█████ ████  █████ █   █',
+    '█     █   █ █      █ █ ',
+    '████  █   █ █████   █  ',
+    '█     █   █     █  █ █ ',
+    '█████ ████  █████ █   █',
   ];
 
   const step = {
@@ -43,7 +43,7 @@
         BLANK,
         ...ART.map((row) => L(['art', `  ${row}`])),
         BLANK,
-        L(['', '  '], ['mark', ' >_ '], ['b', ' aem-eds-kit'], ['', '   '], ['dots', '● ● ● ● ●'], ['dim', '  ' + tagline]),
+        L(['', '  '], ['mark', ' >_ '], ['b', ' EDSX Kit'], ['', '   '], ['dots', '● ● ● ● ●'], ['dim', '  ' + tagline]),
         BLANK,
       ];
       return { dur: 650, live: () => lines, done: lines };

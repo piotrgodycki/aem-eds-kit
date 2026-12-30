@@ -27,18 +27,18 @@
       label: "Product",
       cols: [
         {
-          title: "aem-eds-kit",
+          title: "EDSX Kit",
           items: [
             [home("#how"), "How it works", "Design link in, EDS block out"],
             [home("#commands"), "Commands", "Every command at a glance"],
-            [home("#studio"), "Desktop app", "AEM EDS Studio for macOS"],
+            [home("#studio"), "Desktop app", "EDSX Studio for macOS"],
             [home("#audits"), "Audits", "Loading, security, accessibility, visuals"],
             [home("#roadmap"), "Roadmap", "Next, then, later"],
             [home("#faq"), "FAQ", "Tokens, MCP, local models, cost"],
           ],
         },
       ],
-      card: ["docs.html#install", "Try it in 30 seconds", "npx aem-eds-kit block from-design --sample"],
+      card: ["docs.html#install", "Try it in 30 seconds", "npx edsx-kit block from-design --sample"],
     },
     {
       label: "Docs",
@@ -92,7 +92,7 @@
             ["document-authoring-vs-universal-editor.html", "Document Authoring vs UE", "Which authoring model fits"],
             ["local-development.html", "Local development", "Proxy, xwalk and the UE loop"],
             ["secure-github-sandboxes.html", "Secure GitHub sandboxes", "Disposable repos, scoped tokens"],
-            ["https://piotrgodycki.github.io/aem-eds-studio/guide.html", "AEM EDS Studio for the team", "Set-up for non-developers; developers merge"],
+            ["https://piotrgodycki.github.io/aem-eds-studio/guide.html", "EDSX Studio for the team", "Set-up for non-developers; developers merge"],
             ["e2e-example.html", "End-to-end example", "Real designs, real blocks"],
           ],
         },

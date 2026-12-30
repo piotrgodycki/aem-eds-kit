@@ -6,6 +6,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+- The kit is now **EDSX Kit**, npm package `edsx-kit`, for use with Adobe Experience Manager software. Adobe doesn't allow its marks, or a short form of them, in the name of someone else's product. Install it with `npm install -g edsx-kit`, after `npm uninstall -g aem-eds-kit`, because both install the `eds` command. `.edsrc.json`, the `EDS_*` variables and everything in your project stay as they are (EDS-393)
+- `eds scaffold ci` writes a workflow that runs `edsx-kit`. A workflow written before keeps working (EDS-393)
+
+### Added
+- `edsx`, the command under the new name. `eds` is the same command and keeps working (EDS-393)
+
+### Deprecated
+- `aem-eds-kit` on npm: from 0.5.0 it holds no code of its own and only installs `edsx-kit`, so a project or a CI file that names it keeps working (EDS-393)
+
 ## [0.4.186] - 2026-12-29
 
 ### Added

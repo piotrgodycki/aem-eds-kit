@@ -1,9 +1,11 @@
-<p align="center"><img src="https://raw.githubusercontent.com/piotrgodycki/aem-eds-kit/main/.github/assets/readme-banner.png" alt="aem-eds-kit - Design frame in. EDS block out." width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/piotrgodycki/aem-eds-kit/main/.github/assets/readme-banner.png" alt="EDSX Kit - Design frame in. EDS block out." width="100%"></p>
 
-# aem-eds-kit
+# EDSX Kit
 
-[![npm version](https://img.shields.io/npm/v/aem-eds-kit.svg)](https://www.npmjs.com/package/aem-eds-kit)
-[![npm downloads](https://img.shields.io/npm/dm/aem-eds-kit.svg)](https://www.npmjs.com/package/aem-eds-kit)
+**For use with Adobe® Experience Manager software.**
+
+[![npm version](https://img.shields.io/npm/v/edsx-kit.svg)](https://www.npmjs.com/package/edsx-kit)
+[![npm downloads](https://img.shields.io/npm/dm/edsx-kit.svg)](https://www.npmjs.com/package/edsx-kit)
 [![CI](https://github.com/piotrgodycki/aem-eds-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/piotrgodycki/aem-eds-kit/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/piotrgodycki/aem-eds-kit/blob/main/LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D22-brightgreen.svg)](https://nodejs.org)
@@ -17,20 +19,24 @@
 ## Install
 
 ```bash
-npm install -g aem-eds-kit     # Node 22+
+npm install -g edsx-kit     # Node 22+
 ```
+
+The kit was called `aem-eds-kit` before 0.5.0. If you have it installed globally, run `npm uninstall -g aem-eds-kit` first, because both packages install the `eds` command. A project that depends on `aem-eds-kit` keeps working: from 0.5.0 that package only installs this one.
 
 ## Quick start
 
 ```bash
-eds new my-site && cd my-site                      # the latest Adobe boilerplate
-eds block from-design --sample --name hero         # try it: no Figma, no token
-eds block from-design "<design link>" --name hero  # design → blocks/hero/
-eds block preview hero                             # see it live, in every variant
-eds                                                # interactive menu
+edsx new my-site && cd my-site                      # the latest Adobe boilerplate
+edsx block from-design --sample --name hero         # try it: no Figma, no token
+edsx block from-design "<design link>" --name hero  # design → blocks/hero/
+edsx block preview hero                             # see it live, in every variant
+edsx                                                # interactive menu
 ```
 
-<p align="center"><img src="https://raw.githubusercontent.com/piotrgodycki/aem-eds-kit/main/.github/assets/readme/cli-menu.png" alt="The eds menu: set up a project, page template, sandbox repo, block from design, migrate component, scaffold UE, empty block" width="80%"></p>
+`eds` is the same command and keeps working, so both spellings work everywhere below.
+
+<p align="center"><img src="https://raw.githubusercontent.com/piotrgodycki/aem-eds-kit/main/.github/assets/readme/cli-menu.png" alt="The edsx menu: set up a project, page template, sandbox repo, block from design, migrate component, scaffold UE, empty block" width="80%"></p>
 
 ## Commands
 
@@ -74,7 +80,7 @@ Every command has `--help`; the full reference is on the **[docs page](https://p
 
 ## Desktop app
 
-**[AEM EDS Studio](https://github.com/piotrgodycki/aem-eds-studio)** is the desktop app on top of this CLI (macOS), for the whole team.
+**[EDSX Studio](https://github.com/piotrgodycki/aem-eds-studio)** is the desktop app on top of this CLI (macOS), for the whole team.
 - **Home for each role:** Manager, DEV, QA, DevOps and Author, with a short tour of the parts that role uses.
 - **Chat:** describe a block in plain words or bring a design, a screenshot or a pull request.
 - **Review:** on desktop, tablet and phone, in rounds of changes.
@@ -86,7 +92,7 @@ Every command has `--help`; the full reference is on the **[docs page](https://p
 
 It runs `eds` for every step, so new capabilities land in this CLI first. Download it from [its own site](https://piotrgodycki.github.io/aem-eds-studio/), which also has the guide for teams.
 
-<p align="center"><img src="https://raw.githubusercontent.com/piotrgodycki/aem-eds-kit/main/.github/assets/readme/studio-chat.webp" alt="AEM EDS Studio: the project's side menu, and the agent's answer about its blocks in the chat" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/piotrgodycki/aem-eds-kit/main/.github/assets/readme/studio-chat.webp" alt="EDSX Studio: the project's side menu, and the agent's answer about its blocks in the chat" width="100%"></p>
 
 ## Tech stack
 
@@ -117,7 +123,7 @@ Merging a new version to `main` releases it (npm, GitHub Packages, tag, release 
 
 ## Trademarks
 
-An independent project, not affiliated with Adobe or Figma. Adobe, AEM, Edge Delivery Services and Universal Editor are trademarks of Adobe Inc.; Figma is a trademark of Figma, Inc.
+An independent project, not affiliated with, endorsed or sponsored by Adobe or Figma. Adobe is either a registered trademark or a trademark of Adobe in the United States and/or other countries. Figma is a trademark of Figma, Inc.
 
 ## License
 

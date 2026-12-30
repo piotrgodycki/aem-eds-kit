@@ -156,15 +156,15 @@ const html = `<!DOCTYPE html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Changelog - aem-eds-kit</title>
-  <meta name="description" content="Every change to aem-eds-kit, the CLI for AEM Edge Delivery Services: new features, fixes and the issues they closed.">
+  <title>Changelog - EDSX Kit</title>
+  <meta name="description" content="Every change to EDSX Kit, the CLI for AEM Edge Delivery Services: new features, fixes and the issues they closed.">
   <meta name="author" content="Piotr Godycki">
   <link rel="canonical" href="${SITE}/changelog.html">
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="aem-eds-kit">
+  <meta property="og:site_name" content="EDSX Kit">
   <meta property="og:url" content="${SITE}/changelog.html">
-  <meta property="og:title" content="aem-eds-kit changelog">
-  <meta property="og:description" content="Every change to aem-eds-kit: new features, fixes and the issues they closed.">
+  <meta property="og:title" content="EDSX Kit changelog">
+  <meta property="og:description" content="Every change to EDSX Kit: new features, fixes and the issues they closed.">
   <meta property="og:image" content="${SITE}/og-image.png">
   <meta name="theme-color" content="#0D0D0C">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -178,7 +178,7 @@ const html = `<!DOCTYPE html>
   ${nav}
 
   <article class="guide changelog">
-    <p class="crumbs"><a href="index.html">aem-eds-kit</a> / Changelog</p>
+    <p class="crumbs"><a href="index.html">EDSX Kit</a> / Changelog</p>
     <span class="eyebrow">Changelog</span>
     <h1>What changed, <span class="grad">release by release</span></h1>
     ${intro.map((p) => p.replace("<p>", '<p class="lead">')).join("\n    ")}

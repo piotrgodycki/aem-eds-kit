@@ -1,14 +1,17 @@
 name: Publish
-run-name: "Publish aem-eds-kit · ${{ github.event.head_commit.message && 'merge to main' || 'manual run' }}"
+run-name: "Publish edsx-kit · ${{ github.event.head_commit.message && 'merge to main' || 'manual run' }}"
 
 # Every new version on main is released, nothing to type: the pre-commit hook
 # bumps package.json on each change to src/, so a merge that brings a new
 # version publishes it. Runs on a push to main that changes package.json, or
 # by hand (Actions → Publish → Run workflow) to retry.
-#  1. npmjs.org     - public `aem-eds-kit` via OIDC Trusted Publishing (no token),
+#  1. npmjs.org     - public `edsx-kit` via OIDC Trusted Publishing (no token),
 #     with provenance. The trusted publisher on npmjs.com is this file:
 #       repo: piotrgodycki/aem-eds-kit · workflow: publish.yml · Allow npm publish.
-#  2. GitHub Packages - scoped `@piotrgodycki/aem-eds-kit`, with GITHUB_TOKEN.
+#     The old name, `aem-eds-kit`, follows from compat/aem-eds-kit: a package that only
+#     installs edsx-kit, published when its own version changes. Its trusted publisher
+#     is this file too.
+#  2. GitHub Packages - scoped `@piotrgodycki/edsx-kit`, with GITHUB_TOKEN.
 #  3. The CHANGELOG's Unreleased goes under the version (and the site's
 #     changelog with it), then the tag and GitHub release vX.Y.Z.
 # A version already on npm is skipped, so re-runs are safe.
@@ -35,12 +38,12 @@ jobs:
         run: |
           v=$(node -p "require('./package.json').version")
           echo "version=$v" >> "$GITHUB_OUTPUT"
-          if npm view "aem-eds-kit@$v" version >/dev/null 2>&1; then
+          if npm view "edsx-kit@$v" version >/dev/null 2>&1; then
             echo "new=false" >> "$GITHUB_OUTPUT"
-            echo "::notice title=Already published::aem-eds-kit@$v is on npm; nothing to do."
+            echo "::notice title=Already published::edsx-kit@$v is on npm; nothing to do."
           else
             echo "new=true" >> "$GITHUB_OUTPUT"
-            echo "::notice title=Publishing::aem-eds-kit@$v"
+            echo "::notice title=Publishing::edsx-kit@$v"
           fi
 
   publish-npm:
@@ -69,9 +72,34 @@ jobs:
           npm publish --provenance --access public
           v=$(node -p "require('./package.json').version")
           {
-            echo "### npmjs: aem-eds-kit@$v"
-            echo "https://www.npmjs.com/package/aem-eds-kit/v/$v"
+            echo "### npmjs: edsx-kit@$v"
+            echo "https://www.npmjs.com/package/edsx-kit/v/$v"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  publish-old-name:
+    name: npmjs · aem-eds-kit
+    needs: publish-npm # it depends on edsx-kit, so that has to be on npm first
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # OIDC trusted publishing + provenance
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: npm install -g npm@latest # recent npm for OIDC support
+      - name: Publish aem-eds-kit (skip if this version already exists)
+        working-directory: compat/aem-eds-kit
+        run: |
+          v=$(node -p "require('./package.json').version")
+          if npm view "aem-eds-kit@$v" version >/dev/null 2>&1; then
+            echo "::notice::aem-eds-kit@$v is on npm, skipping"
+          else
+            npm publish --provenance --access public
+          fi
 
   publish-github-packages:
     name: GitHub Packages · v${{ needs.version.outputs.version }}
@@ -92,8 +120,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build
       # GitHub Packages requires the name scoped to the repo owner. Rename at
-      # publish time only - package.json stays `aem-eds-kit` for npmjs.org.
-      - run: npm pkg set name=@piotrgodycki/aem-eds-kit
+      # publish time only - package.json stays `edsx-kit` for npmjs.org.
+      - run: npm pkg set name=@piotrgodycki/edsx-kit
       - name: Publish to GitHub Packages (skip if this version already exists)
         run: |
           if npm publish 2>publish.log; then
@@ -139,10 +167,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           V: ${{ needs.version.outputs.version }}
         run: |
-          [ -s notes.md ] || echo "aem-eds-kit $V" > notes.md
-          printf '\n\n**Install:** `npm install -g aem-eds-kit@%s` · [npm](https://www.npmjs.com/package/aem-eds-kit/v/%s)\n' "$V" "$V" >> notes.md
+          [ -s notes.md ] || echo "edsx-kit $V" > notes.md
+          printf '\n\n**Install:** `npm install -g edsx-kit@%s` · [npm](https://www.npmjs.com/package/edsx-kit/v/%s)\n' "$V" "$V" >> notes.md
           gh release view "v$V" >/dev/null 2>&1 || \
-            gh release create "v$V" --target "$(git rev-parse HEAD)" --title "aem-eds-kit v$V" --notes-file notes.md
+            gh release create "v$V" --target "$(git rev-parse HEAD)" --title "edsx-kit v$V" --notes-file notes.md
           # A push made with GITHUB_TOKEN doesn't start other workflows; ask for the site deploy.
           gh workflow run pages.yml --ref main
           echo "### Released v$V: $(gh release view "v$V" --json url -q .url)" >> "$GITHUB_STEP_SUMMARY"

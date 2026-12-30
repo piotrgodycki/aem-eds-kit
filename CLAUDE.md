@@ -1,4 +1,4 @@
-# aem-eds-kit: working rules
+# EDSX Kit: working rules
 
 Read `CODING_STANDARDS.md` before changing anything: it starts with how the code is laid out and the one way to do each recurring job, with the file to copy. The short version:
 

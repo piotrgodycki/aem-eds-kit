@@ -50,7 +50,7 @@
         cta = "studio_download";
         extra = { platform: el.dataset.dl || (url.match(/AEM-EDS-Studio-([a-z]+-[a-z0-9]+)\./) || [])[1] || "releases" };
       } else if (/github\.com\/piotrgodycki\/aem-eds-kit/.test(url)) cta = "github";
-      else if (/npmjs\.com\/package\/aem-eds-kit/.test(url)) cta = "npm";
+      else if (/npmjs\.com\/package\/edsx-kit/.test(url)) cta = "npm";
       else if (href === "#quickstart" || /index\.html#quickstart$/.test(href)) cta = "quick_start";
       else if (/docs\.html#install/.test(href)) cta = "install_guide";
       else if (/(^|\/)docs\.html/.test(href) && location !== "nav" && location !== "mega_menu") cta = "docs";

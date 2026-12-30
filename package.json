@@ -1,12 +1,13 @@
 {
-  "name": "aem-eds-kit",
-  "version": "0.4.186",
-  "description": "The agent harness for AEM Edge Delivery Services: your AI agent turns Figma, Framer or Google Stitch designs into blocks, inside guardrails; plus AEM component migration (AEMaaCS and 6.5), Universal Editor models and QA",
+  "name": "edsx-kit",
+  "version": "0.5.0",
+  "description": "For use with Adobe Experience Manager software: your AI agent turns Figma, Framer or Google Stitch designs into Edge Delivery Services blocks, inside guardrails; plus component migration, Universal Editor models and QA",
   "type": "module",
   "engines": {
     "node": ">=22"
   },
   "bin": {
+    "edsx": "dist/bin/eds.js",
     "eds": "dist/bin/eds.js"
   },
   "files": [

@@ -3,18 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Docs - aem-eds-kit CLI commands for AEM Edge Delivery Services</title>
-  <meta name="description" content="Full A-to-Z reference for every aem-eds-kit (eds) command: init, from-design, migrate, model, schema, track, scaffold, integrate, template, audits and the Admin API - plus the zero-to-a-page path per authoring model.">
-  <meta name="keywords" content="aem-eds-kit docs, eds commands, AEM Edge Delivery Services CLI, EDS migration, EDS scaffolding, Universal Editor, DA da.live, Document Authoring">
+  <title>Docs - EDSX Kit CLI commands for AEM Edge Delivery Services</title>
+  <meta name="description" content="Full A-to-Z reference for every EDSX Kit (eds) command: init, from-design, migrate, model, schema, track, scaffold, integrate, template, audits and the Admin API - plus the zero-to-a-page path per authoring model.">
+  <meta name="keywords" content="EDSX Kit docs, eds commands, AEM Edge Delivery Services CLI, EDS migration, EDS scaffolding, Universal Editor, DA da.live, Document Authoring">
   <link rel="canonical" href="https://piotrgodycki.github.io/aem-eds-kit/docs.html">
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="aem-eds-kit">
+  <meta property="og:site_name" content="EDSX Kit">
   <meta property="og:url" content="https://piotrgodycki.github.io/aem-eds-kit/docs.html">
-  <meta property="og:title" content="aem-eds-kit docs - every eds command, A to Z">
+  <meta property="og:title" content="EDSX Kit docs - every eds command, A to Z">
   <meta property="og:description" content="A-to-Z command reference for the AEM Edge Delivery Services CLI, with a zero-to-a-page path for DA, Google Docs, SharePoint and Universal Editor.">
   <meta property="og:image" content="https://piotrgodycki.github.io/aem-eds-kit/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="aem-eds-kit docs - every eds command, A to Z">
+  <meta name="twitter:title" content="EDSX Kit docs - every eds command, A to Z">
   <meta name="twitter:description" content="A-to-Z command reference for the AEM Edge Delivery Services CLI.">
   <meta name="twitter:image" content="https://piotrgodycki.github.io/aem-eds-kit/og-image.png">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -28,18 +28,18 @@
     "@graph": [
       {
         "@type": "TechArticle",
-        "headline": "aem-eds-kit docs - every eds command for AEM Edge Delivery Services",
-        "description": "A-to-Z reference for the aem-eds-kit (eds) CLI commands.",
+        "headline": "EDSX Kit docs - every eds command for AEM Edge Delivery Services",
+        "description": "A-to-Z reference for the EDSX Kit (eds) CLI commands.",
         "url": "https://piotrgodycki.github.io/aem-eds-kit/docs.html",
         "author": { "@type": "Person", "name": "Piotr Godycki" },
-        "about": { "@type": "SoftwareApplication", "name": "aem-eds-kit", "applicationCategory": "DeveloperApplication" }
+        "about": { "@type": "SoftwareApplication", "name": "EDSX Kit", "applicationCategory": "DeveloperApplication" }
       },
       {
         "@type": "HowTo",
-        "name": "From zero to a published page with aem-eds-kit (DA authoring)",
+        "name": "From zero to a published page with EDSX Kit (DA authoring)",
         "description": "Install the CLI and go from an empty EDS repo to a published page using Document Authoring (da.live).",
         "step": [
-          { "@type": "HowToStep", "position": 1, "name": "Install the CLI", "text": "Run npm i -g aem-eds-kit." },
+          { "@type": "HowToStep", "position": 1, "name": "Install the CLI", "text": "Run npm i -g edsx-kit." },
           { "@type": "HowToStep", "position": 2, "name": "Set up the project", "text": "Run eds new my-site to clone the latest boilerplate, then eds init --authoring da --org <org> --site <site> to write fstab, CI and naming." },
           { "@type": "HowToStep", "position": 3, "name": "Scaffold config and helpers", "text": "Run eds scaffold ue and eds scaffold helpers." },
           { "@type": "HowToStep", "position": 4, "name": "Build a block", "text": "Run eds block from-design (or eds block create / eds migrate component)." },
@@ -90,9 +90,9 @@
 <body>
   <nav class="nav">
     <div class="container nav-inner">
-      <a href="index.html" class="lockup" aria-label="aem-eds-kit home">
+      <a href="index.html" class="lockup" aria-label="EDSX Kit home">
         <span class="mark" aria-hidden="true"><span class="mark-gt">&gt;</span><span class="mark-cur">_</span></span>
-        <span class="wordmark">aem-eds-kit</span>
+        <span class="lockup-text"><span class="wordmark">EDSX Kit</span><small>for Adobe Experience Manager</small></span>
       </a>
       <div class="nav-links" id="site-nav-links">
         <a href="index.html#how">How it works</a>
@@ -104,11 +104,11 @@
         <a href="aem-to-eds-migration.html">Migration</a>
         <a href="changelog.html">Changelog</a>
         <a href="https://github.com/piotrgodycki/aem-eds-kit" class="nav-links-extra"><svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
-        <a href="https://www.npmjs.com/package/aem-eds-kit" class="nav-links-extra"><svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" rx="2" fill="#cb3837"/><path fill="#fff" d="M3 3h10v10h-2.5V5.5H8V13H3z"/></svg>npm</a>
+        <a href="https://www.npmjs.com/package/edsx-kit" class="nav-links-extra"><svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" rx="2" fill="#cb3837"/><path fill="#fff" d="M3 3h10v10h-2.5V5.5H8V13H3z"/></svg>npm</a>
       </div>
       <div class="nav-actions">
         <a href="https://github.com/piotrgodycki/aem-eds-kit" class="btn btn-outline btn-ic"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
-        <a href="https://www.npmjs.com/package/aem-eds-kit" class="btn btn-accent btn-ic"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" rx="2" fill="currentColor"/><path fill="var(--accent)" d="M3 3h10v10h-2.5V5.5H8V13H3z"/></svg>npm</a>
+        <a href="https://www.npmjs.com/package/edsx-kit" class="btn btn-accent btn-ic"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" rx="2" fill="currentColor"/><path fill="var(--accent)" d="M3 3h10v10h-2.5V5.5H8V13H3z"/></svg>npm</a>
       </div>
       <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav-links" aria-label="Open menu"><span aria-hidden="true"></span></button>
     </div>
@@ -185,7 +185,7 @@
       <a href="aem-to-eds-migration.html">AEM to EDS migration</a>
       <a href="document-authoring-vs-universal-editor.html">DA vs Universal Editor</a>
       <a href="secure-github-sandboxes.html">Secure GitHub sandboxes</a>
-      <a href="https://piotrgodycki.github.io/aem-eds-studio/guide.html">AEM EDS Studio for the team</a>
+      <a href="https://piotrgodycki.github.io/aem-eds-studio/guide.html">EDSX Studio for the team</a>
       <a href="local-development.html">Local development &amp; UE</a>
       <a href="e2e-example.html">End-to-end test, full screen</a>
       <a href="changelog.html">Changelog</a>
@@ -193,18 +193,19 @@
 
     <div class="doc-content">
       <div class="doc-intro">
-        <pre class="ansi-art" aria-hidden="true">█████ ████  █████
-█     █   █ █
-████  █   █ █████
-█     █   █     █
-█████ ████  █████</pre>
+        <pre class="ansi-art" aria-hidden="true">█████ ████  █████ █   █
+█     █   █ █      █ █
+████  █   █ █████   █
+█     █   █     █  █ █
+█████ ████  █████ █   █</pre>
         <p class="doc-lead">Every <code>eds</code> command, A to Z. The CLI is a dev tool - it ships nothing to your site. Run any command from anywhere inside your EDS project (it finds the root via <code>fstab.yaml</code>, <code>head.html</code> or <code>scripts/</code>, so Universal Editor projects without an fstab work too). Run <code>eds</code> on its own for an interactive menu.</p>
       </div>
 
       <section class="cmd" id="install">
         <h2>Install</h2>
-        <p>Node.js 22 or newer. Installs the <code>eds</code> command globally.</p>
-        <pre><span class="c">$</span> npm i -g aem-eds-kit</pre>
+        <p>Node.js 22 or newer. Installs the <code>edsx</code> command globally. <code>eds</code> is the same command and keeps working, so both spellings work everywhere on this page.</p>
+        <pre><span class="c">$</span> npm i -g edsx-kit</pre>
+        <p>Coming from <code>aem-eds-kit</code>, the kit's name before 0.5.0? Run <code>npm uninstall -g aem-eds-kit</code> first, because both packages install <code>eds</code>. Your project's files stay as they are.</p>
       </section>
 
       <section class="cmd" id="end-to-end">
@@ -215,7 +216,7 @@
           <div class="path">
             <div class="path-head"><span class="accent">DA</span><span class="sub">da.live</span></div>
             <ol class="path-steps">
-              <li><span class="n">1</span><code>npm i -g aem-eds-kit</code></li>
+              <li><span class="n">1</span><code>npm i -g edsx-kit</code></li>
               <li><span class="n">2</span><code>eds new my-site</code> · <code>eds init --authoring da --org … --site …</code></li>
               <li><span class="n">3</span><code>eds scaffold ue</code> · <code>eds scaffold helpers</code></li>
               <li><span class="n">4</span><code>eds block from-design</code> <span class="ext">(or create / migrate)</span></li>
@@ -228,7 +229,7 @@
           <div class="path">
             <div class="path-head"><span class="accent">Google Docs</span></div>
             <ol class="path-steps">
-              <li><span class="n">1</span><code>npm i -g aem-eds-kit</code></li>
+              <li><span class="n">1</span><code>npm i -g edsx-kit</code></li>
               <li><span class="n">2</span><code>eds new my-site</code> · <code>eds init --authoring gdrive --mountpoint &lt;drive-folder&gt;</code></li>
               <li><span class="n">3</span><code>eds scaffold ue</code> · <code>eds scaffold helpers</code></li>
               <li><span class="n">4</span><code>eds block from-design</code> <span class="ext">(or create / migrate)</span></li>
@@ -241,7 +242,7 @@
           <div class="path">
             <div class="path-head"><span class="accent">SharePoint</span></div>
             <ol class="path-steps">
-              <li><span class="n">1</span><code>npm i -g aem-eds-kit</code></li>
+              <li><span class="n">1</span><code>npm i -g edsx-kit</code></li>
               <li><span class="n">2</span><code>eds new my-site</code> · <code>eds init --authoring sharepoint --mountpoint &lt;sp-folder&gt;</code></li>
               <li><span class="n">3</span><code>eds scaffold ue</code> · <code>eds scaffold helpers</code></li>
               <li><span class="n">4</span><code>eds block from-design</code> <span class="ext">(or create / migrate)</span></li>
@@ -254,7 +255,7 @@
           <div class="path">
             <div class="path-head"><span class="accent">Universal Editor</span><span class="sub">crosswalk</span></div>
             <ol class="path-steps">
-              <li><span class="n">1</span><code>npm i -g aem-eds-kit</code></li>
+              <li><span class="n">1</span><code>npm i -g edsx-kit</code></li>
               <li><span class="n">2</span><code>eds new my-site --ue</code> · <code>eds init --yes</code> <span class="ext">(UE detected)</span></li>
               <li><span class="n">3</span><code>eds scaffold ue</code> · <code>eds scaffold helpers</code></li>
               <li><span class="n">4</span><code>eds block from-design</code> <span class="ext">(generates the UE model too)</span></li>
@@ -1069,14 +1070,15 @@
 
   <footer class="section-bordered">
     <div class="container footer-inner">
-      <span class="footer-mono">aem-eds-kit · MIT · by Piotr Godycki</span>
+      <span class="footer-mono">EDSX Kit · MIT · by Piotr Godycki</span>
       <div class="footer-links">
         <a href="index.html">Home</a>
         <a href="https://github.com/piotrgodycki/aem-eds-kit">GitHub</a>
-        <a href="https://www.npmjs.com/package/aem-eds-kit">npm</a>
+        <a href="https://www.npmjs.com/package/edsx-kit">npm</a>
         <a href="changelog.html">Changelog</a>
       </div>
     </div>
+    <div class="container"><p class="footer-legal">For use with Adobe® Experience Manager software. An independent project, not affiliated with, endorsed or sponsored by Adobe or Figma. Adobe is either a registered trademark or a trademark of Adobe in the United States and/or other countries. Figma is a trademark of Figma, Inc.</p></div>
   </footer>
   <script src="nav.js" defer></script>
 </body>

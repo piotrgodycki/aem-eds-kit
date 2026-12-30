@@ -326,7 +326,7 @@ export async function blockFromDesign(
 		designUrl = sample;
 		options = { name: "hero", provider: "figma", ...options };
 		logger.info(
-			`  ${ui.icon.pass} Sample design  ${chalk.dim("aem-eds-kit example hero")}  ${chalk.dim("(bundled · no token · no MCP)")}`,
+			`  ${ui.icon.pass} Sample design  ${chalk.dim("EDSX Kit example hero")}  ${chalk.dim("(bundled · no token · no MCP)")}`,
 		);
 	}
 

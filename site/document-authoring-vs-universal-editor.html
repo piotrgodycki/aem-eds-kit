@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Document Authoring vs Universal Editor - EDS authoring models compared</title>
-  <meta name="description" content="Document Authoring vs Universal Editor for AEM Edge Delivery Services: where you author, where content lives, infrastructure, structured fields, and when to pick each - with the aem-eds-kit commands to set up either.">
+  <meta name="description" content="Document Authoring vs Universal Editor for AEM Edge Delivery Services: where you author, where content lives, infrastructure, structured fields, and when to pick each - with the EDSX Kit commands to set up either.">
   <meta name="keywords" content="Document Authoring vs Universal Editor, EDS authoring models, Edge Delivery authoring, Universal Editor, Document Authoring, da.live, crosswalk, AEM authoring, which EDS authoring model">
   <meta name="author" content="Piotr Godycki">
   <link rel="canonical" href="https://piotrgodycki.github.io/aem-eds-kit/document-authoring-vs-universal-editor.html">
 
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="aem-eds-kit">
+  <meta property="og:site_name" content="EDSX Kit">
   <meta property="og:url" content="https://piotrgodycki.github.io/aem-eds-kit/document-authoring-vs-universal-editor.html">
   <meta property="og:title" content="Document Authoring vs Universal Editor">
   <meta property="og:description" content="The two AEM Edge Delivery Services authoring models compared: where you author, where content lives, and when to pick each.">
@@ -30,9 +30,9 @@
 <body>
   <nav class="nav">
     <div class="container nav-inner">
-      <a href="index.html" class="lockup" aria-label="aem-eds-kit home">
+      <a href="index.html" class="lockup" aria-label="EDSX Kit home">
         <span class="mark" aria-hidden="true"><span class="mark-gt">&gt;</span><span class="mark-cur">_</span></span>
-        <span class="wordmark">aem-eds-kit</span>
+        <span class="lockup-text"><span class="wordmark">EDSX Kit</span><small>for Adobe Experience Manager</small></span>
       </a>
       <div class="nav-links" id="site-nav-links">
         <a href="index.html#how">How it works</a>
@@ -44,18 +44,18 @@
         <a href="aem-to-eds-migration.html">Migration</a>
         <a href="changelog.html">Changelog</a>
         <a href="https://github.com/piotrgodycki/aem-eds-kit" class="nav-links-extra"><svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
-        <a href="https://www.npmjs.com/package/aem-eds-kit" class="nav-links-extra"><svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" rx="2" fill="#cb3837"/><path fill="#fff" d="M3 3h10v10h-2.5V5.5H8V13H3z"/></svg>npm</a>
+        <a href="https://www.npmjs.com/package/edsx-kit" class="nav-links-extra"><svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" rx="2" fill="#cb3837"/><path fill="#fff" d="M3 3h10v10h-2.5V5.5H8V13H3z"/></svg>npm</a>
       </div>
       <div class="nav-actions">
         <a href="https://github.com/piotrgodycki/aem-eds-kit" class="btn btn-outline btn-ic"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
-        <a href="https://www.npmjs.com/package/aem-eds-kit" class="btn btn-accent btn-ic"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" rx="2" fill="currentColor"/><path fill="var(--accent)" d="M3 3h10v10h-2.5V5.5H8V13H3z"/></svg>npm</a>
+        <a href="https://www.npmjs.com/package/edsx-kit" class="btn btn-accent btn-ic"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" rx="2" fill="currentColor"/><path fill="var(--accent)" d="M3 3h10v10h-2.5V5.5H8V13H3z"/></svg>npm</a>
       </div>
       <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav-links" aria-label="Open menu"><span aria-hidden="true"></span></button>
     </div>
   </nav>
 
   <article class="guide">
-    <p class="crumbs"><a href="index.html">aem-eds-kit</a> / Document Authoring vs Universal Editor</p>
+    <p class="crumbs"><a href="index.html">EDSX Kit</a> / Document Authoring vs Universal Editor</p>
     <span class="eyebrow">Authoring models</span>
     <h1>Document Authoring <span class="grad">vs Universal Editor</span></h1>
     <p class="lead">AEM Edge Delivery Services (EDS) has two authoring models. <strong>Document Authoring</strong> edits content as documents (Google Docs, SharePoint/Word, or DA at da.live); <strong>Universal Editor</strong> edits it in-context in AEM, component by component. Both render the same fast EDS front end - the difference is where and how authors work, and what infrastructure you need.</p>
@@ -100,7 +100,7 @@
       </div>
     </div>
 
-    <h2>Set up either with aem-eds-kit</h2>
+    <h2>Set up either with EDSX Kit</h2>
     <p>The same toolkit targets both - the authoring model is the first step of <code>eds init</code>:</p>
     <pre><span class="c">$</span> eds init --authoring da          <span class="d"># or gdrive / sharepoint / ue</span></pre>
     <p>For Universal Editor you also need the component library, which the CLI scaffolds, and every generated block ships its UE model by default:</p>
@@ -113,7 +113,7 @@
     <div class="faqs">
       <div class="fq">
         <h3>Can I use both Document Authoring and Universal Editor?</h3>
-        <p>Yes - some projects mix them, and a single block can even take content from both. aem-eds-kit lets you pick the content source (document, ue, cf, or mixed) when generating a block.</p>
+        <p>Yes - some projects mix them, and a single block can even take content from both. EDSX Kit lets you pick the content source (document, ue, cf, or mixed) when generating a block.</p>
       </div>
       <div class="fq">
         <h3>Do I need AEM for Document Authoring?</h3>
@@ -121,7 +121,7 @@
       </div>
       <div class="fq">
         <h3>Does Universal Editor need component models?</h3>
-        <p>Yes. Each block needs its Universal Editor model (the field definitions). aem-eds-kit generates these by default with every block it creates or migrates, and <code>eds scaffold ue</code> sets up the shared component library.</p>
+        <p>Yes. Each block needs its Universal Editor model (the field definitions). EDSX Kit generates these by default with every block it creates or migrates, and <code>eds scaffold ue</code> sets up the shared component library.</p>
       </div>
       <div class="fq">
         <h3>Is one faster on the front end?</h3>
@@ -134,7 +134,7 @@
 
   <footer class="section-bordered">
     <div class="container footer-inner">
-      <span class="footer-mono">aem-eds-kit · MIT · by Piotr Godycki</span>
+      <span class="footer-mono">EDSX Kit · MIT · by Piotr Godycki</span>
       <div class="footer-links">
         <a href="index.html">Home</a>
         <a href="docs.html">Docs</a>
@@ -142,6 +142,7 @@
         <a href="changelog.html">Changelog</a>
       </div>
     </div>
+    <div class="container"><p class="footer-legal">For use with Adobe® Experience Manager software. An independent project, not affiliated with, endorsed or sponsored by Adobe or Figma. Adobe is either a registered trademark or a trademark of Adobe in the United States and/or other countries. Figma is a trademark of Figma, Inc.</p></div>
   </footer>
 
   <script type="application/ld+json">
@@ -154,21 +155,21 @@
         "description": "The two AEM Edge Delivery Services authoring models compared: where you author, where content lives, infrastructure, structured fields, and when to pick each.",
         "url": "https://piotrgodycki.github.io/aem-eds-kit/document-authoring-vs-universal-editor.html",
         "author": { "@type": "Person", "name": "Piotr Godycki" },
-        "about": { "@type": "SoftwareApplication", "name": "aem-eds-kit", "applicationCategory": "DeveloperApplication" }
+        "about": { "@type": "SoftwareApplication", "name": "EDSX Kit", "applicationCategory": "DeveloperApplication" }
       },
       {
         "@type": "FAQPage",
         "mainEntity": [
-          { "@type": "Question", "name": "Can I use both Document Authoring and Universal Editor?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Some projects mix them, and a single block can take content from both. aem-eds-kit lets you pick the content source (document, ue, cf, or mixed) when generating a block." } },
+          { "@type": "Question", "name": "Can I use both Document Authoring and Universal Editor?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Some projects mix them, and a single block can take content from both. EDSX Kit lets you pick the content source (document, ue, cf, or mixed) when generating a block." } },
           { "@type": "Question", "name": "Do I need AEM for Document Authoring?", "acceptedAnswer": { "@type": "Answer", "text": "No. Document Authoring uses Google Docs, SharePoint, or DA (da.live) plus a GitHub repo - you do not run your own AEM. Universal Editor requires AEM as a Cloud Service." } },
-          { "@type": "Question", "name": "Does Universal Editor need component models?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Each block needs its Universal Editor model. aem-eds-kit generates these by default with every block, and eds scaffold ue sets up the shared component library." } },
+          { "@type": "Question", "name": "Does Universal Editor need component models?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Each block needs its Universal Editor model. EDSX Kit generates these by default with every block, and eds scaffold ue sets up the shared component library." } },
           { "@type": "Question", "name": "Is one authoring model faster on the front end?", "acceptedAnswer": { "@type": "Answer", "text": "No. Both render the same Edge Delivery front end, so Core Web Vitals are identical. The choice is about authoring and infrastructure, not performance." } }
         ]
       },
       {
         "@type": "BreadcrumbList",
         "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "aem-eds-kit", "item": "https://piotrgodycki.github.io/aem-eds-kit/" },
+          { "@type": "ListItem", "position": 1, "name": "EDSX Kit", "item": "https://piotrgodycki.github.io/aem-eds-kit/" },
           { "@type": "ListItem", "position": 2, "name": "Document Authoring vs Universal Editor", "item": "https://piotrgodycki.github.io/aem-eds-kit/document-authoring-vs-universal-editor.html" }
         ]
       }
