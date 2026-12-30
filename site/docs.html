@@ -3,20 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Docs - aem-eds-kit CLI commands for AEM Edge Delivery Services</title>
-  <meta name="description" content="Full A-to-Z reference for every aem-eds-kit (eds) command: init, from-design, migrate, model, schema, track, scaffold, integrate, template, audits and the Admin API - plus the zero-to-a-page path per authoring model.">
-  <meta name="keywords" content="aem-eds-kit docs, eds commands, AEM Edge Delivery Services CLI, EDS migration, EDS scaffolding, Universal Editor, DA da.live, Document Authoring">
-  <link rel="canonical" href="https://piotrgodycki.github.io/aem-eds-kit/docs.html">
+  <title>Docs - EDSX Kit CLI commands for AEM Edge Delivery Services</title>
+  <meta name="description" content="Full A-to-Z reference for every EDSX Kit (eds) command: init, from-design, migrate, model, schema, track, scaffold, integrate, template, audits and the Admin API - plus the zero-to-a-page path per authoring model.">
+  <meta name="keywords" content="EDSX Kit docs, eds commands, AEM Edge Delivery Services CLI, EDS migration, EDS scaffolding, Universal Editor, DA da.live, Document Authoring">
+  <link rel="canonical" href="https://piotrgodycki.github.io/edsx-kit/docs.html">
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="aem-eds-kit">
-  <meta property="og:url" content="https://piotrgodycki.github.io/aem-eds-kit/docs.html">
-  <meta property="og:title" content="aem-eds-kit docs - every eds command, A to Z">
+  <meta property="og:site_name" content="EDSX Kit">
+  <meta property="og:url" content="https://piotrgodycki.github.io/edsx-kit/docs.html">
+  <meta property="og:title" content="EDSX Kit docs - every eds command, A to Z">
   <meta property="og:description" content="A-to-Z command reference for the AEM Edge Delivery Services CLI, with a zero-to-a-page path for DA, Google Docs, SharePoint and Universal Editor.">
-  <meta property="og:image" content="https://piotrgodycki.github.io/aem-eds-kit/og-image.png">
+  <meta property="og:image" content="https://piotrgodycki.github.io/edsx-kit/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="aem-eds-kit docs - every eds command, A to Z">
+  <meta name="twitter:title" content="EDSX Kit docs - every eds command, A to Z">
   <meta name="twitter:description" content="A-to-Z command reference for the AEM Edge Delivery Services CLI.">
-  <meta name="twitter:image" content="https://piotrgodycki.github.io/aem-eds-kit/og-image.png">
+  <meta name="twitter:image" content="https://piotrgodycki.github.io/edsx-kit/og-image.png">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,18 +28,18 @@
     "@graph": [
       {
         "@type": "TechArticle",
-        "headline": "aem-eds-kit docs - every eds command for AEM Edge Delivery Services",
-        "description": "A-to-Z reference for the aem-eds-kit (eds) CLI commands.",
-        "url": "https://piotrgodycki.github.io/aem-eds-kit/docs.html",
+        "headline": "EDSX Kit docs - every eds command for AEM Edge Delivery Services",
+        "description": "A-to-Z reference for the EDSX Kit (eds) CLI commands.",
+        "url": "https://piotrgodycki.github.io/edsx-kit/docs.html",
         "author": { "@type": "Person", "name": "Piotr Godycki" },
-        "about": { "@type": "SoftwareApplication", "name": "aem-eds-kit", "applicationCategory": "DeveloperApplication" }
+        "about": { "@type": "SoftwareApplication", "name": "EDSX Kit", "applicationCategory": "DeveloperApplication" }
       },
       {
         "@type": "HowTo",
-        "name": "From zero to a published page with aem-eds-kit (DA authoring)",
+        "name": "From zero to a published page with EDSX Kit (DA authoring)",
         "description": "Install the CLI and go from an empty EDS repo to a published page using Document Authoring (da.live).",
         "step": [
-          { "@type": "HowToStep", "position": 1, "name": "Install the CLI", "text": "Run npm i -g aem-eds-kit." },
+          { "@type": "HowToStep", "position": 1, "name": "Install the CLI", "text": "Run npm i -g edsx-kit." },
           { "@type": "HowToStep", "position": 2, "name": "Set up the project", "text": "Run eds new my-site to clone the latest boilerplate, then eds init --authoring da --org <org> --site <site> to write fstab, CI and naming." },
           { "@type": "HowToStep", "position": 3, "name": "Scaffold config and helpers", "text": "Run eds scaffold ue and eds scaffold helpers." },
           { "@type": "HowToStep", "position": 4, "name": "Build a block", "text": "Run eds block from-design (or eds block create / eds migrate component)." },
@@ -90,9 +90,9 @@
 <body>
   <nav class="nav">
     <div class="container nav-inner">
-      <a href="index.html" class="lockup" aria-label="aem-eds-kit home">
+      <a href="index.html" class="lockup" aria-label="EDSX Kit home">
         <span class="mark" aria-hidden="true"><span class="mark-gt">&gt;</span><span class="mark-cur">_</span></span>
-        <span class="wordmark">aem-eds-kit</span>
+        <span class="lockup-text"><span class="wordmark">EDSX Kit</span><small>for Adobe Experience Manager</small></span>
       </a>
       <div class="nav-links" id="site-nav-links">
         <a href="index.html#how">How it works</a>
@@ -103,12 +103,12 @@
         <a href="docs.html">Docs</a>
         <a href="aem-to-eds-migration.html">Migration</a>
         <a href="changelog.html">Changelog</a>
-        <a href="https://github.com/piotrgodycki/aem-eds-kit" class="nav-links-extra"><svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
-        <a href="https://www.npmjs.com/package/aem-eds-kit" class="nav-links-extra"><svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" rx="2" fill="#cb3837"/><path fill="#fff" d="M3 3h10v10h-2.5V5.5H8V13H3z"/></svg>npm</a>
+        <a href="https://github.com/piotrgodycki/edsx-kit" class="nav-links-extra"><svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+        <a href="https://www.npmjs.com/package/edsx-kit" class="nav-links-extra"><svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" rx="2" fill="#cb3837"/><path fill="#fff" d="M3 3h10v10h-2.5V5.5H8V13H3z"/></svg>npm</a>
       </div>
       <div class="nav-actions">
-        <a href="https://github.com/piotrgodycki/aem-eds-kit" class="btn btn-outline btn-ic"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
-        <a href="https://www.npmjs.com/package/aem-eds-kit" class="btn btn-accent btn-ic"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" rx="2" fill="currentColor"/><path fill="var(--accent)" d="M3 3h10v10h-2.5V5.5H8V13H3z"/></svg>npm</a>
+        <a href="https://github.com/piotrgodycki/edsx-kit" class="btn btn-outline btn-ic"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+        <a href="https://www.npmjs.com/package/edsx-kit" class="btn btn-accent btn-ic"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" rx="2" fill="currentColor"/><path fill="var(--accent)" d="M3 3h10v10h-2.5V5.5H8V13H3z"/></svg>npm</a>
       </div>
       <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav-links" aria-label="Open menu"><span aria-hidden="true"></span></button>
     </div>
@@ -185,7 +185,7 @@
       <a href="aem-to-eds-migration.html">AEM to EDS migration</a>
       <a href="document-authoring-vs-universal-editor.html">DA vs Universal Editor</a>
       <a href="secure-github-sandboxes.html">Secure GitHub sandboxes</a>
-      <a href="https://piotrgodycki.github.io/aem-eds-studio/guide.html">AEM EDS Studio for the team</a>
+      <a href="https://piotrgodycki.github.io/edsx-studio/guide.html">EDSX Studio for the team</a>
       <a href="local-development.html">Local development &amp; UE</a>
       <a href="e2e-example.html">End-to-end test, full screen</a>
       <a href="changelog.html">Changelog</a>
@@ -193,18 +193,19 @@
 
     <div class="doc-content">
       <div class="doc-intro">
-        <pre class="ansi-art" aria-hidden="true">█████ ████  █████
-█     █   █ █
-████  █   █ █████
-█     █   █     █
-█████ ████  █████</pre>
+        <pre class="ansi-art" aria-hidden="true">█████ ████  █████ █   █
+█     █   █ █      █ █
+████  █   █ █████   █
+█     █   █     █  █ █
+█████ ████  █████ █   █</pre>
         <p class="doc-lead">Every <code>eds</code> command, A to Z. The CLI is a dev tool - it ships nothing to your site. Run any command from anywhere inside your EDS project (it finds the root via <code>fstab.yaml</code>, <code>head.html</code> or <code>scripts/</code>, so Universal Editor projects without an fstab work too). Run <code>eds</code> on its own for an interactive menu.</p>
       </div>
 
       <section class="cmd" id="install">
         <h2>Install</h2>
-        <p>Node.js 22 or newer. Installs the <code>eds</code> command globally.</p>
-        <pre><span class="c">$</span> npm i -g aem-eds-kit</pre>
+        <p>Node.js 22 or newer. Installs the <code>edsx</code> command globally. <code>eds</code> is the same command and keeps working, so both spellings work everywhere on this page.</p>
+        <pre><span class="c">$</span> npm i -g edsx-kit</pre>
+        <p>Coming from <code>aem-eds-kit</code>, the kit's name before 0.5.0? Run <code>npm uninstall -g aem-eds-kit</code> first, because both packages install <code>eds</code>. Your project's files stay as they are.</p>
       </section>
 
       <section class="cmd" id="end-to-end">
@@ -215,7 +216,7 @@
           <div class="path">
             <div class="path-head"><span class="accent">DA</span><span class="sub">da.live</span></div>
             <ol class="path-steps">
-              <li><span class="n">1</span><code>npm i -g aem-eds-kit</code></li>
+              <li><span class="n">1</span><code>npm i -g edsx-kit</code></li>
               <li><span class="n">2</span><code>eds new my-site</code> · <code>eds init --authoring da --org … --site …</code></li>
               <li><span class="n">3</span><code>eds scaffold ue</code> · <code>eds scaffold helpers</code></li>
               <li><span class="n">4</span><code>eds block from-design</code> <span class="ext">(or create / migrate)</span></li>
@@ -228,7 +229,7 @@
           <div class="path">
             <div class="path-head"><span class="accent">Google Docs</span></div>
             <ol class="path-steps">
-              <li><span class="n">1</span><code>npm i -g aem-eds-kit</code></li>
+              <li><span class="n">1</span><code>npm i -g edsx-kit</code></li>
               <li><span class="n">2</span><code>eds new my-site</code> · <code>eds init --authoring gdrive --mountpoint &lt;drive-folder&gt;</code></li>
               <li><span class="n">3</span><code>eds scaffold ue</code> · <code>eds scaffold helpers</code></li>
               <li><span class="n">4</span><code>eds block from-design</code> <span class="ext">(or create / migrate)</span></li>
@@ -241,7 +242,7 @@
           <div class="path">
             <div class="path-head"><span class="accent">SharePoint</span></div>
             <ol class="path-steps">
-              <li><span class="n">1</span><code>npm i -g aem-eds-kit</code></li>
+              <li><span class="n">1</span><code>npm i -g edsx-kit</code></li>
               <li><span class="n">2</span><code>eds new my-site</code> · <code>eds init --authoring sharepoint --mountpoint &lt;sp-folder&gt;</code></li>
               <li><span class="n">3</span><code>eds scaffold ue</code> · <code>eds scaffold helpers</code></li>
               <li><span class="n">4</span><code>eds block from-design</code> <span class="ext">(or create / migrate)</span></li>
@@ -254,7 +255,7 @@
           <div class="path">
             <div class="path-head"><span class="accent">Universal Editor</span><span class="sub">crosswalk</span></div>
             <ol class="path-steps">
-              <li><span class="n">1</span><code>npm i -g aem-eds-kit</code></li>
+              <li><span class="n">1</span><code>npm i -g edsx-kit</code></li>
               <li><span class="n">2</span><code>eds new my-site --ue</code> · <code>eds init --yes</code> <span class="ext">(UE detected)</span></li>
               <li><span class="n">3</span><code>eds scaffold ue</code> · <code>eds scaffold helpers</code></li>
               <li><span class="n">4</span><code>eds block from-design</code> <span class="ext">(generates the UE model too)</span></li>
@@ -350,7 +351,7 @@
 
       <section class="cmd" id="template-preview">
         <h2>eds template preview <span class="accent">&lt;spec&gt;</span></h2>
-        <p><strong>A template as a whole page</strong>, the way an author will see it. The spec is a JSON file: the template's <code>name</code> and <code>title</code>, then <code>sections</code> in order, each with an optional <code>style</code> and its <code>blocks</code>, each block with its <code>variant</code> classes and its starting content by field (<code>fields</code>). The page uses the project's own <code>head.html</code>, scripts, styles and blocks, and the header and footer come from the site's <code>/nav</code> and <code>/footer</code> (the <code>main</code> branch's aem.page preview, or <code>--site</code>). A stand-in header and footer are shown when the site can't be reached. A section's style goes on the section, as EDS delivers it. A block with no starting content shows its own <code>_&lt;name&gt;.preview.html</code> sample, and starting content is plain text. The page is built from the spec on every request and reloads when the spec changes. aem-eds-studio's template builder runs it for its live preview.</p>
+        <p><strong>A template as a whole page</strong>, the way an author will see it. The spec is a JSON file: the template's <code>name</code> and <code>title</code>, then <code>sections</code> in order, each with an optional <code>style</code> and its <code>blocks</code>, each block with its <code>variant</code> classes and its starting content by field (<code>fields</code>). The page uses the project's own <code>head.html</code>, scripts, styles and blocks, and the header and footer come from the site's <code>/nav</code> and <code>/footer</code> (the <code>main</code> branch's aem.page preview, or <code>--site</code>). A stand-in header and footer are shown when the site can't be reached. A section's style goes on the section, as EDS delivers it. A block with no starting content shows its own <code>_&lt;name&gt;.preview.html</code> sample, and starting content is plain text. The page is built from the spec on every request and reloads when the spec changes. EDSX Studio's template builder runs it for its live preview.</p>
         <pre><span class="c">$</span> eds template preview templates/product-detail.json
 <span class="c">$</span> eds template preview templates/product-detail.json --site https://www.example.com</pre>
         <pre>{
@@ -370,7 +371,7 @@
 
       <section class="cmd" id="template-shot">
         <h2>eds template shot <span class="accent">&lt;spec&gt;</span></h2>
-        <p><strong>A small picture of a template's page</strong>: the top of the page <code>eds template preview</code> shows, 1920px wide and saved at a third of the size (640x400) as a PNG next to the spec. It uses headless Chromium, or the Chrome or Edge already on the computer. With <code>--json</code> the file's path is in a <code>template-shot</code> event. aem-eds-studio shows the picture in its list of templates.</p>
+        <p><strong>A small picture of a template's page</strong>: the top of the page <code>eds template preview</code> shows, 1920px wide and saved at a third of the size (640x400) as a PNG next to the spec. It uses headless Chromium, or the Chrome or Edge already on the computer. With <code>--json</code> the file's path is in a <code>template-shot</code> event. EDSX Studio shows the picture in its list of templates.</p>
         <pre><span class="c">$</span> eds template shot templates/product-detail.json</pre>
         <table class="flags">
           <tr><td>--site &lt;url&gt;</td><td>The site for /nav, /footer and their images (default: the main branch's aem.page preview)</td></tr>
@@ -380,7 +381,7 @@
 
       <section class="cmd" id="template-page">
         <h2>eds template page <span class="accent">&lt;spec&gt;</span></h2>
-        <p><strong>A new page that starts as a template</strong>, in DA (da.live). It takes the same spec as <code>eds template preview</code> and writes the page's document: the sections in order, a section's style in a <code>section-metadata</code> block, each block with its variants and starting content, and the title and description in a <code>metadata</code> block. A block with no starting content gets the text of its own sample, with "[Add your image here]" in place of each image. The page is previewed on aem.page and not published. <strong>It never writes over a page</strong>: when there is one at that address, it stops. The token comes from <code>DA_TOKEN</code>. Pages in AEM (the Universal Editor) aren't supported yet. With <code>--json</code> the page's DA editor and preview addresses are in a <code>page-created</code> event. aem-eds-studio's New page runs it.</p>
+        <p><strong>A new page that starts as a template</strong>, in DA (da.live). It takes the same spec as <code>eds template preview</code> and writes the page's document: the sections in order, a section's style in a <code>section-metadata</code> block, each block with its variants and starting content, and the title and description in a <code>metadata</code> block. A block with no starting content gets the text of its own sample, with "[Add your image here]" in place of each image. The page is previewed on aem.page and not published. <strong>It never writes over a page</strong>: when there is one at that address, it stops. The token comes from <code>DA_TOKEN</code>. Pages in AEM (the Universal Editor) aren't supported yet. With <code>--json</code> the page's DA editor and preview addresses are in a <code>page-created</code> event. EDSX Studio's New page runs it.</p>
         <pre><span class="c">$</span> eds template page templates/campaign.json --path /campaigns/summer-sale --title "Summer sale"</pre>
         <table class="flags">
           <tr><td>--path &lt;path&gt;</td><td>The new page's address: lower case letters, digits and dashes</td></tr>
@@ -491,7 +492,7 @@
           <tr><td>accept --branch &lt;name&gt;</td><td>Commit on this branch (created if missing; implies <code>--commit</code>)</td></tr>
         </table>
         <h3 id="json-events">For tools: <code>--json</code></h3>
-        <p><code>block from-design</code> and the <code>draft</code> commands take the global <code>--json</code> flag and print <strong>one JSON event per line on stdout</strong>; the usual output stays on stderr. It never prompts, so pass the design, the name and <code>--draft</code>. Every event has <code>v</code> (the schema version, currently 1) and <code>type</code>, and the stream ends with one <code>result</code>. <a href="https://github.com/piotrgodycki/aem-eds-studio">aem-eds-studio</a> reads it. A tool can run <code>dist/bin/eds.js</code> with Node or with Electron as Node (<code>ELECTRON_RUN_AS_NODE=1</code>), as the studio's desktop app does.</p>
+        <p><code>block from-design</code> and the <code>draft</code> commands take the global <code>--json</code> flag and print <strong>one JSON event per line on stdout</strong>; the usual output stays on stderr. It never prompts, so pass the design, the name and <code>--draft</code>. Every event has <code>v</code> (the schema version, currently 1) and <code>type</code>, and the stream ends with one <code>result</code>. <a href="https://github.com/piotrgodycki/edsx-studio">EDSX Studio</a> reads it. A tool can run <code>dist/bin/eds.js</code> with Node or with Electron as Node (<code>ELECTRON_RUN_AS_NODE=1</code>), as the studio's desktop app does.</p>
         <pre><span class="c">$</span> eds --json block from-design "&lt;design link&gt;" --name hero --draft
 {"v":1,"type":"start","command":"block from-design","cli":"0.4.59"}
 {"v":1,"type":"agent","tool":"Write","label":"✎ blocks/hero/hero.css","durationMs":18}
@@ -515,7 +516,7 @@
       <section class="cmd" id="ask">
         <h2>eds ask <span class="accent">"&lt;message&gt;"</span></h2>
         <p>Ask your agent about the project: what a block does, what a pull request changes, what to fix next. One turn, <strong>read-only</strong>: the agent may read the project's files but can't change them, and it stays inside the project the same way as for generation (Claude Code <code>--restricted</code> with read tools only, Codex <code>--sandbox read-only</code> in the OS sandbox, a local model gets text only). Cursor can't answer here: its command hands the prompt to the Cursor app, and <code>eds</code> can't read the reply back.</p>
-        <p><code>eds ask</code> keeps no conversation. A tool with a chat (aem-eds-studio) passes the earlier turns and attachments in <code>--input</code> as JSON: <code>{ "message", "history": [{ "role": "user" | "agent", "text" }], "attachments": [{ "title", "text" }], "linked": [{ "name", "path", "note" }] }</code>. With <code>--json</code> the reply comes as an <code>answer</code> event, after the usual <code>agent-result</code> with tokens and plan limits.</p>
+        <p><code>eds ask</code> keeps no conversation. A tool with a chat (EDSX Studio) passes the earlier turns and attachments in <code>--input</code> as JSON: <code>{ "message", "history": [{ "role": "user" | "agent", "text" }], "attachments": [{ "title", "text" }], "linked": [{ "name", "path", "note" }] }</code>. With <code>--json</code> the reply comes as an <code>answer</code> event, after the usual <code>agent-result</code> with tokens and plan limits.</p>
         <p>The agent may <strong>propose</strong> one action: build a block from a design (<code>{"type":"block","design","name"}</code>) or change a draft or a block already in <code>blocks/</code> (<code>{"type":"refine","name","feedback"}</code>). <code>eds</code> checks it and returns it as <code>action</code>, and never runs it: the caller asks you first, then runs <code>block from-design</code> or <code>draft refine</code>. A caller that can run <a href="#change">eds change</a> says so with <code>"actions": ["change"]</code> in <code>--input</code>, and may then get <code>{"type":"change","change"}</code>: a change to any project files, such as a new block without a design. The caller can pass that proposal back as <code>pending</code> with the next message: when the message just says yes (in any language), the answer comes with <code>"accepts": true</code> and the caller runs that same action.</p>
         <p><strong>Linked repositories</strong>: <code>linked</code> names other repositories the project works with, such as a shared block library or a service it calls, each with the full path of its folder and what it is for. The agent may read them and says which one needs a change. It writes to none of them, a proposed action changes only the project, and <code>.env</code> files, keys and <code>.git</code> stay out of Claude Code's reach there as in the project. A local model gets the names and notes only. A folder that isn't there is skipped with a warning.</p>
         <pre><span class="c">$</span> eds ask "Which blocks use the hero image?"
@@ -548,7 +549,7 @@
 
       <section class="cmd" id="issue-write">
         <h2>eds issue write</h2>
-        <p><strong>An issue, written by your agent from a few notes.</strong> One read-only turn, the same as <a href="#ask">eds ask</a>: the agent may read the project (for example the block's code) but changes nothing, and nothing is opened anywhere. It answers with a title and a Markdown body in the kind's sections: a <strong>feature</strong> gets Goal, What to build and Acceptance criteria as a checklist, a <strong>bug</strong> gets What happens, Expected, Steps to reproduce and Where, a <strong>task</strong> gets What to do and Done when, an <strong>epic</strong> gets Goal, In scope, Out of scope and Done when. A team that writes its issues its own way passes a template (<code>template</code> in <code>--input</code>): <code>sections</code> is Markdown with the headings in order and a hint under each, <code>rules</code> is what the agent should keep to. The agent keeps those headings and adds none. Notes that already use the headings are a draft: what the person wrote stays, and the agent completes the rest. It uses only what the notes and the project say, and names an open point instead of inventing one. To change a written issue, pass it back with what to change (<code>current</code> and <code>change</code> in <code>--input</code>): the agent changes that, keeps the rest, and answers with the whole issue again. Attached files (<code>attachments</code>: paths inside the project, such as screenshots under <code>tmp/eds-cli/issues/</code>) are read too, so a screenshot can say what the notes don't. aem-eds-studio shows the text for the person to edit and accept, and only then opens it in GitHub, Jira or Azure DevOps.</p>
+        <p><strong>An issue, written by your agent from a few notes.</strong> One read-only turn, the same as <a href="#ask">eds ask</a>: the agent may read the project (for example the block's code) but changes nothing, and nothing is opened anywhere. It answers with a title and a Markdown body in the kind's sections: a <strong>feature</strong> gets Goal, What to build and Acceptance criteria as a checklist, a <strong>bug</strong> gets What happens, Expected, Steps to reproduce and Where, a <strong>task</strong> gets What to do and Done when, an <strong>epic</strong> gets Goal, In scope, Out of scope and Done when. A team that writes its issues its own way passes a template (<code>template</code> in <code>--input</code>): <code>sections</code> is Markdown with the headings in order and a hint under each, <code>rules</code> is what the agent should keep to. The agent keeps those headings and adds none. Notes that already use the headings are a draft: what the person wrote stays, and the agent completes the rest. It uses only what the notes and the project say, and names an open point instead of inventing one. To change a written issue, pass it back with what to change (<code>current</code> and <code>change</code> in <code>--input</code>): the agent changes that, keeps the rest, and answers with the whole issue again. Attached files (<code>attachments</code>: paths inside the project, such as screenshots under <code>tmp/eds-cli/issues/</code>) are read too, so a screenshot can say what the notes don't. EDSX Studio shows the text for the person to edit and accept, and only then opens it in GitHub, Jira or Azure DevOps.</p>
         <pre><span class="c">$</span> eds issue write --kind feature --title "Price on the hero" --notes "Show the price on mobile, below the title"
 <span class="c">$</span> eds issue write --input notes.json --json</pre>
         <table class="flags">
@@ -561,7 +562,7 @@
 
       <section class="cmd" id="issue-tests">
         <h2>eds issue tests</h2>
-        <p><strong>What to test once a bug in a block is fixed.</strong> Your agent reads the block's code, or its draft when it has one, and suggests 2 to 4 scenarios and 2 to 4 edge cases for the problem you describe, in the language you describe it in. One read-only turn, the same as <a href="#ask">eds ask</a>: nothing is changed or opened. aem-eds-studio shows the list when QA reports a bug, and only the ones they pick go into it. With <code>--json</code> the list is a <code>test-cases</code> event.</p>
+        <p><strong>What to test once a bug in a block is fixed.</strong> Your agent reads the block's code, or its draft when it has one, and suggests 2 to 4 scenarios and 2 to 4 edge cases for the problem you describe, in the language you describe it in. One read-only turn, the same as <a href="#ask">eds ask</a>: nothing is changed or opened. EDSX Studio shows the list when QA reports a bug, and only the ones they pick go into it. With <code>--json</code> the list is a <code>test-cases</code> event.</p>
         <pre><span class="c">$</span> eds issue tests --block teaser --problem "The title is cut off after the second line" --device "iPhone 12 Pro"</pre>
         <table class="flags">
           <tr><td>--block &lt;name&gt;</td><td>The block. Its draft is read when it has one, else <code>blocks/&lt;name&gt;/</code></td></tr>
@@ -573,7 +574,7 @@
 
       <section class="cmd" id="content">
         <h2>eds content <span class="accent">list | get | propose | put | publish</span> <span class="accent">&lt;path&gt;</span></h2>
-        <p><strong>Change a page's content from a request in words</strong>, in DA (da.live) or in AEM (the Universal Editor). In a DA project, <code>get</code> reads the page's document from DA. <code>propose</code> has your agent change it as asked in one read-only turn: it keeps every other section, block, link and image, may read a block's code to fill its table right, and nothing is written to DA. The changed document is kept in <code>tmp/eds-cli/content/</code> and the sections whose words differ are shown, before and after, with each block named. <code>put</code>, after a person's yes, writes that document to DA and previews the page on aem.page. Publishing stays a separate step (<a href="#admin">eds publish</a>). The DA org and site come from the flags, <code>.edsrc.json</code> (<code>admin</code>) or <code>fstab.yaml</code>, and the token from <code>DA_TOKEN</code>. aem-eds-studio runs this for a content author from its chat, with the before and after to accept: in a DA project, <a href="#ask">eds ask</a> can propose <code>{"type":"content","path":"/products","change":"…"}</code> when someone asks to change a page.</p>
+        <p><strong>Change a page's content from a request in words</strong>, in DA (da.live) or in AEM (the Universal Editor). In a DA project, <code>get</code> reads the page's document from DA. <code>propose</code> has your agent change it as asked in one read-only turn: it keeps every other section, block, link and image, may read a block's code to fill its table right, and nothing is written to DA. The changed document is kept in <code>tmp/eds-cli/content/</code> and the sections whose words differ are shown, before and after, with each block named. <code>put</code>, after a person's yes, writes that document to DA and previews the page on aem.page. Publishing stays a separate step (<a href="#admin">eds publish</a>). The DA org and site come from the flags, <code>.edsrc.json</code> (<code>admin</code>) or <code>fstab.yaml</code>, and the token from <code>DA_TOKEN</code>. EDSX Studio runs this for a content author from its chat, with the before and after to accept: in a DA project, <a href="#ask">eds ask</a> can propose <code>{"type":"content","path":"/products","change":"…"}</code> when someone asks to change a page.</p>
         <p><strong>Pages in AEM.</strong> The same commands change the texts an author edits in the Universal Editor. Adobe lets known agents into AEM through its MCP server, so <code>eds</code> makes each read and write through your own Claude Code or Codex, signed in with your Adobe ID, and AEM applies your rights. Connect it once: <code>claude mcp add --transport http aem https://mcp.adobeaemcloud.com/adobe/mcp/aem</code> and <code>claude mcp login aem</code>, or <code>codex mcp add aem --url https://mcp.adobeaemcloud.com/adobe/mcp/aem</code>. The agent words the change, and <code>eds</code> prepares the write itself: Claude Code can make no other call, and with Codex <code>eds</code> checks the call it made and tells you if it differs. <code>put</code> writes nothing when someone changed the text after the proposal. <code>publish</code> publishes the page from AEM. Settings, links and images stay as they are, and so do texts kept in content fragments. The author comes from <code>--author</code> or the AEM mountpoint in <code>fstab.yaml</code>, and the page's path in AEM from <code>paths.json</code>. <a href="#ask">eds ask</a> proposes such a change when its <code>--input</code> has <code>"actions": ["content"]</code>.</p>
         <p><strong>The site's pages.</strong> <code>list</code> prints every page with its state: <code>live</code> (published as it is now), <code>changed</code> (changed since it was published) or <code>new</code> (never published). Pages in AEM come in one call through your agent, from the folders <code>paths.json</code> maps, up to 2000. Pages in DA are read folder by folder, and the live site says which are published. A page of a protected site gets <code>unknown</code>, and a page with no address of its own is printed by its place in the tree, in brackets. With <code>--json</code>, each page also has its title (AEM only), its path for the other commands, who changed it and when (who, AEM only) and its address in the editor.</p>
         <pre><span class="c">$</span> eds content propose /products --change "Change the hero to a winter sale with 40% off"
@@ -639,7 +640,7 @@
 
       <section class="cmd" id="block-shot">
         <h2>eds block shot <span class="accent">&lt;name&gt;</span></h2>
-        <p><strong>One element of a block, as in DevTools.</strong> Renders the block at a device width in headless Chromium and saves a picture with the element's margin, padding, size, font and colours drawn on, into <code>tmp/eds-cli/qa/</code>. aem-eds-studio attaches it to a bug report. For a draft, use <code>eds draft shot --element</code>. Needs the browser once: <code>npx playwright install chromium</code>.</p>
+        <p><strong>One element of a block, as in DevTools.</strong> Renders the block at a device width in headless Chromium and saves a picture with the element's margin, padding, size, font and colours drawn on, into <code>tmp/eds-cli/qa/</code>. EDSX Studio attaches it to a bug report. For a draft, use <code>eds draft shot --element</code>. Needs the browser once: <code>npx playwright install chromium</code>.</p>
         <pre><span class="c">$</span> eds block shot hero --element ".hero h1"
 <span class="c">$</span> eds block shot hero --element ".hero h1" --variant dark --width 390</pre>
         <table class="flags">
@@ -677,7 +678,7 @@
 
       <section class="cmd" id="pr-scope">
         <h2>eds pr scope</h2>
-        <p><strong>What to test, for a pull request.</strong> It compares the branch with the branch it goes into (the remote's default branch, or <code>--base</code>) and sorts the changed files: the <strong>blocks</strong> it changes, each with the pages it is on and a few of them (read like <a href="#block-usage">eds block usage</a> does, only when a block changed), <strong>shared code</strong> that every page loads (<code>styles/</code>, <code>scripts/</code>, <code>fonts/</code>, <code>head.html</code>), and <strong>authoring</strong> changes to check in the Universal Editor (<code>_&lt;block&gt;.json</code>, <code>component-*.json</code>, <code>models/</code>). Each example page links to the branch's aem.page preview. It prints the section in Markdown, and with <code>--json</code> aem-eds-studio adds it to every pull request it opens, so QA knows where to look and how much there is.</p>
+        <p><strong>What to test, for a pull request.</strong> It compares the branch with the branch it goes into (the remote's default branch, or <code>--base</code>) and sorts the changed files: the <strong>blocks</strong> it changes, each with the pages it is on and a few of them (read like <a href="#block-usage">eds block usage</a> does, only when a block changed), <strong>shared code</strong> that every page loads (<code>styles/</code>, <code>scripts/</code>, <code>fonts/</code>, <code>head.html</code>), and <strong>authoring</strong> changes to check in the Universal Editor (<code>_&lt;block&gt;.json</code>, <code>component-*.json</code>, <code>models/</code>). Each example page links to the branch's aem.page preview. It prints the section in Markdown, and with <code>--json</code> EDSX Studio adds it to every pull request it opens, so QA knows where to look and how much there is.</p>
         <pre><span class="c">$</span> eds pr scope
 <span class="c">$</span> eds pr scope --head feature/EDS-1 --domain www.example.com</pre>
         <table class="flags">
@@ -891,8 +892,8 @@
 
       <section class="cmd" id="agents">
         <h2>eds agents</h2>
-        <p>List the agents <code>eds</code> can drive (Claude Code, Cursor, Codex, Ollama, oMLX): installed or not, signed in or not, Figma MCP, and for the rest how to install them or sign in with your account (no API key). <code>--json</code> emits an <code>agents</code> event; aem-eds-studio uses it. Each agent says whether it stays inside the project (<code>confined</code>).</p>
-        <p class="note"><strong>What the agent can reach.</strong> Claude Code runs in its <code>--restricted</code> mode where the installed version has it: its file tools stay inside the project folder, with no shell or web, and it writes only the block's folder. Codex runs in an OS sandbox (macOS <code>sandbox-exec</code>, Linux bubblewrap: <code>apt install bubblewrap</code>) that hides your home folder except the project, <code>~/.codex</code> and the folder Codex or Node is installed in, and lets it write only the block's folder, <code>~/.codex</code> and temporary files. Neither reads the project's <code>.env</code> files, keys, <code>.npmrc</code> or <code>.git</code>. In <a href="#change">eds change</a> either one may write project files, but only in a copy whose diff you accept. No agent may write a linter's configuration into a block, since the linter would run it as code. A local model never touches files: it sees what <code>eds</code> sends, and <code>eds</code> writes its answer. Cursor hands the prompt to the running Cursor app, and Codex on Windows has no sandbox: both can read any file you can. <code>eds</code> itself works only inside the project: a name that is a path is refused, and so is a link that leads out of it. <code>eds</code> refuses an agent that can reach further. <code>--allow-outside</code> runs it anyway, but not with <code>EDS_CONFINED_ONLY=1</code>, which aem-eds-studio sets.</p>
+        <p>List the agents <code>eds</code> can drive (Claude Code, Cursor, Codex, Ollama, oMLX): installed or not, signed in or not, Figma MCP, and for the rest how to install them or sign in with your account (no API key). <code>--json</code> emits an <code>agents</code> event; EDSX Studio uses it. Each agent says whether it stays inside the project (<code>confined</code>).</p>
+        <p class="note"><strong>What the agent can reach.</strong> Claude Code runs in its <code>--restricted</code> mode where the installed version has it: its file tools stay inside the project folder, with no shell or web, and it writes only the block's folder. Codex runs in an OS sandbox (macOS <code>sandbox-exec</code>, Linux bubblewrap: <code>apt install bubblewrap</code>) that hides your home folder except the project, <code>~/.codex</code> and the folder Codex or Node is installed in, and lets it write only the block's folder, <code>~/.codex</code> and temporary files. Neither reads the project's <code>.env</code> files, keys, <code>.npmrc</code> or <code>.git</code>. In <a href="#change">eds change</a> either one may write project files, but only in a copy whose diff you accept. No agent may write a linter's configuration into a block, since the linter would run it as code. A local model never touches files: it sees what <code>eds</code> sends, and <code>eds</code> writes its answer. Cursor hands the prompt to the running Cursor app, and Codex on Windows has no sandbox: both can read any file you can. <code>eds</code> itself works only inside the project: a name that is a path is refused, and so is a link that leads out of it. <code>eds</code> refuses an agent that can reach further. <code>--allow-outside</code> runs it anyway, but not with <code>EDS_CONFINED_ONLY=1</code>, which EDSX Studio sets.</p>
         <pre><span class="c">$</span> eds agents
 <span class="c">$</span> eds --json agents</pre>
       </section>
@@ -937,7 +938,7 @@
 
       <section class="cmd" id="repo-check">
         <h2>eds repo check</h2>
-        <p>Who can merge into the default branch of the project's GitHub repository (its <code>origin</code>). It reads the branch's rulesets and classic branch protection and the <code>CODEOWNERS</code> file, and checks that a pull request is required, that at least one approval is required, that the approval comes from a code owner, that status checks are required, and that force pushes and deletion are blocked. A branch without a pull request rule, or code owner review with nobody named, fails with exit code 1. The rest are warnings. A private repository needs <code>GITHUB_TOKEN</code> or <a href="#sandbox">eds sandbox login</a>, and classic branch protection is readable only with a repository admin's token. <code>--json</code> emits a <code>repo-check</code> event, which aem-eds-studio shows in a project's settings.</p>
+        <p>Who can merge into the default branch of the project's GitHub repository (its <code>origin</code>). It reads the branch's rulesets and classic branch protection and the <code>CODEOWNERS</code> file, and checks that a pull request is required, that at least one approval is required, that the approval comes from a code owner, that status checks are required, and that force pushes and deletion are blocked. A branch without a pull request rule, or code owner review with nobody named, fails with exit code 1. The rest are warnings. A private repository needs <code>GITHUB_TOKEN</code> or <a href="#sandbox">eds sandbox login</a>, and classic branch protection is readable only with a repository admin's token. <code>--json</code> emits a <code>repo-check</code> event, which EDSX Studio shows in a project's settings.</p>
         <pre><span class="c">$</span> eds repo check
 <span class="c">$</span> eds --json repo check</pre>
       </section>
@@ -958,7 +959,7 @@
       <section class="cmd" id="audit-live">
         <h2>eds audit live <span class="accent">[paths...]</span></h2>
         <p>Check the live site after a merge or a publish. It opens the pages you name and the home page as a phone on a slow 4G connection, three times each, and says when a page doesn't open, a block doesn't load, a CSS or JavaScript file is missing or a script fails. It also gives the time until the largest element shows (LCP), to compare before and after a release. At most eight pages are checked. Exits non-zero when it finds a problem.</p>
-        <p><code>--blocks</code> takes the blocks you changed and adds a page that has each one, found through the site's <code>query-index.json</code>. <code>--domain</code> checks your own domain instead of <code>main--&lt;repo&gt;--&lt;owner&gt;.aem.live</code>. It needs Playwright, with its own Chromium or the Chrome or Edge on your computer. <code>--json</code> emits a <code>live-check</code> event, which aem-eds-studio's Releases screen reads.</p>
+        <p><code>--blocks</code> takes the blocks you changed and adds a page that has each one, found through the site's <code>query-index.json</code>. <code>--domain</code> checks your own domain instead of <code>main--&lt;repo&gt;--&lt;owner&gt;.aem.live</code>. It needs Playwright, with its own Chromium or the Chrome or Edge on your computer. <code>--json</code> emits a <code>live-check</code> event, which EDSX Studio's Releases screen reads.</p>
         <pre><span class="c">$</span> eds audit live /pricing
 <span class="c">$</span> eds audit live /pricing --blocks pricing-table header
 <span class="c">$</span> eds audit live --domain www.example.com</pre>
@@ -1069,14 +1070,15 @@
 
   <footer class="section-bordered">
     <div class="container footer-inner">
-      <span class="footer-mono">aem-eds-kit · MIT · by Piotr Godycki</span>
+      <span class="footer-mono">EDSX Kit · MIT · by Piotr Godycki</span>
       <div class="footer-links">
         <a href="index.html">Home</a>
-        <a href="https://github.com/piotrgodycki/aem-eds-kit">GitHub</a>
-        <a href="https://www.npmjs.com/package/aem-eds-kit">npm</a>
+        <a href="https://github.com/piotrgodycki/edsx-kit">GitHub</a>
+        <a href="https://www.npmjs.com/package/edsx-kit">npm</a>
         <a href="changelog.html">Changelog</a>
       </div>
     </div>
+    <div class="container"><p class="footer-legal">For use with Adobe® Experience Manager software. An independent project, not affiliated with, endorsed or sponsored by Adobe or Figma. Adobe is either a registered trademark or a trademark of Adobe in the United States and/or other countries. Figma is a trademark of Figma, Inc.</p></div>
   </footer>
   <script src="nav.js" defer></script>
 </body>

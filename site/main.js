@@ -1,4 +1,4 @@
-// aem-eds-kit landing - terminal animation, step cards, copy buttons,
+// EDSX Kit landing - terminal animation, step cards, copy buttons,
 // FAQ accordion.
 // Vanilla JS, no dependencies. Built from DOM nodes (no innerHTML).
 
@@ -21,11 +21,11 @@
   const CURSOR = ['cursor', ' '];
 
   const ART = [
-    '█████ ████  █████',
-    '█     █   █ █    ',
-    '████  █   █ █████',
-    '█     █   █     █',
-    '█████ ████  █████',
+    '█████ ████  █████ █   █',
+    '█     █   █ █      █ █ ',
+    '████  █   █ █████   █  ',
+    '█     █   █     █  █ █ ',
+    '█████ ████  █████ █   █',
   ];
 
   const step = {
@@ -43,7 +43,7 @@
         BLANK,
         ...ART.map((row) => L(['art', `  ${row}`])),
         BLANK,
-        L(['', '  '], ['mark', ' >_ '], ['b', ' aem-eds-kit'], ['', '   '], ['dots', '● ● ● ● ●'], ['dim', '  ' + tagline]),
+        L(['', '  '], ['mark', ' >_ '], ['b', ' EDSX Kit'], ['', '   '], ['dots', '● ● ● ● ●'], ['dim', '  ' + tagline]),
         BLANK,
       ];
       return { dur: 650, live: () => lines, done: lines };
@@ -313,7 +313,7 @@
   // only reach the release page); a real click (isTrusted, which scripts can't
   // fake) swaps in the installer named by data-dl. The studio ships for macOS
   // only, so elsewhere the main button opens the release page.
-  const DL = 'https://github.com/piotrgodycki/aem-eds-studio/releases/latest/download/AEM-EDS-Studio-';
+  const DL = 'https://github.com/piotrgodycki/edsx-studio/releases/latest/download/AEM-EDS-Studio-';
   document.querySelectorAll('[data-studio-dl]').forEach((box) => {
     const main = box.querySelector('.studio-dl-main');
     const more = box.querySelector('details');

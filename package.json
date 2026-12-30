@@ -1,12 +1,13 @@
 {
-  "name": "aem-eds-kit",
-  "version": "0.4.186",
-  "description": "The agent harness for AEM Edge Delivery Services: your AI agent turns Figma, Framer or Google Stitch designs into blocks, inside guardrails; plus AEM component migration (AEMaaCS and 6.5), Universal Editor models and QA",
+  "name": "edsx-kit",
+  "version": "0.5.0",
+  "description": "Your AI agent turns Figma, Framer or Google Stitch designs into Edge Delivery Services blocks, inside guardrails. It also migrates components, writes Universal Editor models, and tests and publishes. For use with Adobe Experience Manager software.",
   "type": "module",
   "engines": {
     "node": ">=22"
   },
   "bin": {
+    "edsx": "dist/bin/eds.js",
     "eds": "dist/bin/eds.js"
   },
   "files": [
@@ -28,31 +29,33 @@
     "bench:migrate": "node scripts/migrate-benchmark.mjs"
   },
   "keywords": [
-    "aem",
+    "edsx",
     "edge-delivery-services",
-    "helix",
-    "figma",
-    "mcp",
-    "cli",
-    "adobe",
-    "aem-edge-delivery",
+    "adobe-experience-manager",
+    "aem",
     "universal-editor",
-    "aemaacs",
-    "aem-migration",
+    "document-authoring",
+    "figma",
     "framer",
     "google-stitch",
     "design-to-code",
-    "claude-code"
+    "ai-agent",
+    "claude-code",
+    "codex",
+    "cursor",
+    "mcp",
+    "aem-migration",
+    "cli"
   ],
   "author": "Piotr Godycki <piotrgodycki@yahoo.com>",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/piotrgodycki/aem-eds-kit.git"
+    "url": "git+https://github.com/piotrgodycki/edsx-kit.git"
   },
-  "homepage": "https://piotrgodycki.github.io/aem-eds-kit/",
+  "homepage": "https://piotrgodycki.github.io/edsx-kit/",
   "bugs": {
-    "url": "https://github.com/piotrgodycki/aem-eds-kit/issues"
+    "url": "https://github.com/piotrgodycki/edsx-kit/issues"
   },
   "dependencies": {
     "@inquirer/prompts": "^8.8.0",

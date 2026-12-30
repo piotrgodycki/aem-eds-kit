@@ -5,20 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Local development & Universal Editor - AEM Edge Delivery Services</title>
   <meta name="description" content="Run an AEM Edge Delivery Services project locally: the aem up proxy, a .env (AEM_OPEN / AEM_PORT / AEM_PAGES_URL), xwalk.json for Universal Editor multi-field, and the light eds ue check / open helpers - no local AEM SDK, no Docker.">
-  <meta name="keywords" content="AEM EDS local development, aem up, .env AEM_PORT AEM_PAGES_URL, Edge Delivery local proxy, Universal Editor preview, xwalk.json multi-field, eds ue, aem-eds-kit, Universal Editor deep link">
+  <meta name="keywords" content="AEM EDS local development, aem up, .env AEM_PORT AEM_PAGES_URL, Edge Delivery local proxy, Universal Editor preview, xwalk.json multi-field, eds ue, EDSX Kit, Universal Editor deep link">
   <meta name="author" content="Piotr Godycki">
-  <link rel="canonical" href="https://piotrgodycki.github.io/aem-eds-kit/local-development.html">
+  <link rel="canonical" href="https://piotrgodycki.github.io/edsx-kit/local-development.html">
 
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="aem-eds-kit">
-  <meta property="og:url" content="https://piotrgodycki.github.io/aem-eds-kit/local-development.html">
+  <meta property="og:site_name" content="EDSX Kit">
+  <meta property="og:url" content="https://piotrgodycki.github.io/edsx-kit/local-development.html">
   <meta property="og:title" content="Local development & Universal Editor">
   <meta property="og:description" content="Run an EDS project locally - aem up, .env, xwalk.json, and the light eds ue helpers. No local AEM SDK, no Docker.">
-  <meta property="og:image" content="https://piotrgodycki.github.io/aem-eds-kit/og-image.png">
+  <meta property="og:image" content="https://piotrgodycki.github.io/edsx-kit/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Local development & Universal Editor">
   <meta name="twitter:description" content="Run an EDS project locally - aem up, .env, xwalk.json, and the light eds ue helpers.">
-  <meta name="twitter:image" content="https://piotrgodycki.github.io/aem-eds-kit/og-image.png">
+  <meta name="twitter:image" content="https://piotrgodycki.github.io/edsx-kit/og-image.png">
 
   <meta name="theme-color" content="#0D0D0C">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -30,9 +30,9 @@
 <body>
   <nav class="nav">
     <div class="container nav-inner">
-      <a href="index.html" class="lockup" aria-label="aem-eds-kit home">
+      <a href="index.html" class="lockup" aria-label="EDSX Kit home">
         <span class="mark" aria-hidden="true"><span class="mark-gt">&gt;</span><span class="mark-cur">_</span></span>
-        <span class="wordmark">aem-eds-kit</span>
+        <span class="lockup-text"><span class="wordmark">EDSX Kit</span><small>for Adobe Experience Manager</small></span>
       </a>
       <div class="nav-links" id="site-nav-links">
         <a href="index.html#how">How it works</a>
@@ -43,19 +43,19 @@
         <a href="docs.html">Docs</a>
         <a href="aem-to-eds-migration.html">Migration</a>
         <a href="changelog.html">Changelog</a>
-        <a href="https://github.com/piotrgodycki/aem-eds-kit" class="nav-links-extra"><svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
-        <a href="https://www.npmjs.com/package/aem-eds-kit" class="nav-links-extra"><svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" rx="2" fill="#cb3837"/><path fill="#fff" d="M3 3h10v10h-2.5V5.5H8V13H3z"/></svg>npm</a>
+        <a href="https://github.com/piotrgodycki/edsx-kit" class="nav-links-extra"><svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+        <a href="https://www.npmjs.com/package/edsx-kit" class="nav-links-extra"><svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" rx="2" fill="#cb3837"/><path fill="#fff" d="M3 3h10v10h-2.5V5.5H8V13H3z"/></svg>npm</a>
       </div>
       <div class="nav-actions">
-        <a href="https://github.com/piotrgodycki/aem-eds-kit" class="btn btn-outline btn-ic"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
-        <a href="https://www.npmjs.com/package/aem-eds-kit" class="btn btn-accent btn-ic"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" rx="2" fill="currentColor"/><path fill="var(--accent)" d="M3 3h10v10h-2.5V5.5H8V13H3z"/></svg>npm</a>
+        <a href="https://github.com/piotrgodycki/edsx-kit" class="btn btn-outline btn-ic"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+        <a href="https://www.npmjs.com/package/edsx-kit" class="btn btn-accent btn-ic"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" rx="2" fill="currentColor"/><path fill="var(--accent)" d="M3 3h10v10h-2.5V5.5H8V13H3z"/></svg>npm</a>
       </div>
       <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav-links" aria-label="Open menu"><span aria-hidden="true"></span></button>
     </div>
   </nav>
 
   <article class="guide">
-    <p class="crumbs"><a href="index.html">aem-eds-kit</a> / Local development &amp; Universal Editor</p>
+    <p class="crumbs"><a href="index.html">EDSX Kit</a> / Local development &amp; Universal Editor</p>
     <span class="eyebrow">Local development</span>
     <h1>Local development <span class="grad">&amp; Universal Editor</span></h1>
     <p class="lead">Run an AEM Edge Delivery Services project locally, configure the proxy, and preview content in the Universal Editor - with the <code>eds</code> commands that wire each piece. Everything here is <strong>light</strong>: a local proxy plus the hosted editor against your cloud author. No local AEM SDK, no local Universal Editor Service, no Docker.</p>
@@ -131,7 +131,7 @@
     <div class="faqs">
       <div class="fq">
         <h3>Can I run the Universal Editor fully locally?</h3>
-        <p>You can, with a local AEM SDK and a local Universal Editor Service, but it's heavy (Node, certificates, Docker). aem-eds-kit deliberately stays light: it uses the hosted Universal Editor against your cloud author, which needs no local infrastructure. The only gaps - knowing a block is editable and getting the right editor link - are what <code>eds ue check</code> and <code>eds ue open</code> solve.</p>
+        <p>You can, with a local AEM SDK and a local Universal Editor Service, but it's heavy (Node, certificates, Docker). EDSX Kit deliberately stays light: it uses the hosted Universal Editor against your cloud author, which needs no local infrastructure. The only gaps - knowing a block is editable and getting the right editor link - are what <code>eds ue check</code> and <code>eds ue open</code> solve.</p>
       </div>
       <div class="fq">
         <h3>What is AEM_PAGES_URL and where does it come from?</h3>
@@ -152,14 +152,15 @@
 
   <footer class="section-bordered">
     <div class="container footer-inner">
-      <span class="footer-mono">aem-eds-kit · MIT · by Piotr Godycki</span>
+      <span class="footer-mono">EDSX Kit · MIT · by Piotr Godycki</span>
       <div class="footer-links">
         <a href="index.html">Home</a>
         <a href="docs.html">Docs</a>
-        <a href="https://github.com/piotrgodycki/aem-eds-kit">GitHub</a>
+        <a href="https://github.com/piotrgodycki/edsx-kit">GitHub</a>
         <a href="changelog.html">Changelog</a>
       </div>
     </div>
+    <div class="container"><p class="footer-legal">For use with Adobe® Experience Manager software. An independent project, not affiliated with, endorsed or sponsored by Adobe or Figma. Adobe is either a registered trademark or a trademark of Adobe in the United States and/or other countries. Figma is a trademark of Figma, Inc.</p></div>
   </footer>
 
   <script type="application/ld+json">
@@ -170,9 +171,9 @@
         "@type": "TechArticle",
         "headline": "Local development & Universal Editor - AEM Edge Delivery Services",
         "description": "Run an AEM Edge Delivery Services project locally: the aem up proxy, a .env (AEM_OPEN / AEM_PORT / AEM_PAGES_URL), xwalk.json for Universal Editor multi-field, and the light eds ue check / open helpers.",
-        "url": "https://piotrgodycki.github.io/aem-eds-kit/local-development.html",
+        "url": "https://piotrgodycki.github.io/edsx-kit/local-development.html",
         "author": { "@type": "Person", "name": "Piotr Godycki" },
-        "about": { "@type": "SoftwareApplication", "name": "aem-eds-kit", "applicationCategory": "DeveloperApplication" }
+        "about": { "@type": "SoftwareApplication", "name": "EDSX Kit", "applicationCategory": "DeveloperApplication" }
       },
       {
         "@type": "HowTo",
@@ -188,7 +189,7 @@
       {
         "@type": "FAQPage",
         "mainEntity": [
-          { "@type": "Question", "name": "Can I run the Universal Editor fully locally?", "acceptedAnswer": { "@type": "Answer", "text": "You can, with a local AEM SDK and a local Universal Editor Service, but it is heavy. aem-eds-kit stays light: it uses the hosted Universal Editor against your cloud author, which needs no local infrastructure. eds ue check and eds ue open cover the only gaps." } },
+          { "@type": "Question", "name": "Can I run the Universal Editor fully locally?", "acceptedAnswer": { "@type": "Answer", "text": "You can, with a local AEM SDK and a local Universal Editor Service, but it is heavy. EDSX Kit stays light: it uses the hosted Universal Editor against your cloud author, which needs no local infrastructure. eds ue check and eds ue open cover the only gaps." } },
           { "@type": "Question", "name": "What is AEM_PAGES_URL and where does it come from?", "acceptedAnswer": { "@type": "Answer", "text": "It is the content origin the local proxy serves from - your Edge Delivery preview host, https://main--<repo>--<owner>.aem.page. eds init and eds scaffold env prefill it from your git remote." } },
           { "@type": "Question", "name": "Why isn't my block showing up in the editor?", "acceptedAnswer": { "@type": "Answer", "text": "Most often it has no Universal Editor model. A block is editable only when it has a _<name>.json model or an entry in component-models.json. Run eds ue check to list which blocks are editable." } },
           { "@type": "Question", "name": "Is .env safe to commit?", "acceptedAnswer": { "@type": "Answer", "text": "No. .env is local-only and may hold secrets, so the CLI always adds it to .gitignore and never overwrites an existing one." } }
@@ -197,8 +198,8 @@
       {
         "@type": "BreadcrumbList",
         "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "aem-eds-kit", "item": "https://piotrgodycki.github.io/aem-eds-kit/" },
-          { "@type": "ListItem", "position": 2, "name": "Local development & Universal Editor", "item": "https://piotrgodycki.github.io/aem-eds-kit/local-development.html" }
+          { "@type": "ListItem", "position": 1, "name": "EDSX Kit", "item": "https://piotrgodycki.github.io/edsx-kit/" },
+          { "@type": "ListItem", "position": 2, "name": "Local development & Universal Editor", "item": "https://piotrgodycki.github.io/edsx-kit/local-development.html" }
         ]
       }
     ]

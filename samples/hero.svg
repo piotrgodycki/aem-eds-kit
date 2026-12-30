@@ -1,7 +1,7 @@
 <svg width="1440" height="709" viewBox="0 0 1440 709" fill="none" xmlns="http://www.w3.org/2000/svg">
   <!-- aem-eds-kit sample design: the "hero" frame of the project's example file.
        The same block as examples/figma-kit (the Figma file its plugin builds) and
-       site/example/ (its HTML twin, https://piotrgodycki.github.io/aem-eds-kit/example/):
+       site/example/ (its HTML twin, https://piotrgodycki.github.io/edsx-kit/example/):
        same copy, tokens and 1440px geometry. Bundled so the sample flag of
        eds block from-design works offline (no Figma token, no MCP).
        Real <text> nodes and role-named groups, so the agent reads copy and roles.

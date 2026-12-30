@@ -6,6 +6,17 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+- The kit is now **EDSX Kit**, npm package `edsx-kit`, for use with Adobe Experience Manager software. Adobe doesn't allow its marks, or a short form of them, in the name of someone else's product. Install it with `npm install -g edsx-kit`, after `npm uninstall -g aem-eds-kit`, because both install the `eds` command. `.edsrc.json`, the `EDS_*` variables and everything in your project stay as they are (EDS-393)
+- The repository is now `piotrgodycki/edsx-kit` and the site <https://piotrgodycki.github.io/edsx-kit/>. GitHub sends the old repository address to the new one (EDS-393)
+- `eds scaffold ci` writes a workflow that runs `edsx-kit`. A workflow written before keeps working (EDS-393)
+
+### Added
+- `edsx`, the command under the new name. `eds` is the same command and keeps working (EDS-393)
+
+### Deprecated
+- `aem-eds-kit` on npm: from 0.5.0 it holds no code of its own and only installs `edsx-kit`, so a project or a CI file that names it keeps working (EDS-393)
+
 ## [0.4.186] - 2026-12-29
 
 ### Added
@@ -100,7 +111,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `eds migrate scan [dir]` reads an AEM 6.5 or AEM as a Cloud Service project before a migration, with no agent and no network. Every component gets a kind: nothing to build (plain content), a standard block, a block the agent ports (its own HTL or JSP) or a decision for a person (Content Fragments, commerce, AEM Communities, a form or a browser call that needs AEM, a single page app), with how often the content uses it or which component includes it. It also counts pages, Experience Fragments, templates, policies, Style System styles, dispatcher redirects and backend code. With `--json` it is a `migration-scan` event (EDS-353)
 
 ### Changed
-- The Desktop app section of the site is shorter and links to the studio's own site, https://piotrgodycki.github.io/aem-eds-studio/. The guide for teams moved there, and its old address redirects (EDS-351)
+- The Desktop app section of the site is shorter and links to the studio's own site, https://piotrgodycki.github.io/edsx-studio/. The guide for teams moved there, and its old address redirects (EDS-351)
 - The site and README show AEM EDS Studio 0.4.14 (five roles, Work board, Code, Performance and Releases), and the front page lists `eds change`, `content`, `ask`, `issue`, `block usage`, `inspect`, `rum`, `cdn`, `pr scope` and `repo check` (EDS-345)
 
 ## [0.4.161] - 2026-12-27
@@ -794,7 +805,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [0.1.0] - internal
 
-[Unreleased]: https://github.com/piotrgodycki/aem-eds-kit/commits/main
+[Unreleased]: https://github.com/piotrgodycki/edsx-kit/commits/main
 [0.4.186]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.186
 [0.4.183]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.183
 [0.4.182]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.182

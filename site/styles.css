@@ -1,4 +1,4 @@
-/* aem-eds-kit landing - tokens + class-based styles (handoff fidelity) */
+/* EDSX Kit landing - tokens + class-based styles (handoff fidelity) */
 
 :root {
   --ink: #0d0d0c;
@@ -53,6 +53,8 @@ code { font-family: var(--mono); }
   font-family: var(--mono); font-weight: 700; font-size: 13px; color: var(--ink);
   letter-spacing: -0.06em; flex: none;
 }
+.lockup-text { display: flex; flex-direction: column; gap: 3px; line-height: 1.1; }
+.lockup-text small { font-size: 11px; line-height: 1.2; color: var(--muted); white-space: nowrap; }
 .wordmark { font-family: var(--mono); font-size: 16px; font-weight: 500; letter-spacing: -0.03em; }
 /* Logo hover: the >_ tile flips in 3D, the prompt nudges forward, the
    underscore becomes a blinking cursor and a warm sweep (the CLI logo's
@@ -418,6 +420,7 @@ button.card:focus-visible { outline: 2px solid var(--paper); outline-offset: 4px
 /* ── Footer ──────────────────────────────────────────── */
 .footer-inner { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 28px; padding-bottom: 28px; font-size: 14px; color: var(--muted); }
 .footer-mono { font-family: var(--mono); }
+.footer-legal { margin: 0; padding-bottom: 32px; font-size: 13px; line-height: 1.6; color: var(--muted); }
 .footer-links { display: flex; gap: 20px; }
 .footer-links a { color: var(--muted); }
 
@@ -711,7 +714,7 @@ table.flags { display: block; max-width: 100%; overflow-x: auto; }
   .fact-label { font-size: 13px; }
 }
 
-/* Desktop app: AEM EDS Studio (EDS-111) */
+/* Desktop app: EDSX Studio (EDS-111) */
 .studio { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: center; }
 .studio-text { display: flex; flex-direction: column; gap: 22px; }
 .studio .h2 code { font-family: var(--mono); color: var(--accent); }

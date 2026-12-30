@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-const NPM = "https://www.npmjs.com/package/aem-eds-kit/v";
+const NPM = "https://www.npmjs.com/package/edsx-kit/v";
 
 /** The CHANGELOG with Unreleased released as `version` (unchanged when Unreleased is empty). */
 export function release(text, version, date) {

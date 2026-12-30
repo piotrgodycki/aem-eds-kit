@@ -5,7 +5,7 @@ A branded test file for `eds block from-design`, plus its HTML twin:
 | | Where |
 |---|---|
 | Figma file | built by the plugin in this folder |
-| HTML twin | [`site/example/`](../../site/example/) → <https://piotrgodycki.github.io/aem-eds-kit/example/> |
+| HTML twin | [`site/example/`](../../site/example/) → <https://piotrgodycki.github.io/edsx-kit/example/> |
 
 Both share the same tokens, copy and names: every Figma variable is a CSS custom
 property (`color/brand` → `--color-brand`), every top-level Figma frame is a block
@@ -37,7 +37,7 @@ It takes a few seconds and creates five pages:
 Re-running is safe: variables and text styles are reused, and only the nodes the
 plugin created before are replaced.
 
-Images are loaded from the deployed example page (`/aem-eds-kit/example/img/`),
+Images are loaded from the deployed example page (`/edsx-kit/example/img/`),
 so the plugin needs a network connection. Without one, it puts grey placeholders
 in their place and says so when it finishes. Fonts are Geist and Geist Mono (Google
 Fonts in Figma). If they're missing, the plugin uses Inter and Roboto Mono.
@@ -70,7 +70,7 @@ eds block preview hero
 
 Then compare the preview with the same block on the HTML twin. A full run of all
 11 blocks, with screenshots next to the design, is on the site:
-[End-to-end test](https://piotrgodycki.github.io/aem-eds-kit/e2e-example.html). For the quota-free path,
+[End-to-end test](https://piotrgodycki.github.io/edsx-kit/e2e-example.html). For the quota-free path,
 export a frame as PNG/SVG and pass the file instead of the link.
 
 ## Changing the file

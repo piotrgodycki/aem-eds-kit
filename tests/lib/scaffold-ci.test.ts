@@ -33,6 +33,7 @@ describe("writeCiWorkflow", () => {
 		expect(yaml).toContain("audit security");
 		expect(yaml).toContain("audit loading");
 		expect(yaml).toContain("doctor");
+		expect(yaml.match(/npx --yes \S+/g)).toEqual(Array(3).fill("npx --yes edsx-kit@latest"));
 		// `if:` conditions must not carry a `${{ }}` wrapper (template-safe).
 		expect(yaml).not.toContain("${{");
 	});

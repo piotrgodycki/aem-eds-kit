@@ -82,7 +82,7 @@ function mark(): string {
 
 /** Compact brand lockup: the `>_` tile and the wordmark. */
 function lockup(): string {
-	return `${mark()} ${chalk.bold("aem-eds-kit")}`;
+	return `${mark()} ${chalk.bold("EDSX Kit")}`;
 }
 
 /**
@@ -145,25 +145,25 @@ function gradientLine(line: string, stops: string[], width: number): string {
 		.join("");
 }
 
-// Bold 5-row block wordmark "EDS".
+// Bold 5-row block wordmark "EDSX".
 const LOGO_ART = [
-	"█████ ████  █████",
-	"█     █   █ █    ",
-	"████  █   █ █████",
-	"█     █   █     █",
-	"█████ ████  █████",
+	"█████ ████  █████ █   █",
+	"█     █   █ █      █ █ ",
+	"████  █   █ █████   █  ",
+	"█     █   █     █  █ █ ",
+	"█████ ████  █████ █   █",
 ];
 // Warm sweep, applied column-by-column for a smooth truecolor gradient.
 const LOGO_STOPS = ["#ff3b1e", "#ff5a36", "#ff7d52"];
 
-/** The gradient "EDS" ANSI art block (indented, no trailing newline). */
+/** The gradient "EDSX" ANSI art block (indented, no trailing newline). */
 function logoArt(): string {
 	const width = columnWidth(LOGO_ART);
 	return LOGO_ART.map((row) => `  ${gradientLine(row, LOGO_STOPS, width)}`).join("\n");
 }
 
-/** The EDS art, the five dots and a tagline: the header of a command. Plain blocks with `--no-color`. */
-export function logo(tagline = "AEM Edge Delivery Services"): string {
+/** The EDSX art, the five dots and a tagline: the header of a command. Plain blocks with `--no-color`. */
+export function logo(tagline = "For use with Adobe Experience Manager software"): string {
 	return `\n${logoArt()}\n\n  ${brandLine(dotsStatic(), tagline)}\n`;
 }
 

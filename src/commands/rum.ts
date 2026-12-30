@@ -36,7 +36,7 @@ export async function rum(options: RumOptions): Promise<void> {
 		return fail("Name the site's domain: eds rum --domain www.example.com");
 	if (!key)
 		return fail(
-			"Set the site's RUM domain key in EDS_RUM_DOMAINKEY (Adobe gives one per site; aem-eds-studio keeps it in the keychain).",
+			"Set the site's RUM domain key in EDS_RUM_DOMAINKEY (Adobe gives one per site; EDSX Studio keeps it in the keychain).",
 		);
 	const { bundles, refused } = await fetchBundles(domain, key, days);
 	if (refused && !bundles.length)

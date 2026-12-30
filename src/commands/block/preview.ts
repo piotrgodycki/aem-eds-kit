@@ -164,7 +164,7 @@ export async function loadBlockForPreview(
 /** Route prefix for a block's in-iframe render, `/__eds_frame/<name>[/<variant>]`. */
 export const FRAME_PREFIX = "/__eds_frame/";
 
-/** The one block's frame on `eds block preview <name>`, the address aem-eds-studio's review frames. */
+/** The one block's frame on `eds block preview <name>`, the address EDSX Studio's review frames. */
 const SINGLE_FRAME = "/__eds_preview_frame";
 
 /** Route prefix for one block's own page, with its menus, in the gallery's server. */

@@ -14,7 +14,7 @@ interface ShotOptions {
 }
 
 /**
- * One element of a block, as QA sees it with Select in aem-eds-studio: a screenshot
+ * One element of a block, as QA sees it with Select in EDSX Studio: a screenshot
  * at the device's width with the element's margin, padding and values drawn on. It
  * goes to tmp/eds-cli/qa/, so it never reaches the repository.
  */

@@ -119,7 +119,7 @@ ${sampleContent}
   })();
 </script>
 <script>
-  // Tools that embed this frame (aem-eds-studio) size it to the block: post the
+  // Tools that embed this frame (EDSX Studio) size it to the block: post the
   // content height to the parent whenever it changes, and whether there is anything
   // to see, so a block that shows nothing gets an explanation instead of a blank frame.
   (() => {
@@ -163,7 +163,7 @@ ${sampleContent}
   })();
 </script>
 <script>
-  // Picking, for tools that frame this page (aem-eds-studio's review): on
+  // Picking, for tools that frame this page (EDSX Studio's review): on
   // {type:'eds-pick', on} from the parent, hovering outlines an element and a
   // click posts back what it is (a selector within the block, its text, a bit
   // of its HTML). {type:'eds-pins', pins:[{n, selector}]} numbers the elements

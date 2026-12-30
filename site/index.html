@@ -4,26 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="google-site-verification" content="qA4HJcmjFOfzTl0jAA6ecjnb1NUi5j6PWulyGu7QYuk">
-  <title>aem-eds-kit - the agent harness for AEM Edge Delivery Services (EDS)</title>
+  <title>EDSX Kit - the agent harness for AEM Edge Delivery Services (EDS)</title>
   <meta name="description" content="The agent harness for AEM Edge Delivery Services: your AI agent turns a design into a block, inside guardrails. Open-source CLI: scaffold and migrate blocks, generate them from Figma, Framer or Google Stitch, build Universal Editor models, and more - made for AI agents.">
-  <meta name="keywords" content="AEM Edge Delivery Services, EDS, AEM CLI, Edge Delivery, Franklin, Helix, Universal Editor, Figma to EDS, AEM migration, EDS scaffolding, Document Authoring, da.live, aem-eds-kit">
+  <meta name="keywords" content="AEM Edge Delivery Services, EDS, AEM CLI, Edge Delivery, Franklin, Helix, Universal Editor, Figma to EDS, AEM migration, EDS scaffolding, Document Authoring, da.live, EDSX Kit">
   <meta name="author" content="Piotr Godycki">
-  <link rel="canonical" href="https://piotrgodycki.github.io/aem-eds-kit/">
+  <link rel="canonical" href="https://piotrgodycki.github.io/edsx-kit/">
 
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="aem-eds-kit">
-  <meta property="og:url" content="https://piotrgodycki.github.io/aem-eds-kit/">
-  <meta property="og:title" content="aem-eds-kit - CLI for AEM Edge Delivery Services (EDS)">
+  <meta property="og:site_name" content="EDSX Kit">
+  <meta property="og:url" content="https://piotrgodycki.github.io/edsx-kit/">
+  <meta property="og:title" content="EDSX Kit - CLI for AEM Edge Delivery Services (EDS)">
   <meta property="og:description" content="Scaffold, migrate, and generate EDS blocks + Universal Editor models from your terminal. A pre-made toolkit so AI agents handle EDS work without burning tokens.">
-  <meta property="og:image" content="https://piotrgodycki.github.io/aem-eds-kit/og-image.png">
+  <meta property="og:image" content="https://piotrgodycki.github.io/edsx-kit/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="aem-eds-kit - CLI for AEM Edge Delivery Services">
+  <meta property="og:image:alt" content="EDSX Kit - CLI for AEM Edge Delivery Services">
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="aem-eds-kit - CLI for AEM Edge Delivery Services (EDS)">
+  <meta name="twitter:title" content="EDSX Kit - CLI for AEM Edge Delivery Services (EDS)">
   <meta name="twitter:description" content="Scaffold, migrate, and generate EDS blocks + Universal Editor models from your terminal - made for AI agents.">
-  <meta name="twitter:image" content="https://piotrgodycki.github.io/aem-eds-kit/og-image.png">
+  <meta name="twitter:image" content="https://piotrgodycki.github.io/edsx-kit/og-image.png">
 
   <meta name="theme-color" content="#0D0D0C">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -39,14 +39,14 @@
     "@graph": [
       {
         "@type": "SoftwareApplication",
-        "name": "aem-eds-kit",
+        "name": "EDSX Kit",
         "alternateName": "eds CLI",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "macOS, Windows, Linux (Node.js 22+)",
         "description": "Open-source CLI for AEM Edge Delivery Services: start from the latest boilerplate, scaffold blocks, migrate classic AEM components, generate blocks from Figma, Framer or Google Stitch with Claude Code, Cursor, Codex or a local model, build Universal Editor models, add JSON-LD and dataLayer analytics, and generate page templates for DA, Google Docs, SharePoint and Universal Editor.",
-        "url": "https://piotrgodycki.github.io/aem-eds-kit/",
-        "downloadUrl": "https://www.npmjs.com/package/aem-eds-kit",
-        "softwareVersion": "0.4.186",
+        "url": "https://piotrgodycki.github.io/edsx-kit/",
+        "downloadUrl": "https://www.npmjs.com/package/edsx-kit",
+        "softwareVersion": "0.5.0",
         "license": "https://opensource.org/licenses/MIT",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
         "author": { "@type": "Person", "name": "Piotr Godycki" },
@@ -70,12 +70,12 @@
       },
       {
         "@type": "Organization",
-        "name": "aem-eds-kit",
-        "url": "https://piotrgodycki.github.io/aem-eds-kit/",
-        "logo": "https://piotrgodycki.github.io/aem-eds-kit/og-image.png",
+        "name": "EDSX Kit",
+        "url": "https://piotrgodycki.github.io/edsx-kit/",
+        "logo": "https://piotrgodycki.github.io/edsx-kit/og-image.png",
         "sameAs": [
-          "https://github.com/piotrgodycki/aem-eds-kit",
-          "https://www.npmjs.com/package/aem-eds-kit"
+          "https://github.com/piotrgodycki/edsx-kit",
+          "https://www.npmjs.com/package/edsx-kit"
         ]
       },
       {
@@ -83,7 +83,7 @@
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "Does aem-eds-kit add anything to my site?",
+            "name": "Does EDSX Kit add anything to my site?",
             "acceptedAnswer": { "@type": "Answer", "text": "No. It is a dev tool only - zero bytes in your bundle, zero LCP impact." }
           },
           {
@@ -93,7 +93,7 @@
           },
           {
             "@type": "Question",
-            "name": "Which AI agents work with aem-eds-kit?",
+            "name": "Which AI agents work with EDSX Kit?",
             "acceptedAnswer": { "@type": "Answer", "text": "Claude Code, Cursor and Codex, or a local model through Ollama, oMLX or any OpenAI-compatible server (--agent ollama|omlx|local). Pick one per run with --agent or in config, or use --agent none to just save the prompt. Deterministic commands (scaffold, migrate, audits) need no agent at all." }
           },
           {
@@ -103,7 +103,7 @@
           },
           {
             "@type": "Question",
-            "name": "Can I run aem-eds-kit in CI?",
+            "name": "Can I run EDSX Kit in CI?",
             "acceptedAnswer": { "@type": "Answer", "text": "Yes. Every command runs non-interactively with flags, doctor, the audits and block list support --json, and the audits, block test and block check exit non-zero on failures." }
           }
         ]
@@ -116,9 +116,9 @@
 
   <nav class="nav">
     <div class="container nav-inner">
-      <a href="#top" class="lockup" aria-label="aem-eds-kit home">
+      <a href="#top" class="lockup" aria-label="EDSX Kit home">
         <span class="mark" aria-hidden="true"><span class="mark-gt">&gt;</span><span class="mark-cur">_</span></span>
-        <span class="wordmark">aem-eds-kit</span>
+        <span class="lockup-text"><span class="wordmark">EDSX Kit</span><small>for Adobe Experience Manager</small></span>
       </a>
       <div class="nav-links" id="site-nav-links">
         <a href="#how">How it works</a>
@@ -130,12 +130,12 @@
         <a href="docs.html">Docs</a>
         <a href="aem-to-eds-migration.html">Migration</a>
         <a href="changelog.html">Changelog</a>
-        <a href="https://github.com/piotrgodycki/aem-eds-kit" class="nav-links-extra"><svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
-        <a href="https://www.npmjs.com/package/aem-eds-kit" class="nav-links-extra"><svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" rx="2" fill="#cb3837"/><path fill="#fff" d="M3 3h10v10h-2.5V5.5H8V13H3z"/></svg>npm</a>
+        <a href="https://github.com/piotrgodycki/edsx-kit" class="nav-links-extra"><svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+        <a href="https://www.npmjs.com/package/edsx-kit" class="nav-links-extra"><svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" rx="2" fill="#cb3837"/><path fill="#fff" d="M3 3h10v10h-2.5V5.5H8V13H3z"/></svg>npm</a>
       </div>
       <div class="nav-actions">
-        <a href="https://github.com/piotrgodycki/aem-eds-kit" class="btn btn-outline btn-ic"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
-        <a href="https://www.npmjs.com/package/aem-eds-kit" class="btn btn-accent btn-ic"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" rx="2" fill="currentColor"/><path fill="var(--accent)" d="M3 3h10v10h-2.5V5.5H8V13H3z"/></svg>npm</a>
+        <a href="https://github.com/piotrgodycki/edsx-kit" class="btn btn-outline btn-ic"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+        <a href="https://www.npmjs.com/package/edsx-kit" class="btn btn-accent btn-ic"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" rx="2" fill="currentColor"/><path fill="var(--accent)" d="M3 3h10v10h-2.5V5.5H8V13H3z"/></svg>npm</a>
       </div>
       <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav-links" aria-label="Open menu"><span aria-hidden="true"></span></button>
     </div>
@@ -146,24 +146,24 @@
       <p class="hero-meta">
         <!-- Version pill: update on each release -->
         <span class="pill"><span class="accent">v0.4</span> · MIT · Node 22+</span>
-        <span>The agent harness for AEM Edge Delivery</span>
+        <span>For use with Adobe Experience Manager</span>
       </p>
       <h1 class="h1">Design frame in.<br><span class="accent typewriter" data-typewriter>EDS block out</span></h1>
       <p class="lead">Paste a Figma, Framer or Stitch link. Your agent writes the block - JS, CSS and a Universal Editor model - into your repo, inside guardrails.</p>
       <div class="hero-cta">
         <div class="studio-dl studio-dl--down" data-studio-dl>
-          <a class="btn btn-accent btn-ic studio-dl-main" href="https://github.com/piotrgodycki/aem-eds-studio/releases/latest" data-dl="mac-arm64" rel="nofollow"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13.5h10"/></svg>Download Studio for macOS</a>
+          <a class="btn btn-accent btn-ic studio-dl-main" href="https://github.com/piotrgodycki/edsx-studio/releases/latest" data-dl="mac-arm64" rel="nofollow"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13.5h10"/></svg>Download Studio for macOS</a>
           <details class="studio-dl-more">
             <summary class="btn btn-accent studio-dl-caret" aria-label="All Studio versions"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m4 6 4 4 4-4"/></svg></summary>
             <ul class="studio-dl-menu">
-              <li><a href="https://github.com/piotrgodycki/aem-eds-studio/releases/latest" data-dl="mac-arm64" rel="nofollow">macOS · Apple Silicon <span>.dmg</span></a></li>
-              <li><a href="https://github.com/piotrgodycki/aem-eds-studio/releases/latest" data-dl="mac-x64" rel="nofollow">macOS · Intel <span>.dmg</span></a></li>
-              <li class="studio-dl-all"><a href="https://github.com/piotrgodycki/aem-eds-studio/releases" rel="nofollow">All releases</a></li>
+              <li><a href="https://github.com/piotrgodycki/edsx-studio/releases/latest" data-dl="mac-arm64" rel="nofollow">macOS · Apple Silicon <span>.dmg</span></a></li>
+              <li><a href="https://github.com/piotrgodycki/edsx-studio/releases/latest" data-dl="mac-x64" rel="nofollow">macOS · Intel <span>.dmg</span></a></li>
+              <li class="studio-dl-all"><a href="https://github.com/piotrgodycki/edsx-studio/releases" rel="nofollow">All releases</a></li>
             </ul>
           </details>
         </div>
-        <button type="button" class="copy-btn" data-copy="npm i -g aem-eds-kit">
-          <span><span class="accent">$</span> npm i -g aem-eds-kit</span>
+        <button type="button" class="copy-btn" data-copy="npm i -g edsx-kit">
+          <span><span class="accent">$</span> npm i -g edsx-kit</span>
           <span class="copy-label">copy</span>
         </button>
         <a href="#quickstart" class="text-link">Quick start →</a>
@@ -654,7 +654,7 @@
         <text x="20" y="112" fill="#5FD38D">✓ <tspan fill="#9A9890">blocks/hero/hero.css</tspan></text>
         <text x="20" y="134" fill="#5FD38D">✓ <tspan fill="#9A9890">blocks/hero/_hero.json</tspan></text>
         <text x="20" y="160" fill="#FF5A36">$ <tspan fill="#ECEBE6">eds block test</tspan></text></g>
-      <text x="20" y="190" font-size="11" fill="#9A9890">$ eds</text><text x="280" y="190" font-size="11" fill="#6B6A64" text-anchor="end">aem-eds-kit</text>
+      <text x="20" y="190" font-size="11" fill="#9A9890">$ eds</text><text x="280" y="190" font-size="11" fill="#6B6A64" text-anchor="end">EDSX Kit</text>
     </g>
   </g>
 </svg></figure>
@@ -665,7 +665,7 @@
           <span class="compare-desc">The local dev server for Edge Delivery. Still the right tool for that job.</span>
         </div>
         <div class="compare-card compare-card-accent">
-          <span class="compare-name accent">aem-eds-kit</span>
+          <span class="compare-name accent">EDSX Kit</span>
           <span class="compare-title">Handles everything around it.</span>
           <div class="chips">
             <span class="chip">Design → block</span>
@@ -686,23 +686,23 @@
         <div class="section-header">
           <span class="eyebrow">05 / Desktop app</span>
           <h2 class="h2">The same EDS, in a window.</h2>
-          <p class="studio-lede">AEM EDS Studio is the desktop app built on aem-eds-kit. Anyone on the team takes a feature from idea to pull request, developers review it, and it goes live from the same window. It runs the bundled <code>eds</code> for every step, with no Node to install. The studio has its own site with the screens, the roles and the setup.</p>
+          <p class="studio-lede">EDSX Studio is the desktop app built on EDSX Kit. Anyone on the team takes a feature from idea to pull request, developers review it, and it goes live from the same window. It runs the bundled <code>eds</code> for every step, with no Node to install. The studio has its own site with the screens, the roles and the setup.</p>
         </div>
         <div class="studio-dl" data-studio-dl>
-          <a class="btn btn-accent btn-ic studio-dl-main" href="https://github.com/piotrgodycki/aem-eds-studio/releases/latest" data-dl="mac-arm64" rel="nofollow"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13.5h10"/></svg>Download for macOS</a>
+          <a class="btn btn-accent btn-ic studio-dl-main" href="https://github.com/piotrgodycki/edsx-studio/releases/latest" data-dl="mac-arm64" rel="nofollow"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13.5h10"/></svg>Download for macOS</a>
           <details class="studio-dl-more">
             <summary class="btn btn-accent studio-dl-caret" aria-label="All versions"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m4 6 4 4 4-4"/></svg></summary>
             <ul class="studio-dl-menu">
-              <li><a href="https://github.com/piotrgodycki/aem-eds-studio/releases/latest" data-dl="mac-arm64" rel="nofollow">macOS · Apple Silicon <span>.dmg</span></a></li>
-              <li><a href="https://github.com/piotrgodycki/aem-eds-studio/releases/latest" data-dl="mac-x64" rel="nofollow">macOS · Intel <span>.dmg</span></a></li>
-              <li class="studio-dl-all"><a href="https://github.com/piotrgodycki/aem-eds-studio/releases" rel="nofollow">All releases</a></li>
+              <li><a href="https://github.com/piotrgodycki/edsx-studio/releases/latest" data-dl="mac-arm64" rel="nofollow">macOS · Apple Silicon <span>.dmg</span></a></li>
+              <li><a href="https://github.com/piotrgodycki/edsx-studio/releases/latest" data-dl="mac-x64" rel="nofollow">macOS · Intel <span>.dmg</span></a></li>
+              <li class="studio-dl-all"><a href="https://github.com/piotrgodycki/edsx-studio/releases" rel="nofollow">All releases</a></li>
             </ul>
           </details>
         </div>
-        <p class="studio-meta"><a href="https://piotrgodycki.github.io/aem-eds-studio/">See the AEM EDS Studio site</a> · <a href="https://piotrgodycki.github.io/aem-eds-studio/guide.html">Set it up for your team</a> · <a href="https://github.com/piotrgodycki/aem-eds-studio">aem-eds-studio on GitHub</a></p>
+        <p class="studio-meta"><a href="https://piotrgodycki.github.io/edsx-studio/">See the EDSX Studio site</a> · <a href="https://piotrgodycki.github.io/edsx-studio/guide.html">Set it up for your team</a> · <a href="https://github.com/piotrgodycki/edsx-studio">aem-eds-studio on GitHub</a></p>
       </div>
       <figure class="studio-shot">
-        <img src="studio/review.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="AEM EDS Studio: a draft under review next to the side menu, with the device switch, Select, Undo and Accept over the preview and the box for changes under it">
+        <img src="studio/review.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="EDSX Studio: a draft under review next to the side menu, with the device switch, Select, Undo and Accept over the preview and the box for changes under it">
       </figure>
     </div>
   </section>
@@ -733,7 +733,7 @@
       <div class="steps">
         <div class="step">
           <span class="step-label">1 · Install globally</span>
-          <div class="code-box"><span class="accent">$</span> npm i -g aem-eds-kit</div>
+          <div class="code-box"><span class="accent">$</span> npm i -g edsx-kit</div>
         </div>
         <div class="step">
           <span class="step-label">2 · Connect your agent to Figma MCP</span>
@@ -757,13 +757,13 @@
         </button>
         <!-- Copied verbatim by the button above; not shown on the page. -->
         <pre id="agent-prompt" class="agent-prompt" hidden>Goal:
-Ensure Node.js v22 or newer is installed, then install the aem-eds-kit CLI and verify it.
+Ensure Node.js v22 or newer is installed, then install the EDSX Kit CLI and verify it.
 
 Check first:
 Run `node --version`.
 
 If Node.js is already installed and the major version is 22 or higher:
-Do not install or modify Node.js. Continue to the aem-eds-kit install.
+Do not install or modify Node.js. Continue to the EDSX Kit install.
 
 If Node.js is missing or older than v22:
 Install an official Node.js release with major version 22 or higher.
@@ -794,9 +794,9 @@ Only continue if the major version is 22 or higher.
 
 Install the CLI:
 Use the package manager the user already works with. Check `pnpm --version` and `yarn --version`; if neither is installed, use npm (it ships with Node.js). Do not install pnpm or yarn just for this task.
-- npm: `npm install -g aem-eds-kit`
-- pnpm: `pnpm add -g aem-eds-kit` (if it reports a missing global bin directory, run `pnpm setup`, restart the shell, and retry)
-- yarn 1.x: `yarn global add aem-eds-kit`
+- npm: `npm install -g edsx-kit`
+- pnpm: `pnpm add -g edsx-kit` (if it reports a missing global bin directory, run `pnpm setup`, restart the shell, and retry)
+- yarn 1.x: `yarn global add edsx-kit`
 - yarn 2 or newer has no global installs - use npm instead.
 
 Verify:
@@ -841,7 +841,7 @@ If everything completes, tell the user they are set up and what to do next:
           <ul class="road-list">
             <li><strong>Deeper AEM migration.</strong> HTL logic ported to <code>decorate()</code>, CSS taken from the rendered page, whole pages migrated.</li>
             <li><strong>Performance in the loop.</strong> Lighthouse and real-user data (RUM) checked for every block.</li>
-            <li><strong>Your idea here.</strong> <a href="https://github.com/piotrgodycki/aem-eds-kit/issues">Open an issue</a> - the roadmap follows what people need.</li>
+            <li><strong>Your idea here.</strong> <a href="https://github.com/piotrgodycki/edsx-kit/issues">Open an issue</a> - the roadmap follows what people need.</li>
           </ul>
         </div>
       </div>
@@ -894,8 +894,8 @@ If everything completes, tell the user they are set up and what to do next:
         <div class="cube-shadow"></div>
       </div>
       <h2 class="h2 h2-cta">Stop rebuilding Figma by hand.</h2>
-      <button type="button" class="copy-btn copy-btn-accent" data-copy="npm i -g aem-eds-kit">
-        <span>$ npm i -g aem-eds-kit</span>
+      <button type="button" class="copy-btn copy-btn-accent" data-copy="npm i -g edsx-kit">
+        <span>$ npm i -g edsx-kit</span>
         <span class="copy-label">copy</span>
       </button>
     </div>
@@ -903,14 +903,15 @@ If everything completes, tell the user they are set up and what to do next:
 
   <footer class="section-bordered tone tone-deep">
     <div class="container footer-inner">
-      <span class="footer-mono">aem-eds-kit · MIT · by Piotr Godycki</span>
+      <span class="footer-mono">EDSX Kit · MIT · by Piotr Godycki</span>
       <div class="footer-links">
-        <a href="https://github.com/piotrgodycki/aem-eds-kit">GitHub</a>
-        <a href="https://www.npmjs.com/package/aem-eds-kit">npm</a>
-        <a href="https://github.com/piotrgodycki/aem-eds-kit/issues">Issues</a>
+        <a href="https://github.com/piotrgodycki/edsx-kit">GitHub</a>
+        <a href="https://www.npmjs.com/package/edsx-kit">npm</a>
+        <a href="https://github.com/piotrgodycki/edsx-kit/issues">Issues</a>
         <a href="changelog.html">Changelog</a>
       </div>
     </div>
+    <div class="container"><p class="footer-legal">For use with Adobe® Experience Manager software. An independent project, not affiliated with, endorsed or sponsored by Adobe or Figma. Adobe is either a registered trademark or a trademark of Adobe in the United States and/or other countries. Figma is a trademark of Figma, Inc.</p></div>
   </footer>
 
   <script src="main.js"></script>

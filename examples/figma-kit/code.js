@@ -13,7 +13,7 @@
 // created before. Plain ES2017 on purpose (Figma's plugin sandbox).
 
 const KEY = 'aem-eds-kit';
-const IMG_BASE = 'https://piotrgodycki.github.io/aem-eds-kit/example/img/';
+const IMG_BASE = 'https://piotrgodycki.github.io/edsx-kit/example/img/';
 const W = 1440;
 const GUTTER = 120;
 
@@ -685,7 +685,7 @@ async function buildCover(page) {
   cover.primaryAxisAlignItems = 'CENTER';
   add(cover, logoInstance(true), 'hug', 'hug');
   await para(cover, 'headline', 'Example file for Figma ↔ EDS tests', 'Display', 'color/dark-text');
-  await para(cover, 'description', 'Every top-level frame on the Blocks page is one EDS block. Copy a frame link and run:\neds block from-design "<frame link>"\nCompare the result with the HTML twin: piotrgodycki.github.io/aem-eds-kit/example/', 'Body Large', 'color/dark-text-muted');
+  await para(cover, 'description', 'Every top-level frame on the Blocks page is one EDS block. Copy a frame link and run:\neds block from-design "<frame link>"\nCompare the result with the HTML twin: piotrgodycki.github.io/edsx-kit/example/', 'Body Large', 'color/dark-text-muted');
 }
 
 async function buildTokens(page) {
