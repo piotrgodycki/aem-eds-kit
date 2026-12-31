@@ -279,6 +279,95 @@ describe("tags of the pages", () => {
 	});
 });
 
+describe("what a launch gets wrong", () => {
+	it("marks the old addresses, and shows which lead nowhere", async () => {
+		const site = await audit(
+			{ "/": page("/"), "/a.html": { status: 301, to: "/" } },
+			{ old: ["/a.html?utm=x", "/b.html"] },
+		);
+		expect(site.address("/a.html")).toMatchObject({ old: true, status: 301, leadsTo: ["/"] });
+		expect(site.address("/b.html")).toMatchObject({ old: true, status: 404 });
+		expect(site.address("/")?.old).toBe(false);
+	});
+
+	it("names the redirects that can never match, and doesn't ask for them", async () => {
+		const site = await audit({
+			"/": page("/"),
+			"/redirects.json": json([
+				{ Source: "/a?id=1", Destination: "/" },
+				{ Source: "/old/**", Destination: "/" },
+				{ Source: "https://www.example.com/x", Destination: "/" },
+				{ Source: "/fine", Destination: "/" },
+			]),
+			"/fine": { status: 301, to: "/" },
+		});
+		expect(site.deadRedirects).toEqual([
+			{ source: "/a?id=1", problem: "query" },
+			{ source: "/old/**", problem: "wildcard" },
+			{ source: "https://www.example.com/x", problem: "address" },
+		]);
+		expect(site.addresses.map((a) => a.path)).toEqual(["/", "/fine"]);
+	});
+
+	it("wants the production domain in canonicals and the sitemap once it is known", async () => {
+		const live = "https://main--site--acme.aem.live";
+		const pages = {
+			"/": { body: page("/").body.replace(`href="${ORIGIN}/"`, `href="${live}/"`) },
+			"/sitemap.xml": sitemapOf(`${live}/`),
+		};
+		const known = await audit(pages, { hosts: ["www.example.com"] }, live);
+		expect(known.pages[0].problems.map((p) => p.detail)).toEqual([`Points to ${live}/`]);
+		expect(known.sitemap.otherHosts).toEqual([
+			{ host: "main--site--acme.aem.live", file: "/sitemap.xml" },
+		]);
+		expect(known.sitemap.missing).toEqual([]);
+		const unknown = await audit(pages, {}, live);
+		expect(unknown.pages[0].problems).toEqual([]);
+		expect(unknown.sitemap.otherHosts).toEqual([]);
+	});
+
+	it("finds what robots.txt keeps search engines from", async () => {
+		const noindex = '<meta name="robots" content="noindex">';
+		const site = await audit({
+			"/": page("/", ["/internal/a", "/b"]),
+			"/internal/a": page("/internal/a", [], noindex),
+			"/b": page("/b", [], noindex),
+			"/internal/c": page("/internal/c"),
+			"/sitemap.xml": sitemapOf(`${ORIGIN}/`, `${ORIGIN}/internal/c`),
+			"/robots.txt": { type: "text/plain", body: "User-agent: *\nDisallow: /internal/" },
+		});
+		const robots = (path: string) =>
+			site.pages.find((p) => p.path === path)?.problems.find((p) => p.tag === "robots")?.level;
+		expect(robots("/internal/a")).toBe("fail");
+		expect(robots("/b")).toBe("warn");
+		expect(site.sitemap.blocked).toEqual(["/internal/c"]);
+	});
+
+	it("notices languages without hreflang, dates that are missing and a file that is too long", async () => {
+		const languages = {
+			"/": page("/", ["/en/a", "/pt-br"]),
+			"/en/a": page("/en/a"),
+			"/pt-br": page("/pt-br"),
+		};
+		const entry = (more: string) => ({
+			type: "application/xml",
+			body: `<urlset xmlns:xhtml="x"><url><loc>${ORIGIN}/en/a</loc>${more}</url></urlset>`,
+		});
+		const without = await audit({ ...languages, "/sitemap.xml": entry("") });
+		expect(without.sitemap).toMatchObject({ withoutHreflang: ["/en", "/pt-br"], undated: 1 });
+		const link =
+			'<lastmod>2026-12-01</lastmod><xhtml:link rel="alternate" hreflang="en" href="x"/>';
+		const right = await audit({ ...languages, "/sitemap.xml": entry(link) });
+		expect(right.sitemap).toMatchObject({ withoutHreflang: [], undated: 0, tooLong: [] });
+		const one = await audit({ "/": page("/", ["/ai/a"]), "/ai/a": page("/ai/a") });
+		expect(one.sitemap.withoutHreflang).toEqual([]);
+
+		const many = Array.from({ length: 50_001 }, (_, i) => `${ORIGIN}/p${i}`);
+		const long = await audit({ "/": page("/"), "/sitemap.xml": sitemapOf(...many) }, { limit: 2 });
+		expect(long.sitemap.tooLong).toEqual(["/sitemap.xml"]);
+	});
+});
+
 describe("the sitemap", () => {
 	it("is compared with the pages found", async () => {
 		const site = await audit({
@@ -301,6 +390,9 @@ describe("the sitemap", () => {
 		});
 		expect(site.sitemap).toEqual({
 			files: [{ path: "/sitemap.xml", status: 200, addresses: 6 }],
+			tooLong: [],
+			undated: 6,
+			withoutHreflang: [],
 			addresses: 6,
 			missing: ["/not-in-it"],
 			broken: [
@@ -309,6 +401,7 @@ describe("the sitemap", () => {
 			],
 			noindex: ["/listed-hidden"],
 			parts: ["/nav"],
+			blocked: [],
 			otherHosts: [],
 			inRobots: true,
 		});

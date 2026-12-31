@@ -48,6 +48,16 @@ describe("eds audit site", () => {
 		expect(result.pages.map((p: { path: string }) => p.path)).toEqual(["/", "/hidden"]);
 	});
 
+	it("checks the old addresses from the file", async () => {
+		const old = path.join(dir, "old.json");
+		await writeFile(old, '["/old.html"]');
+		await auditSiteCommand({ domain: "www.example.com", old, limit: "50" });
+		const { addresses } = emitted.mock.calls.at(-1)?.[0] ?? {};
+		expect(addresses).toContainEqual(
+			expect.objectContaining({ path: "/old.html", status: 404, old: true }),
+		);
+	});
+
 	it("counts the aliases as the site, and stops at the limit", async () => {
 		const options = { domain: "www.example.com", alias: ["example.com"] };
 		await auditSiteCommand({ ...options, limit: "50" });
@@ -94,6 +104,8 @@ describe("eds audit site", () => {
 			file,
 			path.join(dir, "none.json"),
 		]);
+		await auditSiteCommand({ domain, limit: "5", old: file });
+		expect(errors).toHaveBeenCalledTimes(6);
 		expect(asked).toEqual([]);
 		expect(process.exitCode).toBe(1);
 	});

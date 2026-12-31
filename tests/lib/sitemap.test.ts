@@ -21,6 +21,7 @@ const SITEMAP = `sitemaps:
   main:
     source: /query-index.json
     destination: /sitemap.xml
+    lastmod: YYYY-MM-DD
 `;
 const LANGUAGES = `sitemaps:
   all:
@@ -90,7 +91,7 @@ describe("the sitemap's settings", () => {
 		const { pages } = parse(query).indices;
 		expect(pages.exclude).toEqual(["/drafts/**", "/nav", "/footer", "/fragments/**"]);
 		expect(pages.include).toEqual(["/**"]);
-		expect(Object.keys(pages.properties)).toEqual(["title", "robots"]);
+		expect(Object.keys(pages.properties)).toEqual(["title", "lastModified", "robots"]);
 		expect(Object.keys(parse(query).indices)).toEqual(["pages"]);
 		expect(sitemap).toBe(SITEMAP);
 	});
@@ -184,6 +185,13 @@ describe("the sitemap's settings", () => {
 		expect(next.indices.en.include).toEqual(["/en/a", "/en/b"]);
 		expect(next.indices.fr).toMatchObject({ include: ["/fr/**"], target: "/fr/query-index.json" });
 		expect(Object.keys(next.indices)).toEqual(["en", "fr"]);
+	});
+
+	it("give every sitemap the dates it lacks, and keep the format it has", () => {
+		const own = SITEMAP.replace("YYYY-MM-DD", "YYYY-MM-DDTHH:mm:ssZ");
+		expect(changeSitemap({ query: QUERY, sitemap: own }, nothing).sitemap).toBe(own);
+		const next = parse(changeSitemap({ query: null, sitemap: LANGUAGES }, nothing).sitemap);
+		expect(next.sitemaps.all.lastmod).toBe("YYYY-MM-DD");
 	});
 
 	it("say which file can't be read", () => {

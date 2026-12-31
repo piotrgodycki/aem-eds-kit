@@ -41,39 +41,49 @@ const decode = (s: string) =>
 const character = (code: number, written: string) =>
 	code <= 0x10ffff ? String.fromCodePoint(code) : written;
 
-/** The attributes of every `<name …>` tag. A value may hold a ">". */
-function tagsNamed(html: string, name: string): Array<Record<string, string>> {
-	const tags = html.matchAll(new RegExp(`<${name}\\s((?:[^>"']|"[^"]*"|'[^']*')*)>`, "gi"));
-	return [...tags].map((tag) => {
-		const attributes: Record<string, string> = {};
-		for (const [, key, double, single, bare] of tag[1].matchAll(
-			/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g,
-		))
-			attributes[key.toLowerCase()] ??= decode(double ?? single ?? bare);
-		return attributes;
-	});
+/** A comment or a script is taken whole, so nothing inside it is read as a tag. An attribute's value may hold a ">". */
+const TAGS =
+	/<!--[\s\S]*?-->|<(script|style|template)\b[\s\S]*?<\/\1\s*>|<title\b[^>]*>([\s\S]*?)<\/title>|<(meta|link|a)\s((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
+
+function attributesOf(tag: string): Record<string, string> {
+	const attributes: Record<string, string> = {};
+	for (const [, key, double, single, bare] of tag.matchAll(
+		/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g,
+	))
+		attributes[key.toLowerCase()] ??= decode(double ?? single ?? bare);
+	return attributes;
 }
 
 /** Metadata that gives a path under its own name says where a part of the page is, as nav and footer do. */
 export const namesPart = (key: string, value: unknown) =>
 	typeof value === "string" && value.startsWith("/") && value.endsWith(`/${key}`);
 
-export function readTags(page: string): PageTags {
-	const html = page.replace(/<!--[\s\S]*?-->|<(script|style|template)\b[\s\S]*?<\/\1\s*>/gi, "");
+export function readTags(html: string): PageTags {
 	const meta = new Map<string, string>();
-	for (const tag of tagsNamed(html, "meta")) {
-		const key = (tag.name ?? tag.property)?.toLowerCase();
-		if (key && tag.content && !meta.has(key)) meta.set(key, tag.content);
+	const links: string[] = [];
+	let title = "";
+	let canonical = "";
+	for (const [, , titleText, name, written] of html.matchAll(TAGS)) {
+		if (titleText !== undefined) title ||= decode(titleText);
+		if (!name) continue;
+		const tag = attributesOf(written);
+		if (name.toLowerCase() === "a") {
+			if (tag.href) links.push(tag.href);
+		} else if (name.toLowerCase() === "link") {
+			if (tag.rel?.toLowerCase() === "canonical") canonical ||= tag.href ?? "";
+		} else {
+			const key = (tag.name ?? tag.property)?.toLowerCase();
+			if (key && tag.content && !meta.has(key)) meta.set(key, tag.content);
+		}
 	}
-	const canonical = tagsNamed(html, "link").find((l) => l.rel?.toLowerCase() === "canonical");
 	return {
-		title: decode(/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1] ?? ""),
+		title,
 		description: meta.get("description") ?? "",
 		image: meta.get("og:image") ?? "",
-		canonical: canonical?.href ?? "",
+		canonical,
 		robots: meta.get("robots") ?? "",
 		parts: [...meta].filter(([key, value]) => namesPart(key, value)).map(([key]) => key),
-		links: tagsNamed(html, "a").flatMap((a) => (a.href ? [a.href] : [])),
+		links,
 	};
 }
 
@@ -81,13 +91,18 @@ export function readTags(page: string): PageTags {
 export const isNoindex = (robots: string) =>
 	robots.split(",").some((rule) => /^(noindex|none)$/i.test(rule.trim()));
 
-/** `canonicalPath` is where the canonical link leads, null when it isn't an address. `sameTitle` counts the pages with this title. */
-export function seoProblems(
-	path: string,
-	tags: PageTags,
-	canonicalPath: string | null,
-	sameTitle: number,
-): SeoProblem[] {
+export interface PageFacts {
+	path: string;
+	/** Where the canonical link leads, null when that isn't a page of this site. */
+	canonicalPath: string | null;
+	/** How many pages have this title. */
+	sameTitle: number;
+	/** Whether robots.txt keeps search engines from the page. */
+	blocked: boolean;
+}
+
+export function seoProblems(tags: PageTags, page: PageFacts): SeoProblem[] {
+	const { path, canonicalPath, sameTitle } = page;
 	const problems: SeoProblem[] = [];
 	const add = (tag: SeoTag, level: SeoProblem["level"], detail: string) =>
 		problems.push({ tag, level, detail });
@@ -108,6 +123,8 @@ export function seoProblems(
 	if (!tags.canonical) add("canonical", "fail", "Missing");
 	else if (canonicalPath !== path) add("canonical", "fail", `Points to ${tags.canonical}`);
 
-	if (isNoindex(tags.robots)) add("robots", "warn", "noindex");
+	// A search engine that may not open the page never sees its noindex, and can still list the address.
+	if (isNoindex(tags.robots) && page.blocked) add("robots", "fail", "robots.txt hides its noindex");
+	else if (isNoindex(tags.robots)) add("robots", "warn", "noindex");
 	return problems;
 }

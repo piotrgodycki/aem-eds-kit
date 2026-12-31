@@ -18,6 +18,7 @@ interface AuditSiteOptions {
 	domain?: string;
 	alias?: string[];
 	pages?: string;
+	old?: string;
 	limit: string;
 }
 
@@ -29,7 +30,8 @@ async function auditedHost(domain?: string): Promise<string | null> {
 	return repo ? new URL(previewUrl(repo, "main")).host : null;
 }
 
-async function pagesIn(file: string): Promise<string[] | null> {
+async function pathsIn(file: string | undefined): Promise<string[] | null> {
+	if (!file) return [];
 	try {
 		const pages: unknown = JSON.parse(await readFile(file, "utf-8"));
 		return Array.isArray(pages) && pages.every((p) => typeof p === "string" && p.startsWith("/"))
@@ -50,11 +52,16 @@ export async function auditSiteCommand(options: AuditSiteOptions): Promise<void>
 		return fail(`--limit is a number from 1 to ${MAX_LIMIT}.`);
 	const hosts = (options.alias ?? []).map((alias) => hostName(alias));
 	if (hosts.includes(null)) return fail("--alias takes hosts, e.g. www.example.com");
-	const pages = options.pages ? await pagesIn(options.pages) : [];
-	if (!pages) return fail(`${options.pages} isn't a JSON list of page paths, e.g. ["/", "/blog"].`);
+	const notPaths = (file?: string) =>
+		fail(`${file} isn't a JSON list of paths, e.g. ["/", "/blog"].`);
+	const pages = await pathsIn(options.pages);
+	if (!pages) return notPaths(options.pages);
+	const old = await pathsIn(options.old);
+	if (!old) return notPaths(options.old);
 
 	const audit = await auditSite(`https://${host}`, {
 		pages,
+		old,
 		hosts: hosts.filter((h) => h !== null),
 		limit,
 		onProgress: (done, found) => {
@@ -66,6 +73,12 @@ export async function auditSiteCommand(options: AuditSiteOptions): Promise<void>
 	logger.info(ui.heading("Addresses", audit.origin));
 	for (const a of audit.addresses.filter((a) => a.status !== 200)) logger.info(addressLine(a));
 	logger.info(chalk.dim(`  ${audit.addresses.length} asked for`));
+
+	const why = { query: "has a query", wildcard: "has a wildcard", address: "isn't a path" };
+	for (const { source, problem } of audit.deadRedirects)
+		logger.info(
+			`  ${chalk.red("✗")} ${source} in the redirects sheet ${why[problem]}, so it never matches`,
+		);
 
 	const toFix = audit.pages.filter((p) => p.problems.length);
 	logger.info(ui.heading("Meta", `${toFix.length} of ${audit.pages.length} pages to fix`));
@@ -89,10 +102,15 @@ export async function auditSiteCommand(options: AuditSiteOptions): Promise<void>
 		sitemap.broken.map((b) => b.path),
 	);
 	list("Marked noindex", sitemap.noindex);
+	list("Blocked by robots.txt", sitemap.blocked);
+	list("More than 50,000 addresses", sitemap.tooLong);
+	list("Languages without hreflang", sitemap.withoutHreflang);
 	list(
 		"Another domain",
 		sitemap.otherHosts.map((o) => `${o.host} in ${o.file}`),
 	);
+	if (sitemap.undated)
+		logger.info(`  ${chalk.yellow("!")} ${sitemap.undated} addresses have no date`);
 	if (sitemap.inRobots === false) logger.info(`  ${chalk.yellow("!")} robots.txt names no sitemap`);
 	if (audit.more)
 		logger.warn(
@@ -107,5 +125,5 @@ function addressLine(a: AuditedAddress): string {
 	const from = a.links
 		? chalk.dim(`  on ${a.linkedFrom[0]}${a.links > 1 ? ` and ${a.links - 1} more` : ""}`)
 		: "";
-	return `  ${status} ${a.path}${to}${a.problem ? ` (${a.problem})` : ""}${from}`;
+	return `  ${status} ${a.path}${a.old ? " (old)" : ""}${to}${a.problem ? ` (${a.problem})` : ""}${from}`;
 }
