@@ -1,3 +1,4 @@
+import { createContext, runInContext } from "node:vm";
 import { describe, expect, it } from "vitest";
 import { buildGallery, buildInner } from "../../../src/lib/preview/harness.js";
 
@@ -7,9 +8,43 @@ describe("preview harness: sample fragment sanitising", () => {
 	it("renders the block inside the section > wrapper DOM aem.js builds", () => {
 		const html = inner('<div class="hero block"><div><div><h2>Hi</h2></div></div></div>');
 		expect(html).toMatch(
-			/<main>\s*<div class="section hero-container"><div class="hero-wrapper">\s*<div class="hero block">/,
+			/<main data-eds-stage>\s*<div class="section hero-container"><div class="hero-wrapper">\s*<div class="hero block">/,
 		);
 		expect(html).toContain("document.querySelector('.hero-wrapper > .hero')");
+	});
+
+	it("puts the header in the page's own header element", () => {
+		expect(buildInner("header", '<div class="header block"></div>')).toMatch(
+			/<header class="header-wrapper" data-eds-stage>\s*<div class="header block"/,
+		);
+	});
+
+	it("keeps a menu open when only the frame's height changes, in the header and footer alone", () => {
+		// Runs the frame's first script, then resizes it: does the block's own listener hear it?
+		const hears = (name: string, widths: number[]) => {
+			let onResize = (_e: { stopImmediatePropagation: () => void }) => {};
+			const frame = createContext({
+				innerWidth: 390,
+				addEventListener: (type: string, listener: typeof onResize) => {
+					if (type === "resize") onResize = listener;
+				},
+			});
+			const script = buildInner(name, "").split("<script>")[1].split("</script>")[0];
+			runInContext(script, frame);
+			return widths.map((width) => {
+				frame.innerWidth = width;
+				let heard = true;
+				onResize({
+					stopImmediatePropagation: () => {
+						heard = false;
+					},
+				});
+				return heard;
+			});
+		};
+		expect(hears("header", [390, 768, 768])).toEqual([false, true, false]);
+		expect(hears("footer", [390])).toEqual([false]);
+		expect(hears("hero", [390])).toEqual([true]);
 	});
 
 	it("keeps a bare block fragment intact", () => {

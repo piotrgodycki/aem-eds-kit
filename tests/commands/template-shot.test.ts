@@ -1,4 +1,6 @@
 import { mkdtemp, readFile, writeFile } from "node:fs/promises";
+import http from "node:http";
+import type { AddressInfo } from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -28,11 +30,18 @@ describe("eds template shot", () => {
 	it("saves the picture of the template's page next to the spec", async () => {
 		const { root, spec } = await projectWithSpec();
 		let page = "";
+		let nav = "";
+		const site = http.createServer((_req, res) => res.end("the site's menu"));
+		await new Promise<void>((done) => site.listen(0, "127.0.0.1", done));
+		const { port } = site.address() as AddressInfo;
 		screenshotTop.mockImplementation(async (url: string) => {
 			page = await (await fetch(url)).text();
+			nav = await (await fetch(new URL("/nav.plain.html", url))).text();
 			return Buffer.from("png");
 		});
-		await templateShot(spec, { port: "8931", site: "http://127.0.0.1:1" });
+		await templateShot(spec, { port: "8931", site: `http://127.0.0.1:${port}/` });
+		site.close();
+		expect(nav).toBe("the site's menu");
 		expect(page).toContain("Hello");
 		expect(page).not.toContain("EventSource");
 		expect(await readFile(path.join(root, "landing.png"), "utf-8")).toBe("png");
