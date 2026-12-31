@@ -6,6 +6,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- `eds audit site` crawls a whole site, reading only: every address that redirects (301, 302), is missing (404) or fails (500) with the pages that link to it, the title, description, share image, canonical and robots of every page, and the sitemap against the pages found. With `--json` it is a `site-audit` event, and `site-audit-progress` on the way (EDS-395)
+- `eds sitemap setup` writes `helix-query.yaml` and `helix-sitemap.yaml`, so the sitemap lists every page and leaves out the header, the footer, fragments and noindex pages. It keeps the settings and the comments you have, and `--branch` commits them for a pull request (EDS-395)
+- `eds sitemap apply` sends those settings to a site that keeps its own outside the repository, indexes its pages again and makes the sitemap again. It needs `EDS_ADMIN_TOKEN`, and changes nothing when the site has settings the repository lacks (EDS-395)
+
 ## [0.5.0] - 2026-12-30
 
 ### Changed

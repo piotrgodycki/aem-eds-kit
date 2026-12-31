@@ -1239,6 +1239,57 @@ audit
 		});
 	});
 
+audit
+	.command("site")
+	.description(
+		"Crawl the whole site, reading only: 301, 302, 404 and 500 with the pages that link there, every page's SEO tags, and the sitemap",
+	)
+	.option("--domain <host>", "The host to crawl (default: main--<repo>--<owner>.aem.page)")
+	.option("--alias <hosts...>", "Other hosts of the same site, whose links count as its own")
+	.option("--pages <file>", "A JSON list of page paths to check too, linked from anywhere or not")
+	.option("--limit <n>", "Stop finding new addresses after this many", "2000")
+	.action(async (options) => {
+		await withEvents("audit site", async () => {
+			const { auditSiteCommand } = await import("../commands/audit-site.js");
+			await auditSiteCommand(options);
+		});
+	});
+
+// eds sitemap
+const sitemap = program.command("sitemap").description("Decide what the site's sitemap holds");
+
+sitemap
+	.command("setup")
+	.description(
+		"Write helix-query.yaml and helix-sitemap.yaml: every page, without the header, the footer, fragments and noindex pages",
+	)
+	.option("--exclude <paths...>", "More paths to leave out, e.g. /drafts '/internal/**'")
+	.option("--include <paths...>", "Pages that must be in it")
+	.option("--domain <host>", "The host the sitemap's addresses use, e.g. www.example.com")
+	.option("--branch <name>", "Commit on this branch and push it, leaving your files as they are")
+	.option("--org <org>", "The site's organization (default: .edsrc.json, else the GitHub owner)")
+	.option("--site <site>", "The site's name (default: .edsrc.json, else the repository)")
+	.action(async (options) => {
+		await withEvents("sitemap setup", async () => {
+			const { sitemapSetup } = await import("../commands/sitemap.js");
+			await sitemapSetup(options);
+		});
+	});
+
+sitemap
+	.command("apply")
+	.description(
+		"Send the default branch's settings to a site that keeps its own, then index its pages and make the sitemap again (needs EDS_ADMIN_TOKEN)",
+	)
+	.option("--org <org>", "The site's organization (default: .edsrc.json, else the GitHub owner)")
+	.option("--site <site>", "The site's name (default: .edsrc.json, else the repository)")
+	.action(async (options) => {
+		await withEvents("sitemap apply", async () => {
+			const { sitemapApply } = await import("../commands/sitemap.js");
+			await sitemapApply(options);
+		});
+	});
+
 // eds preview [path...]  (interactive Admin API wizard when no paths)
 program
 	.command("preview [paths...]")
