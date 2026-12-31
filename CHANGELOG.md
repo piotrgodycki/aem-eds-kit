@@ -11,6 +11,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `eds sitemap setup` writes `helix-query.yaml` and `helix-sitemap.yaml`, so the sitemap lists every page and leaves out the header, the footer, fragments and noindex pages. It keeps the settings and the comments you have, and `--branch` commits them for a pull request (EDS-395)
 - `eds sitemap apply` puts those settings to work after the merge: it indexes the pages again and makes the sitemap again. A site that keeps its own settings outside the repository gets the new ones first. It needs `EDS_ADMIN_TOKEN`, and changes nothing when the site has settings the repository lacks (EDS-395)
 
+### Fixed
+- The site's button for EDSX Studio downloads the installer under its new name, `EDSX-Studio-mac-arm64.dmg` (EDS-396)
+
 ## [0.5.0] - 2026-12-30
 
 ### Changed
