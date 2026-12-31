@@ -6,6 +6,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-31
+
+### Added
+- `eds audit site` crawls a whole site, reading only: every address that redirects (301, 302), is missing (404) or fails (500) with the pages that link to it, the title, description, share image, canonical and robots of every page, and the sitemap against the pages found. With `--json` it is a `site-audit` event, and `site-audit-progress` on the way (EDS-395)
+- `eds sitemap setup` writes `helix-query.yaml` and `helix-sitemap.yaml`, so the sitemap lists every page and leaves out the header, the footer, fragments and noindex pages. It keeps the settings and the comments you have, and `--branch` commits them for a pull request (EDS-395)
+- `eds sitemap apply` puts those settings to work after the merge: it indexes the pages again and makes the sitemap again. A site that keeps its own settings outside the repository gets the new ones first. It needs `EDS_ADMIN_TOKEN`, and changes nothing when the site has settings the repository lacks (EDS-395)
+
 ### Fixed
 - `eds block preview` shows the header and the footer, with the content of the site's `/nav` and `/footer` pages on aem.page, or a stand-in when they can't be read. `needs` in the `--json` event is no longer `page` (EDS-400)
 - The site's button for EDSX Studio downloads the installer under its new name, `EDSX-Studio-mac-arm64.dmg` (EDS-396)
@@ -812,6 +819,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/edsx-kit/commits/main
+[0.5.3]: https://www.npmjs.com/package/edsx-kit/v/0.5.3
 [0.5.0]: https://www.npmjs.com/package/edsx-kit/v/0.5.0
 [0.4.186]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.186
 [0.4.183]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.183

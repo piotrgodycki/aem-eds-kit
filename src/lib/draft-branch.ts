@@ -146,7 +146,7 @@ async function ignoreReadme(git: Git, parent: string, index: string): Promise<vo
 }
 
 /** The remote's default branch, as a local ref: origin/HEAD, else origin/main or origin/master. */
-async function baseRef(git: Git): Promise<string | null> {
+export async function baseRef(git: Git): Promise<string | null> {
 	for (const ref of [
 		"refs/remotes/origin/HEAD",
 		"refs/remotes/origin/main",
@@ -258,7 +258,7 @@ export async function commitFilesOnBranch(
 			if (existsSync(path.join(from, rel))) {
 				const blob = await git(["hash-object", "-w", path.join(from, rel)]);
 				await git(["update-index", "--add", "--cacheinfo", `100644,${blob},${rel}`], env);
-			} else await git(["rm", "--cached", "-q", "--ignore-unmatch", rel], env);
+			} else await git(["rm", "--cached", "-q", "-f", "--ignore-unmatch", rel], env);
 		}
 		const tree = await git(["write-tree"], env);
 		commit = await git(["commit-tree", tree, "-p", parent, "-m", message]);

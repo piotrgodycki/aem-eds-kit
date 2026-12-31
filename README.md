@@ -74,6 +74,8 @@ Every command has `--help`; the full reference is on the **[docs page](https://p
 | [`eds block usage`](https://piotrgodycki.github.io/edsx-kit/docs.html#block-usage) | Per block: the pages that use it, how often people see and click it (RUM), and its last change, for estimating QA and development work |
 | [`eds rum`](https://piotrgodycki.github.io/edsx-kit/docs.html#rum) | Core Web Vitals from the site's RUM data: LCP, INP and CLS at the 75th percentile, good / needs work / poor, and the pages to look at, with the site's domain key. `--sites` lists the domains the project may have data for |
 | [`eds doctor` · `audit` · `agents`](https://piotrgodycki.github.io/edsx-kit/docs.html#doctor) | Project checks, loading and security audits, a check of the live pages after a release (`eds audit live`), agent status |
+| [`eds audit site`](https://piotrgodycki.github.io/edsx-kit/docs.html#audit-site) | A crawl of the whole site that only reads: addresses with 301, 302, 404 and 500 and the pages that link there, every page's SEO tags, and what is wrong with the sitemap |
+| [`eds sitemap`](https://piotrgodycki.github.io/edsx-kit/docs.html#sitemap) | What the sitemap holds: `setup` writes `helix-query.yaml` and `helix-sitemap.yaml`, without the header, the footer, fragments and noindex pages, and `apply` makes the sitemap again after the merge, also on a site that keeps its settings outside the repository |
 | [`eds repo check`](https://piotrgodycki.github.io/edsx-kit/docs.html#repo-check) | Who can merge into `main`: a pull request, approvals, code owners and required checks. `eds scaffold codeowners` names the developers who approve |
 | [`eds figma setup`](https://piotrgodycki.github.io/edsx-kit/docs.html#figma-setup) | Connect your agent to Figma MCP |
 
