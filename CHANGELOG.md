@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.5.10] - 2026-12-31
+
 ### Fixed
 - `eds cache clear` works on a real site: the Admin API refused it with HTTP 400, as the call said it carried JSON and had none. The calls that preview, publish and index pages no longer say so either. A refusal now shows the reason the Admin API gives in its `x-error` header (EDS-405)
 
@@ -838,6 +840,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/edsx-kit/commits/main
+[0.5.10]: https://www.npmjs.com/package/edsx-kit/v/0.5.10
 [0.5.9]: https://www.npmjs.com/package/edsx-kit/v/0.5.9
 [0.5.6]: https://www.npmjs.com/package/edsx-kit/v/0.5.6
 [0.5.5]: https://www.npmjs.com/package/edsx-kit/v/0.5.5

@@ -55,8 +55,8 @@
     <p class="lead">All notable changes to this project are documented here. The format is based on <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>, and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
     <p>Each fix links to its issue; the issue links to the pull request that closed it. Source: <a href="https://github.com/piotrgodycki/edsx-kit/blob/main/CHANGELOG.md" style="color:var(--accent)">CHANGELOG.md</a>.</p>
 
-    <section class="cl-version" id="unreleased">
-      <h2><a href="https://github.com/piotrgodycki/edsx-kit/commits/main">Unreleased</a> <span class="cl-date">on main, not yet on npm</span></h2>
+    <section class="cl-version" id="v0-5-10">
+      <h2><a href="https://www.npmjs.com/package/edsx-kit/v/0.5.10">v0.5.10</a> <span class="cl-date">2026-12-31</span></h2>
       <h3>Fixed</h3>
       <ul>
         <li><code>eds cache clear</code> works on a real site: the Admin API refused it with HTTP 400, as the call said it carried JSON and had none. The calls that preview, publish and index pages no longer say so either. A refusal now shows the reason the Admin API gives in its <code>x-error</code> header (<a href="https://github.com/piotrgodycki/edsx-kit/issues/405">EDS-405</a>)</li>
