@@ -99,6 +99,8 @@ describe("the header's preview", () => {
 			'class="header dark block"',
 		);
 		await server.close();
-		expect((await loadBlockForPreview(root, "header"))?.placeholder).toBe(false);
+		const block = await loadBlockForPreview(root, "header");
+		expect(block?.placeholder).toBe(false);
+		expect(block?.sampleContent).toBe('<div class="header block" data-block-name="header"></div>');
 	});
 });
