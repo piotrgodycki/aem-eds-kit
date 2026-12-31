@@ -195,7 +195,7 @@ describe("eds sitemap", { timeout: 30_000 }, () => {
 		expect(process.exitCode).toBe(1);
 	});
 
-	it("sends the merged settings to the site, waits for its index, then makes the sitemap", async () => {
+	it("sends what the site keeps itself, waits for its index, then makes the sitemap", async () => {
 		await mergeSettings(QUERY, SITEMAP);
 		// Not merged, so not sent.
 		await writeFile(path.join(root, "helix-query.yaml"), "indices: {}\n");
@@ -205,13 +205,22 @@ describe("eds sitemap", { timeout: 30_000 }, () => {
 			{ call: "GET /config/acme/sites/web/content/query.yaml" },
 			{ call: "GET /config/acme/sites/web/content/sitemap.yaml" },
 			{ call: "POST /config/acme/sites/web/content/query.yaml", body: QUERY.trim() },
-			{ call: "PUT /config/acme/sites/web/content/sitemap.yaml", body: SITEMAP.trim() },
 			{ call: "POST /index/acme/web/main/*" },
 			{ call: "GET /job/acme/web/main/index/job-1" },
 			{ call: "GET /job/acme/web/main/index/job-1" },
 			{ call: "POST /sitemap/acme/web/main/sitemap.xml" },
 		]);
 		expect(emitted).toHaveBeenCalledWith({ type: "sitemap-applied", org: "acme", site: "web" });
+	});
+
+	it("sends nothing to a site that reads its settings from the repository", async () => {
+		await mergeSettings(QUERY, SITEMAP);
+		const calls = adminApi({});
+		await sitemapApply({});
+		expect(calls.map(({ call }) => call).filter((call) => !call.startsWith("GET"))).toEqual([
+			"POST /index/acme/web/main/*",
+			"POST /sitemap/acme/web/main/sitemap.xml",
+		]);
 	});
 
 	it("changes nothing when the site would lose an index", async () => {

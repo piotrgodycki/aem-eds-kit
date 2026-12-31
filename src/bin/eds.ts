@@ -1279,7 +1279,7 @@ sitemap
 sitemap
 	.command("apply")
 	.description(
-		"Send the default branch's settings to a site that keeps its own, then index its pages and make the sitemap again (needs EDS_ADMIN_TOKEN)",
+		"After the merge: index the pages and make the sitemap again, sending the settings first to a site that keeps its own (needs EDS_ADMIN_TOKEN)",
 	)
 	.option("--org <org>", "The site's organization (default: .edsrc.json, else the GitHub owner)")
 	.option("--site <site>", "The site's name (default: .edsrc.json, else the repository)")

@@ -29,16 +29,16 @@ export async function readSiteConfig(site: AdminSite): Promise<SitemapConfig> {
 	return config;
 }
 
+/** Changes only the files the site keeps itself. One it lacks is read from the repository, and is right after the merge. */
 export async function writeSiteConfig(
 	site: AdminSite,
 	before: SitemapConfig,
 	next: { query: string; sitemap: string },
 ): Promise<void> {
 	for (const [key, file] of FILES) {
-		if (before[key] === next[key]) continue;
+		if (before[key] === null || before[key] === next[key]) continue;
 		const res = await adminFetch(contentPath(site, file), {
-			// PUT only creates, and answers 409 when the file is there.
-			method: before[key] === null ? "PUT" : "POST",
+			method: "POST",
 			headers: { "Content-Type": "text/yaml" },
 			body: next[key],
 		});

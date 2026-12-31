@@ -1,6 +1,6 @@
 {
   "name": "edsx-kit",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "Your AI agent turns Figma, Framer or Google Stitch designs into Edge Delivery Services blocks, inside guardrails. It also migrates components, writes Universal Editor models, and tests and publishes. For use with Adobe Experience Manager software.",
   "type": "module",
   "engines": {

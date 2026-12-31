@@ -198,5 +198,5 @@ export async function sitemapApply(options: SiteOptions): Promise<void> {
 		return fail((err as Error).message);
 	}
 	events.emit({ type: "sitemap-applied", ...site });
-	logger.success(`The sitemap of ${site.org}/${site.site} is made again with the new settings.`);
+	logger.success(`The sitemap of ${site.org}/${site.site} is made again.`);
 }
