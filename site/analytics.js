@@ -48,7 +48,7 @@
       if (/github\.com\/piotrgodycki\/edsx-studio\/releases/.test(url)) {
         if (!e.isTrusted) return; // a script, not a person
         cta = "studio_download";
-        extra = { platform: el.dataset.dl || (url.match(/AEM-EDS-Studio-([a-z]+-[a-z0-9]+)\./) || [])[1] || "releases" };
+        extra = { platform: el.dataset.dl || (url.match(/EDSX-Studio-([a-z]+-[a-z0-9]+)\./) || [])[1] || "releases" };
       } else if (/github\.com\/piotrgodycki\/edsx-kit/.test(url)) cta = "github";
       else if (/npmjs\.com\/package\/edsx-kit/.test(url)) cta = "npm";
       else if (href === "#quickstart" || /index\.html#quickstart$/.test(href)) cta = "quick_start";
