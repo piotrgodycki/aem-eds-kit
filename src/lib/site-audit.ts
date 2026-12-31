@@ -7,6 +7,7 @@ import {
 	type SeoProblem,
 	seoProblems,
 } from "./page-seo.js";
+import { blockedBy } from "./robots.js";
 
 /**
  * One crawl of a site for QA (`eds audit site`): the status of every address and
@@ -39,6 +40,8 @@ export interface AuditedAddress {
 	links: number;
 	inRedirects: boolean;
 	inSitemap: boolean;
+	/** One of the site's old addresses, which should lead somewhere (`--old`). */
+	old: boolean;
 }
 
 interface AuditedPage {
@@ -51,6 +54,12 @@ interface AuditedPage {
 
 interface AuditedSitemap {
 	files: Array<{ path: string; status: number | null; addresses: number }>;
+	/** Files with more addresses than search engines read. */
+	tooLong: string[];
+	/** Entries without the date of their last change. */
+	undated: number;
+	/** Language folders of a site whose sitemap doesn't say which pages are translations. */
+	withoutHreflang: string[];
 	/** The different addresses in all of them. */
 	addresses: number;
 	/** Pages that open and may be indexed, but aren't in it. */
@@ -60,7 +69,9 @@ interface AuditedSitemap {
 	noindex: string[];
 	/** In it, but parts of pages: the header, the footer, fragments. */
 	parts: string[];
-	/** Hosts it names other than the site's own, with a file that does. */
+	/** In it, but robots.txt keeps search engines from them. */
+	blocked: string[];
+	/** Hosts it names other than the one visitors use, with a file that does. */
 	otherHosts: Array<{ host: string; file: string }>;
 	/** Whether robots.txt names a sitemap. Null on aem.page and aem.live, which serve one that blocks everything. */
 	inRobots: boolean | null;
@@ -71,6 +82,8 @@ export interface SiteAudit {
 	pages: AuditedPage[];
 	/** Every address asked for, the pages included. */
 	addresses: AuditedAddress[];
+	/** Rows of the redirects sheet that can never match an address. */
+	deadRedirects: Array<{ source: string; problem: "query" | "wildcard" | "address" }>;
 	sitemap: AuditedSitemap;
 	/** The site has more addresses than the limit. */
 	more: boolean;
@@ -79,6 +92,8 @@ export interface SiteAudit {
 export interface AuditOptions {
 	/** Pages known from the content source, e.g. those `eds content list` calls published. */
 	pages?: string[];
+	/** Addresses the site had before, e.g. from a search engine's report. */
+	old?: string[];
 	/** The site's other hosts, e.g. its production domain when a preview is audited. */
 	hosts?: string[];
 	limit?: number;
@@ -100,7 +115,15 @@ interface Found {
 	linkedFrom: Set<string>;
 	inRedirects: boolean;
 	inSitemap: boolean;
+	old: boolean;
 }
+
+/** Search engines read no more of one file. */
+const SITEMAP_LIMIT = 50_000;
+/** A folder that may be a language or a country: /en, /pt-br, /us. */
+const LANGUAGE_FOLDER = /^\/([a-z]{2}(?:-[a-z]{2})?)(?:\/|$)/i;
+const languageNames = new Intl.DisplayNames("en", { type: "language", fallback: "none" });
+const countryNames = new Intl.DisplayNames("en", { type: "region", fallback: "none" });
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 const isRedirect = (status: number | null) => status !== null && status >= 300 && status < 400;
@@ -121,6 +144,9 @@ export async function auditSite(site: string, options: AuditOptions = {}): Promi
 	// A branch's preview and its live site are the same site.
 	if (isAemHost(host))
 		ownHosts.add(host.replace(/page$/, "live")).add(host.replace(/live$/, "page"));
+	const production = [...ownHosts].filter((h) => !isAemHost(h));
+	/** Whether search engines should be sent there. Without a known production domain, a preview can't tell. */
+	const isRightHost = (h: string) => (production.length ? production.includes(h) : ownHosts.has(h));
 	const limit = options.limit ?? 2000;
 	const request = options.fetch ?? fetch;
 	const found = new Map<string, Found>();
@@ -138,6 +164,7 @@ export async function auditSite(site: string, options: AuditOptions = {}): Promi
 	/** The same for a redirect. One to the same path elsewhere (another host, a query added) is no loop, so it counts as leaving. */
 	const redirectPath = (location: string, from: string): string | null => {
 		const to = ownPath(location, from);
+		if (to === null) return null;
 		const samePage = new URL(location, `${origin}${from}`).href === `${origin}${from}`;
 		return to !== from || samePage ? to : null;
 	};
@@ -156,6 +183,7 @@ export async function auditSite(site: string, options: AuditOptions = {}): Promi
 			linkedFrom: new Set(),
 			inRedirects: false,
 			inSitemap: false,
+			old: false,
 		};
 		found.set(path, entry);
 		queue.push(path);
@@ -203,7 +231,7 @@ export async function auditSite(site: string, options: AuditOptions = {}): Promi
 			const next = redirectPath(answer.location, path);
 			if (next) add(next);
 		}
-		if (answer.status === 200 && /<html[\s>]/i.test(answer.text ?? "")) {
+		if (answer.status === 200 && !path.includes("?") && /<html[\s>]/i.test(answer.text ?? "")) {
 			entry.tags = readTags(answer.text ?? "");
 			for (const link of entry.tags.links) {
 				const to = ownPath(link, path);
@@ -219,15 +247,29 @@ export async function auditSite(site: string, options: AuditOptions = {}): Promi
 		throw new Error(`${origin} asks to sign in (${home.status}), so it can't be crawled.`);
 
 	add("/");
-	const sitemap = await readSitemaps(ask, ownHosts);
-	for (const page of options.pages ?? []) add(pagePath(new URL(page, origin).pathname));
+	const sitemap = await readSitemaps(ask, isRightHost);
+	const robotsFile = isAemHost(host) ? null : await ask("/robots.txt");
+	const robots = robotsFile && (robotsFile.status === 200 ? (robotsFile.text ?? "") : "");
+	const isBlocked = blockedBy(robots ?? "");
+	for (const page of options.pages ?? []) {
+		const path = ownPath(page, "/");
+		if (path) add(pagePath(path));
+	}
 	for (const path of sitemap.paths) {
 		const entry = add(path);
 		if (entry) entry.inSitemap = true;
 	}
-	for (const path of await redirectSources(ask)) {
+	const redirects = await readRedirects(ask);
+	for (const path of redirects.sources) {
 		const entry = add(path);
 		if (entry) entry.inRedirects = true;
+	}
+	for (const address of options.old ?? []) {
+		if (!ownPath(address, "/")) continue;
+		// An old address may differ only in its query: /?p=123.
+		const { pathname, search } = new URL(address, origin);
+		const entry = add(pathname + search);
+		if (entry) entry.old = true;
 	}
 	// The links most visitors use are in these two, and no page's own HTML has them.
 	for (const path of ["/nav", "/footer"]) if ((await ask(path)).status === 200) add(path);
@@ -250,11 +292,20 @@ export async function auditSite(site: string, options: AuditOptions = {}): Promi
 	);
 	const titles = new Map<string, number>();
 	for (const [, { tags }] of pages) titles.set(tags.title, (titles.get(tags.title) ?? 0) + 1);
-	const canonicalOf = (path: string, tags: PageTags) => {
-		if (!URL.canParse(tags.canonical, `${origin}${path}`)) return null;
-		const url = new URL(tags.canonical, `${origin}${path}`);
-		// A preview names the production domain, which may not be known here.
-		return ownHosts.has(url.host) || isAemHost(host) ? pagePath(url.pathname) : null;
+	const canonicalOf = (path: string, tags: PageTags) =>
+		URL.canParse(tags.canonical, `${origin}${path}`)
+			? new URL(tags.canonical, `${origin}${path}`)
+			: null;
+	const isOwnCanonical = (path: string, tags: PageTags) => {
+		const canonical = canonicalOf(path, tags);
+		return !!canonical && pagePath(canonical.pathname) === pagePath(path);
+	};
+	const canonicalPath = (path: string, tags: PageTags) => {
+		const canonical = canonicalOf(path, tags);
+		// A preview may name a production domain that isn't known here.
+		const isRight =
+			canonical && (isRightHost(canonical.host) || (isAemHost(host) && !production.length));
+		return isRight ? pagePath(canonical.pathname) : null;
 	};
 	const status = (path: string) => found.get(path)?.answer?.status ?? null;
 	const visited = sitemap.paths.filter((path) => found.has(path));
@@ -265,12 +316,12 @@ export async function auditSite(site: string, options: AuditOptions = {}): Promi
 			path,
 			title: tags.title,
 			description: tags.description,
-			problems: seoProblems(
-				pagePath(path),
-				tags,
-				canonicalOf(path, tags),
-				titles.get(tags.title) ?? 1,
-			),
+			problems: seoProblems(tags, {
+				path: pagePath(path),
+				canonicalPath: canonicalPath(path, tags),
+				sameTitle: titles.get(tags.title) ?? 1,
+				blocked: isBlocked(path),
+			}),
 		})),
 		addresses: [...found].map(([path, entry]) => ({
 			path,
@@ -280,17 +331,26 @@ export async function auditSite(site: string, options: AuditOptions = {}): Promi
 			links: entry.linkedFrom.size,
 			inRedirects: entry.inRedirects,
 			inSitemap: entry.inSitemap,
+			old: entry.old,
 		})),
+		deadRedirects: redirects.dead,
 		sitemap: {
 			files: sitemap.files,
+			tooLong: sitemap.files.filter((f) => f.addresses > SITEMAP_LIMIT).map((f) => f.path),
+			undated: sitemap.undated,
+			withoutHreflang:
+				sitemap.hreflang || !sitemap.files.length
+					? []
+					: languageFolders(pages.map(([path]) => path)),
 			addresses: sitemap.paths.length,
 			missing: pages
 				.filter(
 					([path, { tags, inSitemap }]) =>
 						!inSitemap &&
 						!isNoindex(tags.robots) &&
+						!isBlocked(path) &&
 						// Another page's copy doesn't belong in a sitemap.
-						(!tags.canonical || canonicalOf(path, tags) === pagePath(path)),
+						(!tags.canonical || isOwnCanonical(path, tags)),
 				)
 				.map(([path]) => path),
 			broken: visited
@@ -298,11 +358,26 @@ export async function auditSite(site: string, options: AuditOptions = {}): Promi
 				.map((path) => ({ path, status: status(path) })),
 			noindex: visited.filter((path) => isNoindex(found.get(path)?.tags?.robots ?? "")),
 			parts: visited.filter((path) => isPart(path, named)),
+			blocked: sitemap.paths.filter(isBlocked),
 			otherHosts: sitemap.otherHosts,
-			inRobots: isAemHost(host) ? null : /^sitemap:/im.test((await ask("/robots.txt")).text ?? ""),
+			inRobots: robots === null ? null : /^\s*sitemap:/im.test(robots),
 		},
 		more,
 	};
+}
+
+/** The folders of a site in several languages. Two must be languages: /ai or /js alone say nothing. */
+function languageFolders(paths: string[]): string[] {
+	const folders = new Set(
+		paths.flatMap((path) => LANGUAGE_FOLDER.exec(path)?.[1].toLowerCase() ?? []),
+	);
+	const isLanguage = (name: string) => !!languageNames.of(name);
+	const isCountry = (name: string) => name.length === 2 && !!countryNames.of(name.toUpperCase());
+	if ([...folders].filter(isLanguage).length < 2) return [];
+	return [...folders]
+		.filter((name) => isLanguage(name) || isCountry(name))
+		.sort()
+		.map((name) => `/${name}`);
 }
 
 /** Where a redirect leads, step by step, and what is wrong with that. */
@@ -338,18 +413,28 @@ async function sheetRows(ask: Ask, path: string): Promise<Array<Record<string, u
 	if (sheet.status !== 200) return [];
 	try {
 		const { data } = JSON.parse(sheet.text ?? "") as { data?: unknown };
-		return Array.isArray(data) ? data : [];
+		return Array.isArray(data) ? data.filter((row) => row && typeof row === "object") : [];
 	} catch {
 		return [];
 	}
 }
 
-/** The sources in the redirects sheet, which Edge Delivery answers with a 301. */
-const redirectSources = async (ask: Ask): Promise<string[]> =>
-	(await sheetRows(ask, "/redirects.json"))
-		.map((row) => row.Source ?? row.source)
-		.filter((source): source is string => typeof source === "string" && source.startsWith("/"))
-		.map((source) => new URL(source, "https://site").pathname);
+/** The redirects sheet: the paths Edge Delivery answers with a 301, and the rows it can't use. */
+async function readRedirects(ask: Ask) {
+	const sources: string[] = [];
+	const dead: SiteAudit["deadRedirects"] = [];
+	for (const row of await sheetRows(ask, "/redirects.json")) {
+		const source = row.Source ?? row.source;
+		if (typeof source !== "string" || !source.trim()) continue;
+		// Only whole paths are compared. Patterns belong in the CDN, and a query is never looked at.
+		if (!source.startsWith("/") || !URL.canParse(source, "https://site"))
+			dead.push({ source, problem: "address" });
+		else if (source.includes("*")) dead.push({ source, problem: "wildcard" });
+		else if (source.includes("?")) dead.push({ source, problem: "query" });
+		else sources.push(new URL(source, "https://site").pathname);
+	}
+	return { sources, dead };
+}
 
 const asList = <T>(v: T | T[] | undefined): T[] =>
 	v === undefined ? [] : Array.isArray(v) ? v : [v];
@@ -360,15 +445,17 @@ const WELL_KNOWN = ["/sitemap-index.xml", "/sitemap.xml"];
 /**
  * The sitemaps and the paths in them. Their addresses may name the production
  * domain while a preview is audited, so they are compared by path, and a host
- * that isn't the site's is reported.
+ * visitors don't use is reported.
  */
-async function readSitemaps(ask: Ask, ownHosts: Set<string>) {
+async function readSitemaps(ask: Ask, isRightHost: (host: string) => boolean) {
 	const parser = new XMLParser();
 	const files: AuditedSitemap["files"] = [];
 	const paths = new Set<string>();
 	const otherHosts = new Map<string, string>();
 	const queue = [...WELL_KNOWN];
 	const seen = new Set(queue);
+	let undated = 0;
+	let hreflang = false;
 
 	for (let file = queue.shift(); file !== undefined; file = queue.shift()) {
 		const { status, text } = await ask(file);
@@ -378,7 +465,7 @@ async function readSitemaps(ask: Ask, ownHosts: Set<string>) {
 			continue;
 		}
 		let xml: {
-			urlset?: { url?: Array<{ loc?: unknown }> };
+			urlset?: { url?: Array<{ loc?: unknown; lastmod?: unknown; "xhtml:link"?: unknown }> };
 			sitemapindex?: { sitemap?: Array<{ loc?: unknown }> };
 		} = {};
 		try {
@@ -390,7 +477,7 @@ async function readSitemaps(ask: Ask, ownHosts: Set<string>) {
 			asList(list).flatMap(({ loc }) => {
 				if (typeof loc !== "string" || !URL.canParse(loc)) return [];
 				const url = new URL(loc);
-				if (!ownHosts.has(url.host) && !otherHosts.has(url.host)) otherHosts.set(url.host, file);
+				if (!isRightHost(url.host) && !otherHosts.has(url.host)) otherHosts.set(url.host, file);
 				return [url.pathname];
 			});
 		for (const child of locations(xml.sitemapindex?.sitemap))
@@ -398,6 +485,10 @@ async function readSitemaps(ask: Ask, ownHosts: Set<string>) {
 				seen.add(child);
 				queue.push(child);
 			}
+		for (const entry of asList(xml.urlset?.url)) {
+			if (!entry.lastmod) undated++;
+			if (entry["xhtml:link"] !== undefined) hreflang = true;
+		}
 		const listed = locations(xml.urlset?.url);
 		for (const path of listed) paths.add(path);
 		files.push({ path: file, status, addresses: listed.length });
@@ -405,6 +496,8 @@ async function readSitemaps(ask: Ask, ownHosts: Set<string>) {
 	return {
 		files,
 		paths: [...paths],
+		undated,
+		hreflang,
 		otherHosts: [...otherHosts].map(([host, file]) => ({ host, file })),
 	};
 }

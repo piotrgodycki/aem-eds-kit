@@ -62,6 +62,14 @@
         <li><code>eds block preview</code> shows the header and the footer, with the content of the site's <code>/nav</code> and <code>/footer</code> pages on aem.page, or a stand-in when they can't be read. <code>needs</code> in the <code>--json</code> event is no longer <code>page</code> (<a href="https://github.com/piotrgodycki/edsx-kit/issues/400">EDS-400</a>)</li>
       </ul>
     </section>
+    <section class="cl-version" id="v0-5-5">
+      <h2><a href="https://www.npmjs.com/package/edsx-kit/v/0.5.5">v0.5.5</a> <span class="cl-date">2026-12-31</span></h2>
+      <h3>Added</h3>
+      <ul>
+        <li><code>eds audit site</code> finds what often goes wrong at a launch: old addresses that lead nowhere (<code>--old</code>), rows of the <code>redirects</code> sheet that never match, canonicals and sitemap addresses on aem.live instead of the production domain, noindex pages that <code>robots.txt</code> blocks, sitemap entries without a date, languages without hreflang and files with more than 50,000 addresses (<a href="https://github.com/piotrgodycki/edsx-kit/issues/399">EDS-399</a>)</li>
+        <li><code>eds sitemap setup</code> gives a sitemap the dates it lacks (<a href="https://github.com/piotrgodycki/edsx-kit/issues/399">EDS-399</a>)</li>
+      </ul>
+    </section>
     <section class="cl-version" id="v0-5-3">
       <h2><a href="https://www.npmjs.com/package/edsx-kit/v/0.5.3">v0.5.3</a> <span class="cl-date">2026-12-31</span></h2>
       <h3>Added</h3>

@@ -1247,6 +1247,7 @@ audit
 	.option("--domain <host>", "The host to crawl (default: main--<repo>--<owner>.aem.page)")
 	.option("--alias <hosts...>", "Other hosts of the same site, whose links count as its own")
 	.option("--pages <file>", "A JSON list of page paths to check too, linked from anywhere or not")
+	.option("--old <file>", "A JSON list of the site's old paths, to see which ones lead nowhere")
 	.option("--limit <n>", "Stop finding new addresses after this many", "2000")
 	.action(async (options) => {
 		await withEvents("audit site", async () => {

@@ -10,8 +10,12 @@ const good = {
 	parts: [],
 	links: [],
 };
-const problems = (change: Partial<typeof good>, canonical: string | null = "/coffee", same = 1) =>
-	seoProblems("/coffee", { ...good, ...change }, canonical, same);
+const problems = (
+	change: Partial<typeof good>,
+	canonicalPath: string | null = "/coffee",
+	sameTitle = 1,
+	blocked = false,
+) => seoProblems({ ...good, ...change }, { path: "/coffee", canonicalPath, sameTitle, blocked });
 
 describe("reading a page's tags", () => {
 	it("takes attributes in any order and either quotes, and decodes them", () => {
@@ -44,6 +48,17 @@ describe("reading a page's tags", () => {
 		const twice = '<meta name="description" content="One"><meta name="description" content="Two">';
 		expect(readTags(twice).description).toBe("One");
 	});
+
+	it("isn't fooled by a comment or a script put together from pieces", () => {
+		const html = `<!--<!-- --><title>A</title><scr<script></script>ipt><a href="/x">x</a>`;
+		expect(readTags(html)).toMatchObject({ title: "A", links: ["/x"] });
+	});
+
+	it("reads broken HTML quickly", () => {
+		for (const piece of ["<a ", '<a "', "<title ", "<!--", "<script>", "<meta a"])
+			readTags(piece.repeat(50_000));
+		readTags(`<meta ${"a".repeat(300_000)}>`);
+	}, 2000);
 
 	it("keeps an entity that was escaped twice as text", () => {
 		expect(readTags("<title>&amp;lt;b&amp;gt; &#99999999;</title>").title).toBe(
@@ -94,6 +109,13 @@ describe("SEO problems", () => {
 			{ tag: "image", level: "warn", detail: "Default" },
 			{ tag: "robots", level: "warn", detail: "noindex" },
 		]);
+	});
+
+	it("fails a noindex that robots.txt keeps search engines from seeing", () => {
+		expect(problems({ robots: "noindex" }, "/coffee", 1, true)).toEqual([
+			{ tag: "robots", level: "fail", detail: "robots.txt hides its noindex" },
+		]);
+		expect(problems({}, "/coffee", 1, true)).toEqual([]);
 	});
 
 	it("fails a canonical that leads to another page", () => {
