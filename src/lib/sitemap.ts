@@ -42,7 +42,7 @@ interface Feed {
 	destination?: string;
 }
 interface Sitemaps {
-	sitemaps?: Record<string, Feed & { languages?: Record<string, Feed> }>;
+	sitemaps?: Record<string, Feed & { lastmod?: string; languages?: Record<string, Feed> }>;
 }
 
 /** Edge Delivery leaves noindex pages out of a sitemap only when the index has this property. */
@@ -50,6 +50,7 @@ const ROBOTS = {
 	select: 'head > meta[name="robots"]',
 	value: 'attribute(el, "content")',
 };
+const DATE_FORMAT = "YYYY-MM-DD";
 const LAST_MODIFIED = {
 	select: "none",
 	value: 'parseTimestamp(headers["last-modified"], "ddd, DD MMM YYYY hh:mm:ss GMT")',
@@ -174,7 +175,7 @@ export function changeSitemap(
 			sitemap.createNode({
 				source: mainSource(query),
 				destination: "/sitemap.xml",
-				lastmod: "YYYY-MM-DD",
+				lastmod: DATE_FORMAT,
 			}),
 		);
 	}
@@ -200,7 +201,13 @@ export function changeSitemap(
 
 	const used = () =>
 		indices(query).filter(([, index]) => [...sources].some((s) => sameTarget(index.target, s)));
+	const sitemapNames = () => Object.entries((sitemap.toJS() as Sitemaps).sitemaps ?? {});
+	for (const [name, { lastmod }] of sitemapNames())
+		if (!lastmod) sitemap.setIn(["sitemaps", name, "lastmod"], DATE_FORMAT);
 	for (const [name, index] of used()) {
+		// The sitemap's dates come from here.
+		if (!index.properties?.lastModified)
+			query.setIn(["indices", name, "properties", "lastModified"], query.createNode(LAST_MODIFIED));
 		if (!index.properties?.robots)
 			query.setIn(["indices", name, "properties", "robots"], query.createNode(ROBOTS));
 		const exclude = asList(index.exclude);
@@ -226,7 +233,7 @@ export function changeSitemap(
 	}
 
 	if (changes.domain)
-		for (const name of Object.keys((sitemap.toJS() as Sitemaps).sitemaps ?? {}))
+		for (const [name] of sitemapNames())
 			sitemap.setIn(["sitemaps", name, "origin"], `https://${changes.domain}`);
 	if (changes.index)
 		sitemap.setIn(

@@ -6,6 +6,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- `eds audit site` finds what often goes wrong at a launch: old addresses that lead nowhere (`--old`), rows of the `redirects` sheet that never match, canonicals and sitemap addresses on aem.live instead of the production domain, noindex pages that `robots.txt` blocks, sitemap entries without a date, languages without hreflang and files with more than 50,000 addresses (EDS-399)
+- `eds sitemap setup` gives a sitemap the dates it lacks (EDS-399)
+
 ## [0.5.3] - 2026-12-31
 
 ### Added
