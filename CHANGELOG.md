@@ -6,6 +6,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+- `eds block preview` shows the header and the footer, with the content of the site's `/nav` and `/footer` pages on aem.page, or a stand-in when they can't be read. `needs` in the `--json` event is no longer `page` (EDS-400)
+
 ## [0.5.3] - 2026-12-31
 
 ### Added
@@ -14,7 +17,6 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `eds sitemap apply` puts those settings to work after the merge: it indexes the pages again and makes the sitemap again. A site that keeps its own settings outside the repository gets the new ones first. It needs `EDS_ADMIN_TOKEN`, and changes nothing when the site has settings the repository lacks (EDS-395)
 
 ### Fixed
-- `eds block preview` shows the header and the footer, with the content of the site's `/nav` and `/footer` pages on aem.page, or a stand-in when they can't be read. `needs` in the `--json` event is no longer `page` (EDS-400)
 - The site's button for EDSX Studio downloads the installer under its new name, `EDSX-Studio-mac-arm64.dmg` (EDS-396)
 
 ## [0.5.0] - 2026-12-30
