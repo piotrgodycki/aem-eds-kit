@@ -29,7 +29,7 @@ describe("preview harness: sample fragment sanitising", () => {
 					if (type === "resize") onResize = listener;
 				},
 			});
-			const script = buildInner(name, "").match(/<script>([\s\S]*?)<\/script>/)?.[1] ?? "";
+			const script = buildInner(name, "").split("<script>")[1].split("</script>")[0];
 			runInContext(script, frame);
 			return widths.map((width) => {
 				frame.innerWidth = width;
