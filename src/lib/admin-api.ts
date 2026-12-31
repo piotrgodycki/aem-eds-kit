@@ -2,9 +2,7 @@ import { logger } from "./logger.js";
 
 const ADMIN_BASE = "https://admin.hlx.page";
 
-interface AdminApiConfig {
-	org: string;
-	site: string;
+interface AdminApiConfig extends AdminSite {
 	ref?: string;
 }
 
@@ -25,6 +23,18 @@ function adminHeaders(): Record<string, string> {
 	const token = process.env.EDS_ADMIN_TOKEN?.trim();
 	return { "Content-Type": "application/json", ...(token ? { "X-Auth-Token": token } : {}) };
 }
+
+export interface AdminSite {
+	org: string;
+	site: string;
+}
+
+/** One call to the Admin API with the person's token. */
+export const adminFetch = (path: string, init: RequestInit = {}): Promise<Response> =>
+	fetch(`${ADMIN_BASE}${path}`, {
+		...init,
+		headers: { ...adminHeaders(), ...(init.headers as Record<string, string> | undefined) },
+	});
 
 /** Why AEM said no, in words a content author can act on; null for any other failure. */
 export function refusal(action: "preview" | "live", status: number): string | null {

@@ -19,6 +19,8 @@ import type { MigrationScan } from "./migrate/scan.js";
 import type { PageList } from "./page-list.js";
 import type { Finding } from "./preview/content-check.js";
 import type { LintResult } from "./project-lint.js";
+import type { SiteAudit } from "./site-audit.js";
+import type { ConfigSource } from "./sitemap.js";
 
 const EVENTS_VERSION = 1;
 
@@ -231,6 +233,27 @@ type EdsEvent =
 			type: "live-check";
 			origin: string;
 			pages: LivePage[];
+	  }
+	/** How far a crawl is: addresses asked for, and found so far (eds audit site). */
+	| { type: "site-audit-progress"; done: number; found: number }
+	/** Every address, the pages' SEO tags and the sitemap (eds audit site). */
+	| ({ type: "site-audit" } & SiteAudit)
+	| {
+			/** The sitemap's settings that change (eds sitemap setup). Both lists empty when they are right already. */
+			type: "sitemap-setup";
+			/** What they were made from: the site's own settings, the repository's files, or none. */
+			from: ConfigSource;
+			files: string[];
+			/** Sitemaps written by hand, which would hide the ones Edge Delivery makes. */
+			removed: string[];
+			/** Pages asked for that the settings already there keep out. */
+			leftOut: string[];
+	  }
+	| {
+			/** The repository's settings sent to the site's configuration (eds sitemap apply). */
+			type: "sitemap-applied";
+			org: string;
+			site: string;
 	  }
 	| {
 			/** The Universal Editor's address for a page (eds ue open). */
