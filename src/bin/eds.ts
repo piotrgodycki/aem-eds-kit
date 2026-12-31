@@ -1329,6 +1329,24 @@ program
 		});
 	});
 
+// eds cache clear <paths...>
+const cache = program.command("cache").description("What the caches in front of the site hold");
+cache
+	.command("clear <paths...>")
+	.description(
+		"Clear published pages from Edge Delivery's cache, and from your CDN when push invalidation is set up. The content doesn't change",
+	)
+	.option("--org <org>", "GitHub org/owner")
+	.option("--site <site>", "Repository name")
+	.option("--ref <ref>", "Git ref (default: main)")
+	.option("--domain <domain>", "Then check that this domain serves what the live origin serves")
+	.action(async (paths: string[], options) => {
+		await withEvents("cache clear", async () => {
+			const { cacheClear } = await import("../commands/cache.js");
+			await cacheClear(paths, options);
+		});
+	});
+
 // No command → open the interactive menu in a terminal; fall back to help when
 // piped / non-interactive (CI). Flags and subcommands always work directly.
 (async () => {

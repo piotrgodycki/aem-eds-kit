@@ -6,6 +6,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- `eds cache clear <paths...>` clears published pages from Edge Delivery's cache, for a change that doesn't show on the site yet. The CDN in front of the site is cleared too when push invalidation is set up. With `--domain` it then checks that the domain serves what the live origin serves. With `--json` it is a `cache-clear` event (EDS-403)
+
 ## [0.5.6] - 2026-12-31
 
 ### Fixed
