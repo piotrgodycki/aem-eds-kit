@@ -319,14 +319,18 @@ export function withVariant(html: string, name: string, variant: string): string
 	);
 }
 
+/** The blocks every page has around its content. The site's /nav and /footer pages hold what they show. */
+export const isPageChrome = (name: string) => name === "header" || name === "footer";
+
 /**
- * Why a block can't be shown on its own: it asks the store, or belongs to the whole page.
+ * Why a block can't be shown on its own: it asks the store. The header and footer often
+ * do for a cart or a sign-in, and still show their menus without an answer.
  * `@dropins/tools` and scripts/commerce.js hold helpers any block may use, so they don't count.
  */
-export type PreviewNeeds = "store" | "page";
+export type PreviewNeeds = "store";
 
 export function previewNeeds(name: string, js: string): PreviewNeeds | undefined {
-	if (name === "header" || name === "footer") return "page";
+	if (isPageChrome(name)) return undefined;
 	if (/(?:@dropins|__dropins__)\/(?!tools\/)|\/initializers\//.test(js)) return "store";
 	return undefined;
 }

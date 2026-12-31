@@ -1,4 +1,4 @@
-import { esc } from "./sample.js";
+import { esc, isPageChrome } from "./sample.js";
 
 /**
  * Generates the in-memory HTML for `eds block preview`.
@@ -64,6 +64,29 @@ function importMapOf(head: string): string {
 }
 
 /**
+ * An open menu makes the frame taller, which its page sees as a window resize, and many
+ * headers close their menu on one. Only a new width reaches the block's own listeners.
+ */
+const KEEP_MENU_OPEN = `  let frameWidth = innerWidth;
+  addEventListener('resize', (e) => {
+    if (innerWidth === frameWidth) e.stopImmediatePropagation();
+    frameWidth = innerWidth;
+  });`;
+
+/** The DOM aem.js gives a block on a real page, so the styles of what is around it apply too. */
+function pageAround(blockName: string, block: string): string {
+	if (isPageChrome(blockName))
+		return `<${blockName} class="${blockName}-wrapper" data-eds-stage>
+<div class="${blockName} block" data-block-name="${blockName}"></div>
+</${blockName}>`;
+	return `<main data-eds-stage>
+<div class="section ${blockName}-container"><div class="${blockName}-wrapper">
+${block}
+</div></div>
+</main>`;
+}
+
+/**
  * The page inside the frame. `content` is the block's markup (`<div class="<name> block">…</div>`),
  * `head` the project's head.html, for its import map.
  */
@@ -92,16 +115,11 @@ ${importMapOf(head)}
     img.removeAttribute('srcset');
     img.src = '/images/placeholder.svg';
   }, true);
+${isPageChrome(blockName) ? KEEP_MENU_OPEN : ""}
 </script>
 </head>
 <body class="appear">
-<!-- The DOM aem.js gives a block on a real page: section > wrapper > block, so
-     section-level styles (.section.<name>-container) render here too. -->
-<main>
-<div class="section ${blockName}-container"><div class="${blockName}-wrapper">
-${sampleContent}
-</div></div>
-</main>
+${pageAround(blockName, sampleContent)}
 <script type="module">
   // Load the block defensively: a bad import inside the block (e.g. a missing
   // scripts/*.js) must not blank the frame: fall back to the authored markup.
@@ -110,6 +128,8 @@ ${sampleContent}
       const mod = await import('/blocks/${blockName}/${blockName}.js');
       const block = document.querySelector('.${blockName}-wrapper > .${blockName}');
       if (block && typeof mod.default === 'function') await mod.default(block);
+      // styles.css hides the header and footer until aem.js marks them loaded.
+      if (block) block.dataset.blockStatus = 'loaded';
     } catch (e) {
       console.error('block script failed: showing authored content only:', e);
       window.__edsBlockError = String(e?.message ?? e);
@@ -124,16 +144,26 @@ ${sampleContent}
   // to see, so a block that shows nothing gets an explanation instead of a blank frame.
   (() => {
     if (window.parent === window) return;
-    const main = document.querySelector('main');
+    const main = document.querySelector('[data-eds-stage]');
     const state = () => {
       if (window.__edsBlockError) return 'failed';
       if (!window.__edsBlockDone) return 'loading';
       return main.innerText.trim() || main.querySelector('img,svg,video,canvas,iframe,input') ? 'ready' : 'empty';
     };
-    const post = () => window.parent.postMessage({ type: 'eds-preview-size', height: Math.ceil(main.scrollHeight), state: state(), error: window.__edsBlockError }, '*');
+    // A fixed header and an open menu take no room in the page, so what they reach is measured.
+    const bottom = () => [...main.querySelectorAll('*')]
+      .filter((el) => el.checkVisibility({ visibilityProperty: true, opacityProperty: true }))
+      .reduce((low, el) => Math.max(low, el.getBoundingClientRect().bottom + scrollY), 0);
+    const chrome = ${isPageChrome(blockName)};
+    const height = () => Math.ceil(chrome ? Math.max(main.offsetHeight, bottom()) : main.scrollHeight);
+    const post = () => window.parent.postMessage({ type: 'eds-preview-size', height: height(), state: state(), error: window.__edsBlockError }, '*');
     if ('ResizeObserver' in window) new ResizeObserver(post).observe(main);
     addEventListener('load', post);
     addEventListener('eds-block-done', post);
+    // Its menus open on a click or under the pointer, with no change in the page's size.
+    if (chrome)
+      for (const type of ['click', 'mouseover', 'mouseout', 'transitionend'])
+        addEventListener(type, () => requestAnimationFrame(post));
 
     // A frame as tall as its block can't be what vh is measured by: the block would
     // follow the frame. The parent says how high the device is with
@@ -170,7 +200,7 @@ ${sampleContent}
   // already picked. Only the parent frame is listened to. A page opened on its
   // own (a screenshot) still gets window.__edsInspect.
   (() => {
-    const root = () => document.querySelector('.${blockName}-wrapper > .${blockName}') || document.querySelector('main');
+    const root = () => document.querySelector('.${blockName}-wrapper > .${blockName}') || document.querySelector('[data-eds-stage]');
     const css = (id, rules) => { const s = document.createElement('style'); s.id = id; s.textContent = rules; document.head.append(s); };
     css('eds-pick-css', '.eds-pick-box{position:absolute;pointer-events:none;z-index:2147483646;outline:2px solid #ff5a36;outline-offset:-1px;background:rgba(111,168,220,.35);border-radius:2px}'
       + '.eds-pick-label{position:absolute;left:0;top:-20px;font:600 11px/18px ui-monospace,monospace;color:#0d0d0c;background:#ff5a36;padding:0 6px;border-radius:3px;white-space:nowrap}'
@@ -250,7 +280,7 @@ ${sampleContent}
         if (same.length > 1) part += ':nth-of-type(' + (same.indexOf(n) + 1) + ')';
         parts.unshift(part);
       }
-      return [top && top.classList.length ? '.' + top.classList[0] : 'main', ...parts].join(' > ');
+      return [top && top.classList.length ? '.' + top.classList[0] : '[data-eds-stage]', ...parts].join(' > ');
     };
     const target = (e) => { const el = e.target; return el instanceof Element && root() && root().contains(el) ? el : null; };
     const drawPins = () => {

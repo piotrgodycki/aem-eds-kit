@@ -16,6 +16,7 @@ import {
 } from "../../lib/preview/harness.js";
 import {
 	blockComponents,
+	isPageChrome,
 	type PreviewNeeds,
 	previewFile,
 	previewNeeds,
@@ -24,11 +25,9 @@ import {
 	withVariant,
 } from "../../lib/preview/sample.js";
 import { startServer } from "../../lib/preview/server.js";
+import { mainPreview, siteFile } from "../../lib/preview/site.js";
 import { stopHint, waitForStop } from "../../lib/session.js";
 import * as ui from "../../lib/ui.js";
-
-/** Blocks that are page chrome, not previewable content blocks. */
-const CHROME_BLOCKS = new Set(["header", "footer"]);
 
 interface PreviewOptions {
 	port?: string;
@@ -155,7 +154,7 @@ export async function loadBlockForPreview(
 		sampleContent: authored || sampleBlock(name, components),
 		breakpoints: resolveBreakpoints(widths, meta),
 		figmaUrl: figmaUrlFromMeta(meta),
-		placeholder: !authored,
+		placeholder: !authored && !isPageChrome(name),
 		variants: previewVariants(name, components, css, js),
 		needs: previewNeeds(name, js),
 	};
@@ -229,6 +228,7 @@ export async function startBlockFrameServer(
 	const block = await loadBlockForPreview(projectRoot, name, undefined, dir);
 	if (!block) throw new Error(`"${name}" has no ${name}.js or ${name}.css to show.`);
 	const fromDraft = serveBlockFrom(name, dir);
+	const site = isPageChrome(name) ? await mainPreview(projectRoot) : null;
 	const server = await startServer(
 		projectRoot,
 		{},
@@ -237,14 +237,16 @@ export async function startBlockFrameServer(
 		async (urlPath) =>
 			(await blockFrame(projectRoot, urlPath, undefined, dir)) ??
 			(await fromDraft(urlPath)) ??
-			(await previewFile(projectRoot, urlPath)),
+			(await previewFile(projectRoot, urlPath)) ??
+			(await siteFile(projectRoot, site, urlPath)),
 	);
 	return { server, frame: FRAME_PREFIX + name, block };
 }
 
 /**
  * Start a preview server that serves `/__eds_frame/<name>` (the harness render
- * of any block) on demand, for visual tests and content checks.
+ * of any block) on demand, for visual tests and content checks. The site isn't read, so
+ * a check gives the same answer each time: the header and footer get their stand-in.
  */
 export async function startFrameServer(
 	projectRoot: string,
@@ -257,13 +259,15 @@ export async function startFrameServer(
 		port,
 		"127.0.0.1",
 		async (urlPath) =>
-			(await blockFrame(projectRoot, urlPath, widths)) ?? (await previewFile(projectRoot, urlPath)),
+			(await blockFrame(projectRoot, urlPath, widths)) ??
+			(await previewFile(projectRoot, urlPath)) ??
+			(await siteFile(projectRoot, null, urlPath)),
 	);
 }
 
 /** Content blocks that can be previewed (has css/js, not header/footer), sorted. */
 async function listPreviewableBlocks(projectRoot: string): Promise<string[]> {
-	return (await listBlocksWithCode(projectRoot)).filter((name) => !CHROME_BLOCKS.has(name));
+	return (await listBlocksWithCode(projectRoot)).filter((name) => !isPageChrome(name));
 }
 
 /** The blocks a check runs on: the one named, which has to be in blocks/, or all of them. */
@@ -324,26 +328,12 @@ export async function startPreview(
 		return null;
 	}
 
-	// header/footer are page chrome, not content blocks: their JS fetches the
-	// nav/footer fragment (/nav.plain.html → 404 here) and expects the full page
-	// runtime, so they can't render standalone. Warn rather than pretend.
-	if (name === "header" || name === "footer") {
-		logger.warn(`"${name}" is page chrome, not a content block: it won't render standalone here.`);
-		logger.info(
-			chalk.dim(
-				`  It fetches the ${name === "header" ? "nav" : "footer"} fragment and needs the full page runtime.`,
-			),
-		);
-		logger.info(
-			chalk.dim("  Preview a content block instead (e.g. a block generated from a design)."),
-		);
-	}
-
 	const block = await loadBlockForPreview(projectRoot, name, options.widths, options.blockDir);
 	if (!block) return null;
 	const { breakpoints, placeholder } = block;
 
 	const port = Number.parseInt(options.port ?? "8777", 10);
+	const site = await mainPreview(projectRoot);
 	const fromDraft = options.blockDir ? serveBlockFrom(name, options.blockDir) : undefined;
 	const server = await startServer(
 		projectRoot,
@@ -358,7 +348,8 @@ export async function startPreview(
 				options.blockDir,
 			)) ??
 			(await fromDraft?.(urlPath)) ??
-			(await previewFile(projectRoot, urlPath)),
+			(await previewFile(projectRoot, urlPath)) ??
+			(await siteFile(projectRoot, site, urlPath)),
 	);
 
 	logger.logoOnce(ui.logo(`Preview: ${name}`));
@@ -430,6 +421,7 @@ export async function galleryPreview(options: PreviewOptions = {}): Promise<void
 	const projectRoot = requireProject();
 	if (!projectRoot) return;
 
+	const site = await mainPreview(projectRoot);
 	const load = async (names: string[]) => {
 		const blocks = await Promise.all(
 			names.map((name) => loadBlockForPreview(projectRoot, name, options.widths)),
@@ -457,7 +449,8 @@ export async function galleryPreview(options: PreviewOptions = {}): Promise<void
 		}
 		return (
 			(await blockFrame(projectRoot, urlPath, options.widths)) ??
-			(await previewFile(projectRoot, urlPath))
+			(await previewFile(projectRoot, urlPath)) ??
+			(await siteFile(projectRoot, site, urlPath))
 		);
 	};
 

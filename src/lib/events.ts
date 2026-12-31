@@ -84,8 +84,8 @@ type EdsEvent =
 				frame: string;
 				/** Its own page on `url`, with the width and variant menus. */
 				page: string;
-				/** Can't be shown on its own: it needs the store's data or the whole page. */
-				needs?: "store" | "page";
+				/** Can't be shown on its own: it needs the store's data. */
+				needs?: "store";
 			}>;
 	  }
 	| {

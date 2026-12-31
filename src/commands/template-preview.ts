@@ -3,12 +3,11 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import chalk from "chalk";
 import { fail, requireProject } from "../lib/command.js";
-import { githubRepo, previewUrl } from "../lib/draft-branch.js";
 import { events } from "../lib/events.js";
-import { originUrl } from "../lib/git.js";
 import { isInside } from "../lib/inside.js";
 import { logger } from "../lib/logger.js";
 import { startServer } from "../lib/preview/server.js";
+import { mainPreview, siteFile } from "../lib/preview/site.js";
 import { waitForStop } from "../lib/session.js";
 import { parseSpec, type TemplateSpec, templatePage } from "../lib/template/spec.js";
 import * as ui from "../lib/ui.js";
@@ -17,40 +16,6 @@ interface TemplatePreviewOptions {
 	port?: string;
 	/** The site to take /nav, /footer and their images from, e.g. https://www.example.com. */
 	site?: string;
-}
-
-/** What a page fetches from the site rather than the code: fragments, sheets, media. */
-const FROM_SITE = /(\.plain\.html|\.json|\/media_[^/]+)$/;
-
-/** Shown when the site can't be reached, so the page still has a header and a footer. */
-const FALLBACK: Record<string, string> = {
-	"/nav.plain.html":
-		'<div><p><a href="/">Site</a></p></div><div><ul><li><a href="/">Products</a></li><li><a href="/">About</a></li></ul></div><div></div>',
-	"/footer.plain.html": "<div><p>Footer from the site's /footer page.</p></div>",
-};
-
-async function mainPreview(root: string): Promise<string | null> {
-	const url = await originUrl(root);
-	const repo = url && githubRepo(url);
-	return repo ? previewUrl(repo, "main").replace(/\/$/, "") : null;
-}
-
-/** One file from the site, as the page would get it on aem.page, or undefined. */
-async function fromSite(site: string | null, urlPath: string) {
-	if (site) {
-		try {
-			const res = await fetch(`${site}${urlPath}`, { signal: AbortSignal.timeout(10_000) });
-			if (res.ok)
-				return {
-					body: Buffer.from(await res.arrayBuffer()),
-					type: res.headers.get("content-type") ?? "application/octet-stream",
-				};
-		} catch {
-			// the site is unreachable: fall back below
-		}
-	}
-	const fallback = FALLBACK[urlPath];
-	return fallback ? { body: fallback, type: "text/html; charset=utf-8" } : undefined;
 }
 
 /** The project and the checked spec, or nothing after saying what is wrong. */
@@ -84,8 +49,7 @@ function serveTemplate(
 					type: "text/html; charset=utf-8",
 				};
 			}
-			if (!FROM_SITE.test(urlPath) || existsSync(path.join(root, urlPath))) return undefined;
-			return fromSite(site, urlPath);
+			return siteFile(root, site, urlPath);
 		},
 	);
 }

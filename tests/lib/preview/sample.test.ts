@@ -118,14 +118,16 @@ describe("withVariant", () => {
 });
 
 describe("previewNeeds", () => {
-	it("tells the blocks that need the store or the whole page", () => {
+	it("tells the blocks that need the store", () => {
 		expect(previewNeeds("commerce-cart", "import x from '@dropins/storefront-cart/api.js'")).toBe(
 			"store",
 		);
 		expect(previewNeeds("commerce-login", "import '../../scripts/initializers/auth.js'")).toBe(
 			"store",
 		);
-		expect(previewNeeds("header", "")).toBe("page");
+		expect(
+			previewNeeds("header", "import x from '@dropins/storefront-cart/api.js'"),
+		).toBeUndefined();
 		expect(previewNeeds("hero", "import { a } from '../../scripts/aem.js'")).toBeUndefined();
 	});
 
