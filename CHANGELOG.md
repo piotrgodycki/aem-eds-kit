@@ -6,6 +6,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+- `eds cache clear` works on a real site: the Admin API refused it with HTTP 400, as the call said it carried JSON and had none. The calls that preview, publish and index pages no longer say so either. A refusal now shows the reason the Admin API gives in its `x-error` header (EDS-405)
+
 ## [0.5.9] - 2026-12-31
 
 ### Added
