@@ -153,7 +153,7 @@ describe("Adobe's CDN", () => {
 			if (init.method !== "PURGE") return new Response("<main>new</main>");
 			purges.push({ url, init });
 			if (status === "down") throw new TypeError("fetch failed");
-			return new Response("", { status });
+			return new Response(null, { status });
 		});
 		return purges;
 	}
@@ -191,6 +191,7 @@ describe("Adobe's CDN", () => {
 	});
 
 	it.each([
+		[401, "refused the purge key"],
 		[403, "refused the purge key"],
 		[405, "Only Adobe's CDN"],
 		["down", "No connection to www.acme.com"],
@@ -200,5 +201,19 @@ describe("Adobe's CDN", () => {
 		expect(page.ok).toBe(false);
 		expect(page.message).toContain(words);
 		expect(JSON.stringify(page)).not.toContain("k1-secret");
+	});
+
+	it("reports the CDN's status, or 0 without one", async () => {
+		const all = { how: "all", domain, key: "k1" } as const;
+		cdn(204);
+		expect(await clearCache(site, all, 0)).toMatchObject([{ status: 204 }]);
+		cdn("down");
+		expect(await clearCache(site, all, 0)).toMatchObject([{ status: 0 }]);
+	});
+
+	it("doesn't wait forever for a purge", async () => {
+		const purges = cdn(200);
+		await clearCache(site, { how: "all", domain, key: "k1" }, 0);
+		expect(purges[0].init.signal).toBeInstanceOf(AbortSignal);
 	});
 });

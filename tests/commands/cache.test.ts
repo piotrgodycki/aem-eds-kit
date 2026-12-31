@@ -138,8 +138,26 @@ describe("eds cache clear", () => {
 			expect(emitted.mock.calls[0][0]).toMatchObject({ how: "all", domain });
 		});
 
+		it("names the whole site in the report, and compares only its home page", async () => {
+			const success = vi.spyOn(logger, "success").mockImplementation(() => {});
+			await cacheClear([], { all: true, domain });
+			expect(success.mock.calls[0][0]).toBe(
+				"The whole site cleared, www.acme.com serves the newest home page",
+			);
+		});
+
+		it("clears nothing outside a project, even with --org and --site", async () => {
+			await rm(path.join(root, "scripts"), { recursive: true });
+			await rm(path.join(root, "blocks"), { recursive: true });
+			await rm(path.join(root, ".edsrc.json"));
+			await cacheClear([], { all: true, domain, org: "acme", site: "web" });
+			expect(purged).toEqual([]);
+			expect(process.exitCode).toBe(1);
+		});
+
 		it.each([
 			["no pages", [], { domain }],
+			["--soft with no pages", [], { soft: true, domain }],
 			["--all with a page", ["/a"], { all: true, domain }],
 			["--all with --soft", [], { all: true, soft: true, domain }],
 			["--all without a domain", [], { all: true }],

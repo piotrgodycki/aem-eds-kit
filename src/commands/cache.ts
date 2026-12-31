@@ -16,16 +16,19 @@ interface CacheClearOptions {
 	all?: boolean;
 }
 
-function report(page: ClearedPage, domain: string | undefined): void {
-	if (!page.ok) logger.error(`${page.path}: ${page.message}`);
+function report(page: ClearedPage, { how, domain }: Clearing): void {
+	const what = how === "all" ? "The whole site" : page.path;
+	const newest = how === "all" ? "the newest home page" : "the newest";
+	if (!page.ok) logger.error(`${what}: ${page.message}`);
 	else if (page.served === "different") {
-		logger.warn(`${page.path}: cleared, but ${domain} still differs from the live origin`);
-		logger.info(
-			chalk.dim("  Check that push invalidation is set up: eds cdn setup writes the steps."),
-		);
+		logger.warn(`${what}: cleared, but ${domain} still differs from the live origin`);
+		if (how === "hard")
+			logger.info(
+				chalk.dim("  Check that push invalidation is set up: eds cdn setup writes the steps."),
+			);
 	} else if (page.served === "unknown")
-		logger.warn(`${page.path}: cleared, but it couldn't be compared on ${domain}`);
-	else logger.success(`${page.path} cleared${page.served ? `, ${domain} serves the newest` : ""}`);
+		logger.warn(`${what}: cleared, but it couldn't be compared on ${domain}`);
+	else logger.success(`${what} cleared${page.served ? `, ${domain} serves ${newest}` : ""}`);
 }
 
 /** What the flags ask for, or why they can't be done. */
@@ -60,7 +63,6 @@ export async function cacheClear(paths: string[], options: CacheClearOptions): P
 	const pages = await clearCache(config, what);
 	const { how, domain } = what;
 	events.emit({ type: "cache-clear", how, ...(domain ? { domain } : {}), pages });
-	for (const page of pages)
-		report(how === "all" ? { ...page, path: "The whole site" } : page, domain);
+	for (const page of pages) report(page, what);
 	if (pages.some((page) => !page.ok)) process.exitCode = 1;
 }
