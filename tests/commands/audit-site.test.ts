@@ -105,6 +105,7 @@ describe("eds audit site", () => {
 			path.join(dir, "none.json"),
 		]);
 		await auditSiteCommand({ domain, limit: "5", old: file });
+		expect(errors.mock.calls.at(-1)?.[0]).toContain(file);
 		expect(errors).toHaveBeenCalledTimes(6);
 		expect(asked).toEqual([]);
 		expect(process.exitCode).toBe(1);

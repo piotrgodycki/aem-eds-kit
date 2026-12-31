@@ -120,8 +120,10 @@ interface Found {
 
 /** Search engines read no more of one file. */
 const SITEMAP_LIMIT = 50_000;
-/** A folder named like a language: /en, /pt-br. */
-const LANGUAGE = /^\/([a-z]{2}(?:-[a-z]{2})?)(?:\/|$)/i;
+/** A folder that may be a language or a country: /en, /pt-br, /us. */
+const LANGUAGE_FOLDER = /^\/([a-z]{2}(?:-[a-z]{2})?)(?:\/|$)/i;
+const languageNames = new Intl.DisplayNames("en", { type: "language", fallback: "none" });
+const countryNames = new Intl.DisplayNames("en", { type: "region", fallback: "none" });
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 const isRedirect = (status: number | null) => status !== null && status >= 300 && status < 400;
@@ -162,6 +164,7 @@ export async function auditSite(site: string, options: AuditOptions = {}): Promi
 	/** The same for a redirect. One to the same path elsewhere (another host, a query added) is no loop, so it counts as leaving. */
 	const redirectPath = (location: string, from: string): string | null => {
 		const to = ownPath(location, from);
+		if (to === null) return null;
 		const samePage = new URL(location, `${origin}${from}`).href === `${origin}${from}`;
 		return to !== from || samePage ? to : null;
 	};
@@ -228,7 +231,7 @@ export async function auditSite(site: string, options: AuditOptions = {}): Promi
 			const next = redirectPath(answer.location, path);
 			if (next) add(next);
 		}
-		if (answer.status === 200 && /<html[\s>]/i.test(answer.text ?? "")) {
+		if (answer.status === 200 && !path.includes("?") && /<html[\s>]/i.test(answer.text ?? "")) {
 			entry.tags = readTags(answer.text ?? "");
 			for (const link of entry.tags.links) {
 				const to = ownPath(link, path);
@@ -245,9 +248,13 @@ export async function auditSite(site: string, options: AuditOptions = {}): Promi
 
 	add("/");
 	const sitemap = await readSitemaps(ask, isRightHost);
-	const robots = isAemHost(host) ? null : ((await ask("/robots.txt")).text ?? "");
+	const robotsFile = isAemHost(host) ? null : await ask("/robots.txt");
+	const robots = robotsFile && (robotsFile.status === 200 ? (robotsFile.text ?? "") : "");
 	const isBlocked = blockedBy(robots ?? "");
-	for (const page of options.pages ?? []) add(pagePath(new URL(page, origin).pathname));
+	for (const page of options.pages ?? []) {
+		const path = ownPath(page, "/");
+		if (path) add(pagePath(path));
+	}
 	for (const path of sitemap.paths) {
 		const entry = add(path);
 		if (entry) entry.inSitemap = true;
@@ -258,7 +265,10 @@ export async function auditSite(site: string, options: AuditOptions = {}): Promi
 		if (entry) entry.inRedirects = true;
 	}
 	for (const address of options.old ?? []) {
-		const entry = add(new URL(address, origin).pathname);
+		if (!ownPath(address, "/")) continue;
+		// An old address may differ only in its query: /?p=123.
+		const { pathname, search } = new URL(address, origin);
+		const entry = add(pathname + search);
 		if (entry) entry.old = true;
 	}
 	// The links most visitors use are in these two, and no page's own HTML has them.
@@ -328,13 +338,17 @@ export async function auditSite(site: string, options: AuditOptions = {}): Promi
 			files: sitemap.files,
 			tooLong: sitemap.files.filter((f) => f.addresses > SITEMAP_LIMIT).map((f) => f.path),
 			undated: sitemap.undated,
-			withoutHreflang: sitemap.hreflang ? [] : languageFolders(pages.map(([path]) => path)),
+			withoutHreflang:
+				sitemap.hreflang || !sitemap.files.length
+					? []
+					: languageFolders(pages.map(([path]) => path)),
 			addresses: sitemap.paths.length,
 			missing: pages
 				.filter(
 					([path, { tags, inSitemap }]) =>
 						!inSitemap &&
 						!isNoindex(tags.robots) &&
+						!isBlocked(path) &&
 						// Another page's copy doesn't belong in a sitemap.
 						(!tags.canonical || isOwnCanonical(path, tags)),
 				)
@@ -352,10 +366,18 @@ export async function auditSite(site: string, options: AuditOptions = {}): Promi
 	};
 }
 
-/** The folders of a site in several languages. One alone may be anything, e.g. /ai. */
+/** The folders of a site in several languages. Two must be languages: /ai or /js alone say nothing. */
 function languageFolders(paths: string[]): string[] {
-	const folders = new Set(paths.flatMap((path) => LANGUAGE.exec(path)?.[1].toLowerCase() ?? []));
-	return folders.size > 1 ? [...folders].sort().map((name) => `/${name}`) : [];
+	const folders = new Set(
+		paths.flatMap((path) => LANGUAGE_FOLDER.exec(path)?.[1].toLowerCase() ?? []),
+	);
+	const isLanguage = (name: string) => !!languageNames.of(name);
+	const isCountry = (name: string) => name.length === 2 && !!countryNames.of(name.toUpperCase());
+	if ([...folders].filter(isLanguage).length < 2) return [];
+	return [...folders]
+		.filter((name) => isLanguage(name) || isCountry(name))
+		.sort()
+		.map((name) => `/${name}`);
 }
 
 /** Where a redirect leads, step by step, and what is wrong with that. */
@@ -391,7 +413,7 @@ async function sheetRows(ask: Ask, path: string): Promise<Array<Record<string, u
 	if (sheet.status !== 200) return [];
 	try {
 		const { data } = JSON.parse(sheet.text ?? "") as { data?: unknown };
-		return Array.isArray(data) ? data : [];
+		return Array.isArray(data) ? data.filter((row) => row && typeof row === "object") : [];
 	} catch {
 		return [];
 	}
@@ -405,7 +427,8 @@ async function readRedirects(ask: Ask) {
 		const source = row.Source ?? row.source;
 		if (typeof source !== "string" || !source.trim()) continue;
 		// Only whole paths are compared. Patterns belong in the CDN, and a query is never looked at.
-		if (!source.startsWith("/")) dead.push({ source, problem: "address" });
+		if (!source.startsWith("/") || !URL.canParse(source, "https://site"))
+			dead.push({ source, problem: "address" });
 		else if (source.includes("*")) dead.push({ source, problem: "wildcard" });
 		else if (source.includes("?")) dead.push({ source, problem: "query" });
 		else sources.push(new URL(source, "https://site").pathname);

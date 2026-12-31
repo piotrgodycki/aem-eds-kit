@@ -180,6 +180,16 @@ describe("crawling a site", () => {
 		]);
 	});
 
+	it("goes on after a redirect to an address that isn't one, and an error page for robots.txt", async () => {
+		const site = await audit({
+			"/": page("/", ["/a"]),
+			"/a": { status: 301, to: "http://[" },
+			"/robots.txt": { status: 404, body: "User-agent: *\nDisallow: /\nSitemap: /x" },
+		});
+		expect(site.address("/a")).toMatchObject({ status: 301, leadsTo: ["http://["] });
+		expect(site.sitemap).toMatchObject({ inRobots: false, missing: ["/"] });
+	});
+
 	it("says why a site can't be crawled", async () => {
 		await expect(audit({ "/": { status: 401 } })).rejects.toThrow("sign in");
 		await expect(audit({ "/": { status: 403 } })).rejects.toThrow("sign in");
@@ -283,11 +293,15 @@ describe("what a launch gets wrong", () => {
 	it("marks the old addresses, and shows which lead nowhere", async () => {
 		const site = await audit(
 			{ "/": page("/"), "/a.html": { status: 301, to: "/" } },
-			{ old: ["/a.html?utm=x", "/b.html"] },
+			{ old: ["/a.html", "/b.html", "/?p=1", "/?p=2", "//[", "//other.com/x"] },
 		);
 		expect(site.address("/a.html")).toMatchObject({ old: true, status: 301, leadsTo: ["/"] });
 		expect(site.address("/b.html")).toMatchObject({ old: true, status: 404 });
 		expect(site.address("/")?.old).toBe(false);
+		expect(site.addresses.map((a) => a.path).sort()).toEqual(
+			["/", "/?p=1", "/?p=2", "/a.html", "/b.html"].sort(),
+		);
+		expect(site.pages.map((p) => p.path)).toEqual(["/"]);
 	});
 
 	it("names the redirects that can never match, and doesn't ask for them", async () => {
@@ -297,6 +311,8 @@ describe("what a launch gets wrong", () => {
 				{ Source: "/a?id=1", Destination: "/" },
 				{ Source: "/old/**", Destination: "/" },
 				{ Source: "https://www.example.com/x", Destination: "/" },
+				{ Source: "//[", Destination: "/" },
+				null,
 				{ Source: "/fine", Destination: "/" },
 			]),
 			"/fine": { status: 301, to: "/" },
@@ -305,6 +321,7 @@ describe("what a launch gets wrong", () => {
 			{ source: "/a?id=1", problem: "query" },
 			{ source: "/old/**", problem: "wildcard" },
 			{ source: "https://www.example.com/x", problem: "address" },
+			{ source: "//[", problem: "address" },
 		]);
 		expect(site.addresses.map((a) => a.path)).toEqual(["/", "/fine"]);
 	});
@@ -329,10 +346,12 @@ describe("what a launch gets wrong", () => {
 	it("finds what robots.txt keeps search engines from", async () => {
 		const noindex = '<meta name="robots" content="noindex">';
 		const site = await audit({
-			"/": page("/", ["/internal/a", "/b"]),
 			"/internal/a": page("/internal/a", [], noindex),
 			"/b": page("/b", [], noindex),
 			"/internal/c": page("/internal/c"),
+			// Kept out on purpose, so the sitemap doesn't lack it.
+			"/": page("/", ["/internal/a", "/internal/d", "/b"]),
+			"/internal/d": page("/internal/d"),
 			"/sitemap.xml": sitemapOf(`${ORIGIN}/`, `${ORIGIN}/internal/c`),
 			"/robots.txt": { type: "text/plain", body: "User-agent: *\nDisallow: /internal/" },
 		});
@@ -341,6 +360,7 @@ describe("what a launch gets wrong", () => {
 		expect(robots("/internal/a")).toBe("fail");
 		expect(robots("/b")).toBe("warn");
 		expect(site.sitemap.blocked).toEqual(["/internal/c"]);
+		expect(site.sitemap.missing).toEqual([]);
 	});
 
 	it("notices languages without hreflang, dates that are missing and a file that is too long", async () => {
@@ -359,8 +379,14 @@ describe("what a launch gets wrong", () => {
 			'<lastmod>2026-12-01</lastmod><xhtml:link rel="alternate" hreflang="en" href="x"/>';
 		const right = await audit({ ...languages, "/sitemap.xml": entry(link) });
 		expect(right.sitemap).toMatchObject({ withoutHreflang: [], undated: 0, tooLong: [] });
-		const one = await audit({ "/": page("/", ["/ai/a"]), "/ai/a": page("/ai/a") });
-		expect(one.sitemap.withoutHreflang).toEqual([]);
+		const oneLanguage = await audit({
+			"/": page("/", ["/ai/a", "/js/a", "/en/a"]),
+			"/ai/a": page("/ai/a"),
+			"/js/a": page("/js/a"),
+			"/en/a": page("/en/a"),
+			"/sitemap.xml": entry(""),
+		});
+		expect(oneLanguage.sitemap.withoutHreflang).toEqual([]);
 
 		const many = Array.from({ length: 50_001 }, (_, i) => `${ORIGIN}/p${i}`);
 		const long = await audit({ "/": page("/"), "/sitemap.xml": sitemapOf(...many) }, { limit: 2 });

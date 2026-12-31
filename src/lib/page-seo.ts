@@ -41,14 +41,18 @@ const decode = (s: string) =>
 const character = (code: number, written: string) =>
 	code <= 0x10ffff ? String.fromCodePoint(code) : written;
 
-/** A comment or a script is taken whole, so nothing inside it is read as a tag. An attribute's value may hold a ">". */
+/**
+ * A comment or a script is taken whole, so nothing inside it is read as a tag. An attribute's value
+ * may hold a ">". What is never closed runs to the end, as in a browser, which also keeps the
+ * reading quick on any input.
+ */
 const TAGS =
-	/<!--[\s\S]*?-->|<(script|style|template)\b[\s\S]*?<\/\1\s*>|<title\b[^>]*>([\s\S]*?)<\/title>|<(meta|link|a)\s((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
+	/<!--[\s\S]*?(?:-->|$)|<(script|style|template)\b[\s\S]*?(?:<\/\1\s*>|$)|<title\b[^>]*(?:>([\s\S]*?)(?:<\/title>|$)|$)|<(meta|link|a)\s((?:[^>"']|"[^"]*(?:"|$)|'[^']*(?:'|$))*)(?:>|$)/gi;
 
 function attributesOf(tag: string): Record<string, string> {
 	const attributes: Record<string, string> = {};
 	for (const [, key, double, single, bare] of tag.matchAll(
-		/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g,
+		/(?<![\w:-])([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g,
 	))
 		attributes[key.toLowerCase()] ??= decode(double ?? single ?? bare);
 	return attributes;

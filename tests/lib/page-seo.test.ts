@@ -54,6 +54,12 @@ describe("reading a page's tags", () => {
 		expect(readTags(html)).toMatchObject({ title: "A", links: ["/x"] });
 	});
 
+	it("reads broken HTML quickly", () => {
+		for (const piece of ["<a ", '<a "', "<title ", "<!--", "<script>", "<meta a"])
+			readTags(piece.repeat(50_000));
+		readTags(`<meta ${"a".repeat(300_000)}>`);
+	}, 2000);
+
 	it("keeps an entity that was escaped twice as text", () => {
 		expect(readTags("<title>&amp;lt;b&amp;gt; &#99999999;</title>").title).toBe(
 			"&lt;b&gt; &#99999999;",
