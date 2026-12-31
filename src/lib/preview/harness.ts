@@ -77,7 +77,7 @@ const KEEP_MENU_OPEN = `  let frameWidth = innerWidth;
 function pageAround(blockName: string, block: string): string {
 	if (isPageChrome(blockName))
 		return `<${blockName} class="${blockName}-wrapper" data-eds-stage>
-<div class="${blockName} block" data-block-name="${blockName}"></div>
+${block}
 </${blockName}>`;
 	return `<main data-eds-stage>
 <div class="section ${blockName}-container"><div class="${blockName}-wrapper">
@@ -128,12 +128,13 @@ ${pageAround(blockName, sampleContent)}
       const mod = await import('/blocks/${blockName}/${blockName}.js');
       const block = document.querySelector('.${blockName}-wrapper > .${blockName}');
       if (block && typeof mod.default === 'function') await mod.default(block);
-      // styles.css hides the header and footer until aem.js marks them loaded.
-      if (block) block.dataset.blockStatus = 'loaded';
     } catch (e) {
       console.error('block script failed: showing authored content only:', e);
       window.__edsBlockError = String(e?.message ?? e);
     }
+    // styles.css hides the header and footer until aem.js marks them loaded, which it does after an error too.
+    const shown = document.querySelector('.${blockName}-wrapper > .${blockName}');
+    if (shown) shown.dataset.blockStatus = 'loaded';
     window.__edsBlockDone = true;
     dispatchEvent(new Event('eds-block-done'));
   })();

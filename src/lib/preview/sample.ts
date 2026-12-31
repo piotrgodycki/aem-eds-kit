@@ -305,6 +305,8 @@ function modelRows(name: string, c: Components): string[] {
 
 /** The whole block, as `<div class="name block">` with sample content in it. */
 export function sampleBlock(name: string, c: Components): string {
+	// The header and footer load their own content, so an author gives them none.
+	if (isPageChrome(name)) return `<div class="${name} block" data-block-name="${name}"></div>`;
 	const rows = modelRows(name, c);
 	// A block written in documents has no model: a picture beside a text is the usual row.
 	if (!rows.length) rows.push(row([PICTURE, HEADING_TEXT_LINK]));

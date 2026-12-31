@@ -1,8 +1,9 @@
+import { execFileSync } from "node:child_process";
 import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { siteFile } from "../../../src/lib/preview/site.js";
+import { mainPreview, siteFile } from "../../../src/lib/preview/site.js";
 
 const SITE = "https://main--shop--acme.aem.page";
 let root: string;
@@ -24,6 +25,22 @@ describe("what a preview takes from the site", () => {
 		expect(fetched.mock.calls[0][0]).toBe(`${SITE}/nav.plain.html`);
 		expect(String(file?.body)).toBe("<div>Real menu</div>");
 		expect(file?.type).toBe("text/html");
+	});
+
+	it("passes a picture through as it is", async () => {
+		const png = new Uint8Array([137, 80, 78, 71]);
+		fetched.mockResolvedValue(new Response(png, { headers: { "content-type": "image/png" } }));
+		const file = await siteFile(root, SITE, "/media_1abc.png");
+		expect(file).toEqual({ body: Buffer.from(png), type: "image/png" });
+	});
+
+	it("knows the site from the project's GitHub repository", async () => {
+		expect(await mainPreview(root)).toBeNull();
+		execFileSync("git", ["init", "-q"], { cwd: root });
+		execFileSync("git", ["remote", "add", "origin", "https://github.com/acme/shop.git"], {
+			cwd: root,
+		});
+		expect(await mainPreview(root)).toBe(SITE);
 	});
 
 	it("shows a stand-in header and footer when the site can't be reached or lacks the page", async () => {
