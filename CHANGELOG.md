@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.5.6] - 2026-12-31
+
 ### Fixed
 - `eds block preview` shows the header and the footer, with the content of the site's `/nav` and `/footer` pages on aem.page, or a stand-in when they can't be read. `needs` in the `--json` event is no longer `page` (EDS-400)
 
@@ -827,6 +829,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/edsx-kit/commits/main
+[0.5.6]: https://www.npmjs.com/package/edsx-kit/v/0.5.6
 [0.5.5]: https://www.npmjs.com/package/edsx-kit/v/0.5.5
 [0.5.3]: https://www.npmjs.com/package/edsx-kit/v/0.5.3
 [0.5.0]: https://www.npmjs.com/package/edsx-kit/v/0.5.0
