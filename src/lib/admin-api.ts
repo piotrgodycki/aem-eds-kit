@@ -18,10 +18,11 @@ export interface AdminApiResult {
 /**
  * The person's own token, so their role on the site (author previews, publish
  * puts pages live) decides what they may do. An admin API key works too.
+ * No Content-Type here: the Admin API answers 400 to a JSON request without a body.
  */
 function adminHeaders(): Record<string, string> {
 	const token = process.env.EDS_ADMIN_TOKEN?.trim();
-	return { "Content-Type": "application/json", ...(token ? { "X-Auth-Token": token } : {}) };
+	return token ? { "X-Auth-Token": token } : {};
 }
 
 export interface AdminSite {
@@ -82,7 +83,9 @@ async function adminRequest(
 			path: normalizedPath,
 			message:
 				refusal(action, response.status) ??
-				((body as Record<string, string>).message || `HTTP ${response.status}`),
+				((body as Record<string, string>).message ||
+					response.headers.get("x-error") ||
+					`HTTP ${response.status}`),
 		};
 	}
 

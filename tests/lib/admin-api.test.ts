@@ -33,6 +33,27 @@ describe("admin API", () => {
 		expect(init.headers).not.toHaveProperty("X-Auth-Token");
 	});
 
+	it.each([
+		["preview", previewPage],
+		["publish", publishPage],
+		["clear", clearPage],
+	])("doesn't call a %s without a body JSON, which AEM answers with 400", async (_, call) => {
+		const fetchMock = answer(200);
+		await call(site, "/about");
+		const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+		expect(init.body).toBeUndefined();
+		expect(new Headers(init.headers).has("Content-Type")).toBe(false);
+	});
+
+	it("passes on the reason AEM gives only in a header", async () => {
+		vi.stubGlobal(
+			"fetch",
+			async () =>
+				new Response(null, { status: 400, headers: { "x-error": "[admin] no such site" } }),
+		);
+		expect((await clearPage(site, "/")).message).toBe("[admin] no such site");
+	});
+
 	it("says why AEM refused a publish", async () => {
 		answer(403, { message: "forbidden" });
 		const r = await publishPage(site, "/about");
