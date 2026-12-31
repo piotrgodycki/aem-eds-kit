@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.5.5] - 2026-12-31
+
 ### Added
 - `eds audit site` finds what often goes wrong at a launch: old addresses that lead nowhere (`--old`), rows of the `redirects` sheet that never match, canonicals and sitemap addresses on aem.live instead of the production domain, noindex pages that `robots.txt` blocks, sitemap entries without a date, languages without hreflang and files with more than 50,000 addresses (EDS-399)
 - `eds sitemap setup` gives a sitemap the dates it lacks (EDS-399)
@@ -822,6 +824,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.1.0] - internal
 
 [Unreleased]: https://github.com/piotrgodycki/edsx-kit/commits/main
+[0.5.5]: https://www.npmjs.com/package/edsx-kit/v/0.5.5
 [0.5.3]: https://www.npmjs.com/package/edsx-kit/v/0.5.3
 [0.5.0]: https://www.npmjs.com/package/edsx-kit/v/0.5.0
 [0.4.186]: https://www.npmjs.com/package/aem-eds-kit/v/0.4.186
