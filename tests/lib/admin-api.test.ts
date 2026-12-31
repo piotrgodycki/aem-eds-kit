@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { previewPage, publishPage, refusal } from "../../src/lib/admin-api.js";
+import { clearPage, previewPage, publishPage, refusal } from "../../src/lib/admin-api.js";
 
 const site = { org: "acme", site: "web" };
 
@@ -45,5 +45,12 @@ describe("admin API", () => {
 		expect((await previewPage(site, "/")).message).toBe("boom");
 		expect(refusal("preview", 500)).toBeNull();
 		expect(refusal("preview", 401)).toContain("EDS_ADMIN_TOKEN");
+	});
+
+	it("counts no connection as a failed clear", async () => {
+		vi.stubGlobal("fetch", async () => {
+			throw new TypeError("fetch failed");
+		});
+		expect(await clearPage(site, "/a")).toMatchObject({ ok: false, status: 0 });
 	});
 });

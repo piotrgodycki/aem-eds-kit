@@ -229,6 +229,23 @@ type EdsEvent =
 			}>;
 	  }
 	| {
+			/** Pages cleared from the cache, and what the domain serves for each now (eds cache clear). */
+			type: "cache-clear";
+			/** all: the whole site, whose one page here is its home page. */
+			how: "soft" | "hard" | "all";
+			/** The domain that was looked at after, when one was given. */
+			domain?: string;
+			pages: Array<{
+				path: string;
+				ok: boolean;
+				/** The HTTP status: 401 and 403 when the token, the role or the purge key doesn't allow it. */
+				status: number;
+				message?: string;
+				/** Whether the domain has the page as the live origin has it. Missing when it wasn't looked at. */
+				served?: "same" | "different" | "unknown";
+			}>;
+	  }
+	| {
 			/** Live pages opened as a phone would (eds audit live). */
 			type: "live-check";
 			origin: string;

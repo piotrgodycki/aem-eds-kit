@@ -31,6 +31,7 @@ vi.mock("../../src/lib/agents/os-sandbox.js", () => ({
 const SECRETS = [
 	"DA_TOKEN",
 	"EDS_ADMIN_TOKEN",
+	"EDS_CDN_PURGE_KEY",
 	"EDS_RUM_DOMAINKEY",
 	"EDS_TRACKER_TOKEN",
 	"FIGMA_OAUTH_TOKEN",

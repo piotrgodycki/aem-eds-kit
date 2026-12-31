@@ -177,6 +177,7 @@
       <a href="#sitemap">sitemap</a>
       <span class="toc-group">Admin API</span>
       <a href="#admin">preview / publish</a>
+      <a href="#cache">cache clear</a>
       <span class="toc-group">Reference</span>
       <a href="#local-models">Local models</a>
       <a href="#config">Configuration</a>
@@ -997,6 +998,15 @@
         <pre><span class="c">$</span> eds preview               <span class="d"># wizard</span>
 <span class="c">$</span> eds preview /index /about
 <span class="c">$</span> eds publish /index --org my-org --site my-repo --ref main</pre>
+      </section>
+
+      <section class="cmd" id="cache">
+        <h2>eds cache clear <span class="accent">[paths...]</span></h2>
+        <p>For a published change that doesn't show on the site yet. It clears each page from Edge Delivery's cache through the AEM Admin API. The CDN in front of the site is cleared too when <a href="#cdn">push invalidation</a> is set up. The content doesn't change. A page is a path or a link copied from the browser, whose query and anchor are left out. One page each: a <code>*</code> is refused.</p>
+        <p><code>--domain &lt;domain&gt;</code> then compares the page there with the live origin, for a few seconds, and says when the domain still differs. <code>org</code>, <code>site</code> and <code>ref</code> default from <code>.edsrc.json</code>. A site that limits who may do this needs <code>EDS_ADMIN_TOKEN</code>, as <a href="#admin">publishing</a> does. <code>--json</code> emits a <code>cache-clear</code> event.</p>
+        <p><strong>Adobe's CDN.</strong> When the domain is on the CDN of an AEM as a Cloud Service environment, there are two more ways. <code>--soft</code> keeps serving the old copy until the new one is there, which is the gentlest on the site. <code>--all</code> clears the whole site. All its traffic then goes to the origin until the cache fills again, and Adobe warns that a purge done wrong can lead to an outage. Both need <code>--domain</code> and the CDN's purge key in <code>EDS_CDN_PURGE_KEY</code>, which you <a href="https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/caching/how-to/purge-cache">set up in Cloud Manager</a>. The key is never a flag, so it doesn't show in the list of running processes. Adobe doesn't list this purge for Edge Delivery sites without such an environment.</p>
+        <pre><span class="c">$</span> eds cache clear /products/espresso /products/filter --domain www.example.com
+<span class="c">$</span> eds cache clear https://www.example.com/products/espresso --soft --domain www.example.com</pre>
       </section>
 
       <section class="cmd" id="local-models">
