@@ -1,5 +1,5 @@
 import chalk from "chalk";
-import { type ClearedPage, clearPages, pagePath } from "../lib/cache.js";
+import { type ClearedPage, type Clearing, clearCache, pagePath } from "../lib/cache.js";
 import { hostName } from "../lib/cdn.js";
 import { fail, requireProject } from "../lib/command.js";
 import { loadConfig } from "../lib/config.js";
@@ -12,6 +12,8 @@ interface CacheClearOptions {
 	site?: string;
 	ref?: string;
 	domain?: string;
+	soft?: boolean;
+	all?: boolean;
 }
 
 function report(page: ClearedPage, domain: string | undefined): void {
@@ -26,22 +28,39 @@ function report(page: ClearedPage, domain: string | undefined): void {
 	else logger.success(`${page.path} cleared${page.served ? `, ${domain} serves the newest` : ""}`);
 }
 
-/** `eds cache clear <paths...>`: published pages out of the caches, for a change that doesn't show yet. */
+/** What the flags ask for, or why they can't be done. */
+function clearing(typed: string[], options: CacheClearOptions): Clearing | string {
+	const { soft, all } = options;
+	if (all && (soft || typed.length))
+		return "--all clears the whole site: give it no pages and no --soft";
+	if (!all && !typed.length) return "Name the pages to clear, e.g. /products/espresso";
+	const paths = new Set<string>();
+	for (const one of typed) {
+		const path = pagePath(one);
+		if (!path) return `${one} isn't one page. Give a path as /products/espresso, or its link`;
+		paths.add(path);
+	}
+	const domain = options.domain === undefined ? undefined : hostName(options.domain);
+	if (domain === null || ((soft || all) && !domain))
+		return "Name the site's domain: --domain www.example.com";
+	if (!domain || !(soft || all)) return { how: "hard", paths: [...paths], domain };
+	const key = process.env.EDS_CDN_PURGE_KEY?.trim();
+	if (!key) return "Set EDS_CDN_PURGE_KEY to the purge key of Adobe's CDN, from Cloud Manager";
+	return all ? { how: "all", domain, key } : { how: "soft", paths: [...paths], domain, key };
+}
+
+/** `eds cache clear [paths...]`: published pages out of the caches, for a change that doesn't show yet. */
 export async function cacheClear(paths: string[], options: CacheClearOptions): Promise<void> {
 	const root = requireProject();
 	if (!root) return;
-	const pages = new Set<string>();
-	for (const typed of paths) {
-		const page = pagePath(typed);
-		if (!page) return fail(`${typed} isn't one page's path. Give it as /products/espresso`);
-		pages.add(page);
-	}
-	const domain = options.domain === undefined ? undefined : hostName(options.domain);
-	if (domain === null) return fail("Name the site's domain: --domain www.example.com");
+	const what = clearing(paths, options);
+	if (typeof what === "string") return fail(what);
 	const config = resolveAdminConfig(await loadConfig(root), options);
 	if (!config) return;
-	const cleared = await clearPages(config, [...pages], domain);
-	events.emit({ type: "cache-clear", ...(domain ? { domain } : {}), pages: cleared });
-	for (const page of cleared) report(page, domain);
-	if (cleared.some((page) => !page.ok)) process.exitCode = 1;
+	const pages = await clearCache(config, what);
+	const { how, domain } = what;
+	events.emit({ type: "cache-clear", how, ...(domain ? { domain } : {}), pages });
+	for (const page of pages)
+		report(how === "all" ? { ...page, path: "The whole site" } : page, domain);
+	if (pages.some((page) => !page.ok)) process.exitCode = 1;
 }

@@ -55,6 +55,14 @@
     <p class="lead">All notable changes to this project are documented here. The format is based on <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>, and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
     <p>Each fix links to its issue; the issue links to the pull request that closed it. Source: <a href="https://github.com/piotrgodycki/edsx-kit/blob/main/CHANGELOG.md" style="color:var(--accent)">CHANGELOG.md</a>.</p>
 
+    <section class="cl-version" id="unreleased">
+      <h2><a href="https://github.com/piotrgodycki/edsx-kit/commits/main">Unreleased</a> <span class="cl-date">on main, not yet on npm</span></h2>
+      <h3>Added</h3>
+      <ul>
+        <li><code>eds cache clear [paths...]</code> clears published pages from Edge Delivery's cache, for a change that doesn't show on the site yet. The CDN in front of the site is cleared too when push invalidation is set up. With <code>--domain</code> it then checks that the domain serves what the live origin serves. With <code>--json</code> it is a <code>cache-clear</code> event (<a href="https://github.com/piotrgodycki/edsx-kit/issues/403">EDS-403</a>)</li>
+        <li>On Adobe's CDN of an AEM as a Cloud Service environment, <code>eds cache clear --soft</code> serves the old copy until the new one is there, and <code>--all</code> clears the whole site. Both need <code>--domain</code> and the CDN's purge key in <code>EDS_CDN_PURGE_KEY</code> (<a href="https://github.com/piotrgodycki/edsx-kit/issues/403">EDS-403</a>)</li>
+      </ul>
+    </section>
     <section class="cl-version" id="v0-5-6">
       <h2><a href="https://www.npmjs.com/package/edsx-kit/v/0.5.6">v0.5.6</a> <span class="cl-date">2026-12-31</span></h2>
       <h3>Fixed</h3>

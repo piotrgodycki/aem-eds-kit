@@ -7,7 +7,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Added
-- `eds cache clear <paths...>` clears published pages from Edge Delivery's cache, for a change that doesn't show on the site yet. The CDN in front of the site is cleared too when push invalidation is set up. With `--domain` it then checks that the domain serves what the live origin serves. With `--json` it is a `cache-clear` event (EDS-403)
+- `eds cache clear [paths...]` clears published pages from Edge Delivery's cache, for a change that doesn't show on the site yet. The CDN in front of the site is cleared too when push invalidation is set up. With `--domain` it then checks that the domain serves what the live origin serves. With `--json` it is a `cache-clear` event (EDS-403)
+- On Adobe's CDN of an AEM as a Cloud Service environment, `eds cache clear --soft` serves the old copy until the new one is there, and `--all` clears the whole site. Both need `--domain` and the CDN's purge key in `EDS_CDN_PURGE_KEY` (EDS-403)
 
 ## [0.5.6] - 2026-12-31
 

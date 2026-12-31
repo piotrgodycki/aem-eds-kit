@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { clearPages, pagePath } from "../../src/lib/cache.js";
+import { clearCache, pagePath } from "../../src/lib/cache.js";
 
 const site = { org: "acme", site: "web" };
 const ORIGIN = "main--web--acme.aem.live";
@@ -43,6 +43,7 @@ describe("the page to clear", () => {
 		"a",
 		"//a",
 		"/a b",
+		"/a\\b",
 		"https://",
 		"https://www.acme.com/products/*",
 		"https://www.acme.com//a",
@@ -50,7 +51,15 @@ describe("the page to clear", () => {
 	])("is never %s", (typed) => expect(pagePath(typed)).toBeNull());
 });
 
-describe("clearPages", () => {
+/** Pages cleared the hard way. */
+const clearPages = (
+	config: Parameters<typeof clearCache>[0],
+	paths: string[],
+	domain?: string,
+	waitMs?: number,
+) => clearCache(config, { how: "hard", paths, domain }, waitMs);
+
+describe("clearing pages the hard way", () => {
 	it("clears each page once, on the branch asked for", async () => {
 		const calls = web(200);
 		const pages = await clearPages({ ...site, ref: "stage" }, ["/a", "/b"]);
@@ -95,5 +104,101 @@ describe("clearPages", () => {
 		expect(refused).toMatchObject({ ok: false, status: 403 });
 		expect(refused.message).toContain("clearing the cache");
 		expect(calls).toHaveLength(1);
+	});
+});
+
+describe("what the test review added", () => {
+	it("only drops a last part that is index", () => {
+		expect(pagePath("/en/indexes/a")).toBe("/en/indexes/a");
+		expect(pagePath("HTTPS://www.acme.com/a")).toBe("/a");
+	});
+
+	it("compares with the live origin of the branch asked for", async () => {
+		const calls = web(200, { "www.acme.com": ["new"], "stage--web--acme.aem.live": ["new"] });
+		await clearPages({ ...site, ref: "stage" }, ["/a"], "www.acme.com", 0);
+		expect(calls).toContain("GET stage--web--acme.aem.live/a");
+	});
+
+	it("doesn't compare two error pages", async () => {
+		vi.stubGlobal("fetch", async (url: string) =>
+			url.includes("admin.hlx.page")
+				? Response.json({})
+				: new Response("<main>Not found</main>", { status: 404 }),
+		);
+		expect(await clearPages(site, ["/a"], "www.acme.com", 0)).toMatchObject([
+			{ served: "unknown" },
+		]);
+	});
+
+	it("waits two seconds between looks", async () => {
+		vi.useFakeTimers();
+		try {
+			const calls = web(200, { "www.acme.com": ["old"], [ORIGIN]: ["new"] });
+			const done = clearPages(site, ["/a"], "www.acme.com");
+			await vi.advanceTimersByTimeAsync(1_999);
+			expect(calls.filter((c) => c === "GET www.acme.com/a")).toHaveLength(1);
+			await vi.advanceTimersByTimeAsync(4_001);
+			expect(await done).toMatchObject([{ served: "different" }]);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+});
+
+describe("Adobe's CDN", () => {
+	/** The CDN's answer to a PURGE, and the same page everywhere for a GET. */
+	function cdn(status: number | "down") {
+		const purges: Array<{ url: string; init: RequestInit }> = [];
+		vi.stubGlobal("fetch", async (url: string, init: RequestInit = {}) => {
+			if (init.method !== "PURGE") return new Response("<main>new</main>");
+			purges.push({ url, init });
+			if (status === "down") throw new TypeError("fetch failed");
+			return new Response("", { status });
+		});
+		return purges;
+	}
+	const domain = "www.acme.com";
+
+	it("is asked page by page, softly, with the key", async () => {
+		const purges = cdn(200);
+		const pages = await clearCache(
+			site,
+			{ how: "soft", paths: ["/a", "/b"], domain, key: "k1" },
+			0,
+		);
+		expect(purges.map((p) => p.url)).toEqual(["https://www.acme.com/a", "https://www.acme.com/b"]);
+		expect(purges[0].init.headers).toEqual({ "X-AEM-Purge-Key": "k1", "X-AEM-Purge": "soft" });
+		expect(pages).toMatchObject([
+			{ path: "/a", ok: true, served: "same" },
+			{ path: "/b", ok: true, served: "same" },
+		]);
+	});
+
+	it("clears the whole site with one call, to the domain's root", async () => {
+		const purges = cdn(200);
+		const pages = await clearCache(site, { how: "all", domain, key: "k1" }, 0);
+		expect(purges).toHaveLength(1);
+		expect(purges[0].url).toBe("https://www.acme.com/");
+		expect(purges[0].init.headers).toEqual({ "X-AEM-Purge-Key": "k1", "X-AEM-Purge": "all" });
+		expect(pages).toMatchObject([{ path: "/", ok: true }]);
+	});
+
+	it("never takes the key along a redirect", async () => {
+		const purges = cdn(301);
+		const [page] = await clearCache(site, { how: "soft", paths: ["/a"], domain, key: "k1" }, 0);
+		expect(purges[0].init.redirect).toBe("manual");
+		expect(page).toMatchObject({ ok: false, status: 301 });
+	});
+
+	it.each([
+		[403, "refused the purge key"],
+		[405, "Only Adobe's CDN"],
+		["down", "No connection to www.acme.com"],
+	] as const)("says what went wrong on %s, without the key", async (status, words) => {
+		cdn(status);
+		const [page] = await clearCache(site, { how: "all", domain, key: "k1-secret" }, 0);
+		expect(page.ok).toBe(false);
+		expect(page.message).toContain(words);
+		expect(JSON.stringify(page)).not.toContain("k1-secret");
 	});
 });

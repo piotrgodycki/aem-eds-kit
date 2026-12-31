@@ -231,12 +231,14 @@ type EdsEvent =
 	| {
 			/** Pages cleared from the cache, and what the domain serves for each now (eds cache clear). */
 			type: "cache-clear";
+			/** all: the whole site, whose one page here is its home page. */
+			how: "soft" | "hard" | "all";
 			/** The domain that was looked at after, when one was given. */
 			domain?: string;
 			pages: Array<{
 				path: string;
 				ok: boolean;
-				/** The Admin API's HTTP status: 401 without a token, 403 when the person's role doesn't allow it. */
+				/** The HTTP status: 401 and 403 when the token, the role or the purge key doesn't allow it. */
 				status: number;
 				message?: string;
 				/** Whether the domain has the page as the live origin has it. Missing when it wasn't looked at. */
