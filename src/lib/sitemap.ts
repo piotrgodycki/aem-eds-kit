@@ -56,8 +56,16 @@ const LAST_MODIFIED = {
 };
 /** Published like pages on almost every site, but only shown inside them. */
 const NEVER_LISTED = ["/nav", "/footer", "/fragments/**"];
-/** Written with nothing after them, these are the same as left out, but nothing can be added under them. */
-const LISTS = new Set(["indices", "sitemaps", "properties", "include", "exclude", "languages"]);
+/** Keys written with nothing after them are the same as left out, but nothing can be added under them. */
+const OPTIONAL_KEYS = new Set([
+	"target",
+	"indices",
+	"sitemaps",
+	"properties",
+	"include",
+	"exclude",
+	"languages",
+]);
 const DEFAULT_TARGET = "/query-index.json";
 
 const asList = (v: string | string[] | undefined) =>
@@ -101,7 +109,7 @@ function parse(file: string, text: string | null): Document {
 	visit(doc, {
 		Pair: (_, { key, value }) => {
 			const empty = value === null || (isScalar(value) && value.value === null);
-			return empty && LISTS.has(String(key)) ? visit.REMOVE : undefined;
+			return empty && OPTIONAL_KEYS.has(String(key)) ? visit.REMOVE : undefined;
 		},
 	});
 	return doc;

@@ -166,6 +166,10 @@ describe("the sitemap's settings", () => {
 		const query = "indices:\n  a:\n    target: /query-index.json\n    properties:\n";
 		const next = changeSitemap({ query, sitemap: "sitemaps:\n" }, nothing);
 		expect(parse(next.query).indices.a.properties).toHaveProperty("robots");
+		expect(
+			parse(changeSitemap({ query: "indices:\n  a:\n    target:\n", sitemap: null }, nothing).query)
+				.indices,
+		).toHaveProperty("default");
 		expect(changeSitemap({ query: "indices:\n", sitemap: null }, nothing).query).toContain(
 			"default:",
 		);

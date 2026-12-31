@@ -225,11 +225,11 @@ describe("eds sitemap", { timeout: 30_000 }, () => {
 
 	it("doesn't report a sitemap that AEM didn't make", async () => {
 		await mergeSettings(QUERY, SITEMAP);
-		for (const refused of ["/index/", "/sitemap/"]) {
+		for (const refused of ["/index/", "/job/", "/sitemap/"]) {
 			adminApi({}, 500, refused);
 			await sitemapApply({});
 		}
-		expect(errors).toHaveBeenCalledTimes(2);
+		expect(errors).toHaveBeenCalledTimes(3);
 		expect(emitted).not.toHaveBeenCalled();
 	});
 
