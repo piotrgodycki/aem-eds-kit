@@ -118,6 +118,8 @@ It runs `eds` for every step, so new capabilities land in this CLI first. Downlo
 
 ## Development
 
+Want to help? Start with [CONTRIBUTING.md](https://github.com/piotrgodycki/edsx-kit/blob/main/CONTRIBUTING.md).
+
 ```bash
 pnpm install
 pnpm run dev doctor            # run from source

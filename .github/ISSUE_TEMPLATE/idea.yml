@@ -1,0 +1,18 @@
+name: Idea
+description: Something new, or something that could work better
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: This issue is public. Please leave out tokens, client names and links to private sites.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is hard today
+      description: The work you are trying to do, and where it gets in your way.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help
