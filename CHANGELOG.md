@@ -6,6 +6,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- A guide for contributors, `CONTRIBUTING.md`, and forms for reporting a bug or an idea on GitHub (EDS-407)
+
 ## [0.5.10] - 2026-12-31
 
 ### Fixed

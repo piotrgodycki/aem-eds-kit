@@ -1,0 +1,53 @@
+name: Bug
+description: Something doesn't work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: This issue is public. Please leave out tokens, client names and links to private sites.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what you got instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see it again
+      placeholder: "1. Run eds block from-design --sample --name hero"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Kit version
+      placeholder: The output of eds --version
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System and Node version
+      placeholder: macOS 26, Node 22
+    validations:
+      required: true
+  - type: dropdown
+    id: agent
+    attributes:
+      label: AI agent
+      options:
+        - Claude Code
+        - Codex
+        - Cursor
+        - A local model
+        - None, or it doesn't matter here
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: What the command printed. Check it for private names before you paste it.
+      render: text

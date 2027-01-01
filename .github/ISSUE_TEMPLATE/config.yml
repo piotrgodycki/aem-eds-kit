@@ -1,0 +1,7 @@
+contact_links:
+  - name: Documentation
+    url: https://piotrgodycki.github.io/edsx-kit/docs.html
+    about: Every command and flag.
+  - name: EDSX Studio
+    url: https://github.com/piotrgodycki/edsx-studio/issues/new/choose
+    about: For problems with the desktop app.
